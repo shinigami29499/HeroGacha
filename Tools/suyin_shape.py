@@ -1,11 +1,11 @@
 """suyin_shape.py: what was measured on the owner's sheet of Suyin (work/suyin-owner-2027-01-01/sheet.webp): colours, trunk, panels, legs, sleeves, hat and the ways of her hair, as places of the fight body in metres. Run by make_suyin.py after the ways into the grown body (T, L, A, H, G).
 Everything is read in pixels of the sheet (1344 x 756). One pixel is PX metres; the floor is row 724, the middle of the front view column 204, that of the back view 978.5. In the left view column 481 is depth 0, in the right view column 690: there the arm, the knee and the heel of the sheet lie on the joints of the body."""
 # ---------------------------------------------------------------- colours: plain, shade, light. The first sixteen are also plain fields of the picture.
-SHADED = dict(skin=("fbe3d6", "e0ab9f", "ffefe6"), hair=("33313a", "1b1a21", "686673"), white=("e9e7ec", "b3b1c6", "f8f7f6"), sheer=("dde2ea", "b4bbce", "f2f4f8"),
+SHADED = dict(skin=("fbe3d6", "e0ab9f", "ffefe6"), hair=("34333e", "1c1b23", "85838f"), white=("eceaea", "c8c4cc", "faf9f6"), sheer=("f1eeed", "d5d0d5", "fdfcfa"),
               band=("c9dbe4", "9ab1c2", "ebf4f8"), cord=("29282e", "131217", "56545d"), straw=("bb9868", "836545", "dcc496"), under=("8a6a52", "5b4335", "a58667"),
               gold=("b9965c", "6f5433", "efdcae"), tights=("604c44", "3c2e2b", "82695d"), boot=("38373d", "1e1d22", "57565e"), sole=("86817b", "55514c", "a8a39c"),
               gourd=("4d2d28", "281411", "8b5c4e"), red=("931f26", "500e15", "c44c4a"), steel=("b6bcc8", "79808f", "f2f5f8"), sheath=("c6c9d3", "8c91a3", "eceef3"),
-              sash=("2b2a30", "17161b", "4a4950"), lace=("33272a", "1c1417", "5c4840"), line=("8c8b93", "5d5c65", "b3b2b8"), wrap=("e6e3e6", "b7b2c0", "f8f6f4"))
+              sash=("2b2a30", "17161b", "4a4950"), lace=("33272a", "1c1417", "5c4840"), line=("8c8b93", "5d5c65", "b3b2b8"), wrap=("e6e3e4", "bfb9c0", "f8f6f4"), patch=("f8d6c5", "e0a795", "fce4d7"))
 TIPS, LENGTH, deg = {}, {}, math.radians
 COLOURS = {n: c[0] for n, c in SHADED.items()}; NAMES = list(COLOURS)[:16]; SPOT = {}
 rgb = lambda c: np.array([int(c[k:k + 2], 16) / 255 for k in (0, 2, 4)])
@@ -35,6 +35,15 @@ def bare_around(z, a, off=0):
 def around(z, a, off=0): return T(*bare_around(z, a, off))
 def angle(x, z, behind=False, off=0): w = list(trunk_at(z))[2] + off; a = math.asin(min(1, abs(x) / w) ** (1 / ROUNDED)); return math.copysign(math.pi - a if behind else a, x if x else 1)
 def front(x, z, off=0, behind=False): return around(z, angle(x, z, behind, off), off)
+# the opening on her chest, column and row of the front view: a small ring above, a larger drop below. Then the two clasps, each a knot with loops to both sides, and the piping of the slanted closing
+oval = lambda cx, cy, rx, ry, n=12: [(cx + rx * math.cos(a), cy + ry * math.sin(a)) for a in np.linspace(0, math.tau, n, False)]
+closed_ = lambda q, n: [(p[0], p[2]) for p in flow([(x, 0, y) for x, y in q + q[:1]], n)][:-1]
+RING_ = oval(204.6, 208.6, 6.9, 5.2, 20); DROP_ = closed_([(204.5, 214.4), (209.2, 216.2), (214.6, 221), (218.9, 226), (220.1, 231), (217.6, 236.6), (211.8, 240.2), (204.5, 241.2), (197.2, 240.2), (191.4, 236.6), (188.9, 231), (190.1, 226), (194.4, 221), (199.8, 216.2)], 40)
+def clasp(cx, cy, ax, ay, k=1):
+    """ax, ay: the way its loops lie."""
+    at = lambda along, aside, r0, r1, n=9: [(cx + k * (ax * (along + r0 * math.cos(a)) - ay * (aside + r1 * math.sin(a))), cy + k * (ay * (along + r0 * math.cos(a)) + ax * (aside + r1 * math.sin(a)))) for a in np.linspace(0, math.tau, n, False)]
+    return [at(0, 0, 2.3, 2.7)] + [at(s * 5.4, t, 2.9, 1.25) for s in (1, -1) for t in (1.9, -1.9)] + [at(s * 9.9, 0, 1.7, 1.6) for s in (1, -1)]
+CLASPS = [clasp(204.6, 198.0, 1, 0), clasp(175.2, 217.6, .56, .83, .86)]; PIPING = [(199.5, 200.6), (190, 207.6), (182, 212.6), (175, 217.4), (168.6, 222.8), (164.6, 228), (162.3, 233)]
 def sash_low(a): return 336.5 + 10.5 * math.sin(a)          # the lower edge of the sash runs aslant: deep at her left, high at her right, in front and behind
 
 # ---------------------------------------------------------------- the two long panels. u: from her right edge (-1) to her left (1), v: from under the sash to the hem. Both are open at the sides up to the sash.
@@ -82,8 +91,9 @@ def fringe(px, py, off=0): x = px - 204; return x * PX, hood_y(x, py) * PX - off
 PIECES = [("Hair_lock_front0", [(194, 104), (194.6, 113), (196, 120), (199, 128), (203, 135), (207.4, 141.4)], [(208, 103), (212, 112), (213, 120), (211.5, 129), (209.5, 136), (208, 141.4)], .0030),
           ("Hair_lock_front1", [(200, 104), (204, 113), (208, 122), (211.5, 130), (215, 136), (217.7, 140.4)], [(219, 103), (223, 112), (223.5, 121), (222, 130), (220, 136), (218.2, 140.4)], .0042),
           ("Hair_lock_front2", [(211, 103), (215, 112), (218, 121), (221.5, 130), (224, 136), (226.3, 141)], [(229, 104), (233, 113), (233.5, 121), (231.5, 130), (229.5, 136), (226.8, 141)], .0030),
-          ("Hair_lock_front3", [(219, 103), (225, 113), (229.5, 124), (233, 134), (233.5, 144), (230, 151), (225.4, 158.4)], [(240, 105), (246, 114), (248, 125), (248, 136), (245.5, 145), (237, 151.5), (226, 158.9)], .0040),
-          ("Hair_lock_front4", [(194.4, 104), (191, 112), (185.5, 119), (180, 126), (175.5, 132), (172, 138), (170.5, 144)], [(178, 103), (168.5, 112), (163.5, 120), (161.2, 129), (161.8, 136), (164.5, 141), (169.5, 146)], .0016)]
+          ("Hair_lock_front3", [(219, 103), (225, 113), (229.5, 124), (233, 134), (233.5, 144), (230, 151), (225.4, 158.4)], [(238, 105), (242.5, 114), (243.5, 125), (242.8, 136), (240, 145), (234, 151.5), (226, 158.9)], .0040),
+          ("Hair_lock_front4", [(194.4, 104), (191, 112), (185.5, 119), (180, 126), (175.5, 132), (172, 138), (170.5, 144)], [(178, 103), (168.5, 112), (163.5, 120), (161.2, 129), (161.8, 136), (164.5, 141), (169.5, 146)], .0016),
+          ("Hair_lock_front5", [(232, 104), (239, 114), (242.5, 125), (243.5, 135), (243, 143), (240.6, 151)], [(246, 106), (250, 115), (251, 126), (250.5, 136), (248, 144), (241.6, 151.6)], .0026)]
 def smooth_way(q, n): return [(p[0], p[2]) for p in flow([(x, 0, y) for x, y in q], n)]
 def piece_grid(i, n, m):
     """Rows of places of one lock. It grows out of the crown, swells a little in its middle and bends back to the forehead at its tip."""
@@ -91,8 +101,9 @@ def piece_grid(i, n, m):
     return [[fringe(float(a[0] + (b[0] - a[0]) * t), float(a[1] + (b[1] - a[1]) * t), rise(k, t)) for t in np.linspace(0, 1, m)] for k, (a, b) in enumerate(zip(q0, q1))]
 P_ = lambda *q: [(x * PX, y * PX, Zy(r)) for x, y, r in q]          # aside, depth, row
 SIDE = dict(Hair_lock_longL=P_((41, -17, 114), (43, -13, 128), (40.5, -10, 142), (36.5, -9, 155), (33.5, -9.5, 167), (29.5, -13.5, 180), (22.5, -23, 193)), Hair_lock_longL2=P_((36, -11, 152), (32.5, -13, 166), (28, -17, 176), (19.5, -21.5, 183)), Hair_lock_longL3=P_((38, -7, 154), (38.5, -6, 166), (37.5, -5.5, 176), (33.5, -6.5, 184)),
+            Hair_lock_fineL=P_((44.5, -10, 140), (43.5, -11, 154), (41.5, -12, 168), (35.5, -17, 181)),
             Hair_lock_curlL=P_((43, -8, 122), (46, -6, 133), (46.5, -5, 143), (44, -5.5, 151), (38.5, -7, 155.5)), Hair_lock_nape=P_((-16, 18, 165), (-20.5, 20.5, 168.5), (-24.3, 23, 173.5), (-23.6, 22.5, 181)), Hair_lock_thinR=P_((-27.5, -14, 134), (-28.5, -12.5, 144), (-27, -15, 153), (-23.5, -21, 160.5)), Hair_lock_dropR=P_((-29.5, -9, 136), (-29.6, -8, 144), (-28, -6.5, 151)))
-SWIDE = dict(Hair_lock_longL=(.0205, .62), Hair_lock_longL2=(.0085, .5), Hair_lock_longL3=(.0080, .5), Hair_lock_curlL=(.0042, .6), Hair_lock_nape=(.0040, .6), Hair_lock_thinR=(.0040, .6), Hair_lock_dropR=(.0060, .5))
+SWIDE = dict(Hair_lock_longL=(.0135, .55), Hair_lock_longL2=(.0068, .5), Hair_lock_longL3=(.0062, .5), Hair_lock_fineL=(.0032, .6), Hair_lock_curlL=(.0032, .6), Hair_lock_nape=(.0030, .6), Hair_lock_thinR=(.0032, .6), Hair_lock_dropR=(.0044, .5))
 CHAINS_ = {n: [fringe((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, .003) for a, b in ((e0[k], e1[k]) for k in (1, 3, len(e0) - 1))] for n, e0, e1, _ in PIECES}
 for n_, q_ in SIDE.items(): CHAINS_[n_] = [tuple(p) for p in (flow(q_, 6) if n_ == "Hair_lock_longL" else q_[::2] + ([q_[-1]] if len(q_) % 2 == 0 else []))]
 TOPBUN, TOPR = np.array((0, 13 * PX, Zy(66))), np.array((18.2, 17.6, 18.2)) * PX          # the knot of hair through the crown of the hat
@@ -101,12 +112,13 @@ NAPE, NAPER = np.array((.5 * PX, 31 * PX, Zy(153.5))), np.array((19.5, 12.5, 18)
 # ---------------------------------------------------------------- the hat. It leans back by 11 degrees; its places are counted from the middle of the rim: r out, h up along its axis, g the angle (0 in front, positive to her left)
 LEAN = math.radians(11.0); HATC = np.array((0, -1.5 * PX, Zy(121))); HATR, RINGR, RINGH = 97.5, 26.0, 35.5
 def hat(r, h, g): a, b = r * math.sin(g) * PX, -r * math.cos(g) * PX; u = h * PX; return tuple(float(c) for c in HATC + np.array((a, b * math.cos(LEAN) + u * math.sin(LEAN), -b * math.sin(LEAN) + u * math.cos(LEAN))))
+HATP = hat(RINGR, RINGH, math.pi)          # the bone of the hat stands here, at the rear edge of the opening for the knot: tipped back about this place the hat rises off the crown in front and never cuts into it
 def straw_h(r): t = (HATR - r) / (HATR - RINGR); return 1.5 + (RINGH - 1.5) * (t + .06 * math.sin(math.pi * t))          # the outline: nearly straight, a little full
 HOOK = math.atan2(91, -45)          # where the blue bands hang: the angle on the rim of the one at her left
 hook = lambda s, more=0: np.array(hat(HATR - 1, -2.5 - more, s * HOOK))
 BANDWAY = {}
 for s_, k_ in ((1, "L"), (-1, "R")):
-    h_ = hook(s_, 7.5); BANDWAY[k_] = [tuple(h_ + np.array((s_ * x, y, 0)) * PX) [:2] + (float(h_[2]) - d * PX,) for x, y, d in ((0, 0, -4), (0, .5, 18), (1, 2, 40), (4.5, 4, 62), (10, 6.5, 84), (15, 9.5, 106), (18, 12.5, 128), (18.8, 15.5, 150), (18.2, 17.5, 172), (17, 18.5, 194), (15.5, 19, 214))]
+    h_ = hook(s_, 7.5); BANDWAY[k_] = [tuple(h_ + np.array((s_ * x, y, 0)) * PX) [:2] + (float(h_[2]) - d * PX,) for x, y, d in ((0, 0, -4), (0, .5, 18), (1, 2, 40), (4.5, 4, 62), (10, 6.5, 84), (15, 9.5, 106), (18, 12.5, 128), (18.8, 15.5, 150), (18.2, 17.5, 172), (17, 18.5, 194), (15.5, 19, 216), (14, 19.5, 242))]
     CHAINS_[f"Ribbon_hat{k_}"] = BANDWAY[k_]
 
 # ---------------------------------------------------------------- arms and sleeves. l: along the arm from the joint of the shoulder, metres; the arm of the sheet hangs at 51 degrees
@@ -114,7 +126,7 @@ LOWERED = deg(51); SHOULDER = (.107, .019, 1.195)
 def turned_back(s, q, far=LOWERED): x, z = q[0] - SHOULDER[0], q[2] - SHOULDER[2]; c, n = math.cos(far), math.sin(far); return (s * (SHOULDER[0] + x * c - z * n), q[1], SHOULDER[2] + x * n + z * c)
 def hanging_arm(l, up, y): c, n = math.cos(LOWERED), math.sin(LOWERED); return (SHOULDER[0] + l * c + up * n, y, SHOULDER[2] - l * n + up * c)
 ARMT = [(-.020, .0300, .0330), (.020, .0320, .0335), (.060, .0302, .0315), (.110, .0284, .0296), (.160, .0266, .0272), (.205, .0262, .0262), (.245, .0262, .0262), (.290, .0248, .0246), (.330, .0220, .0218), (.370, .0188, .0190), (.400, .0180, .0192), (.418, .0180, .0205)]          # along, half thickness up and down, half to front and back
-TUBE = [(-.034, .0330, .0410, -.002), (-.020, .0375, .0410, 0), (.000, .0385, .0400, 0), (.030, .0382, .0385, .0005), (.070, .0380, .0372, .0010), (.110, .0376, .0366, .0012), (.140, .0384, .0372, .0018), (.160, .0398, .0384, .0024), (.172, .0410, .0392, .0030)]          # the upper sleeve lies round the arm: along, half up and down, half to front and back, its middle outwards
+TUBE = [(-.034, .0330, .0410, -.002), (-.020, .0375, .0410, 0), (.000, .0385, .0400, 0), (.030, .0382, .0385, .0005), (.070, .0380, .0372, .0010), (.110, .0374, .0364, .0012), (.140, .0374, .0364, .0014), (.160, .0376, .0366, .0018), (.172, .0378, .0368, .0020)]          # the upper sleeve lies round the arm: along, half up and down, half to front and back, its middle outwards
 def round_arm(table, s, l, a, off=0):
     """A place round the stretched arm: a = 0 is above, a quarter turn in front."""
     q = [t[0] for t in table]; r, d = _c(l, q, [t[1] for t in table]), _c(l, q, [t[2] for t in table]); m = _c(l, q, [t[3] for t in table]) if len(table[0]) > 3 else 0

@@ -46,6 +46,7 @@ if who == "amarante":          # under the fringe the shade reaches down to the 
 if who == "suyin":          # a mole under her left eye, a smaller mark above it and a breath of red at the eyes; her open forehead is at her right, over her left eye lies the shade of the fringe (sheet)
     x, y = np.meshgrid(np.arange(w * R) / R, np.arange(h * R) / R)
     for cx in (322, 702): lay((.16 * np.exp(-(((x - cx) / 62.) ** 2 + ((y - 628) / 30.) ** 2)))[..., None], (236, 138, 132))
+    for cx, s in ((350, 1), (674, -1)): u = (x - cx) * s; lay(np.clip(.62 * np.exp(-(((u + 50) / 22.) ** 2 + ((y - 560) / 17.) ** 2)) + .40 * np.exp(-((u / 52.) ** 2 + ((y - 521) / 8.) ** 2)) + .34 * np.exp(-(((u + 18) / 34.) ** 2 + ((y - 590) / 6.) ** 2)), 0, .7)[..., None], (200, 66, 66))          # the red at her lids, strongest at the outer corners
     for cx, cy, r in ((654, 649, 5.2), (680, 616, 3.6)): lay(np.clip(r + .7 - np.hypot(x - cx, y - cy), 0, 1)[..., None], (74, 44, 46))
     under_ = [(330, 330), (400, 380), (450, 430), (490, 462), (511, 450), (560, 458), (600, 476), (650, 462), (700, 484), (770, 470), (824, 484), (824, 330), (660, 150), (511, 60), (420, 150)]
     lay(layer(lambda ink: ink.polygon([(x * k * R, y * k * R) for x, y in under_], 255)), (226, 184, 166))
