@@ -404,7 +404,8 @@ def even_rim(bm, index):
         for v in at[k]: v.co = q + turn @ out
 def cut(kept):
     """Takes the old body apart. kept(middle of a face, its old material) gives (kind, colour) of what stays, or None."""
-    global im, KINDS, mats
+    global im, KINDS, mats, CROWN
+    CROWN = crown_now()                                # the skin under the hair is about to go: the crown of the head is measured before
     im = picture(); KINDS = ["SKIN", "CLOTH", "HAIR", *globals().get("OWN_KINDS", ())]; mats = {k: material(k) for k in KINDS}
     old = [m.name if m else "" for m in body.data.materials]
     bm = bmesh.new(); bm.from_mesh(body.data); uv = bm.loops.layers.uv.active
@@ -602,6 +603,8 @@ def smaller_head(k=HEADSIZE, wide=1, deep=1, ahead=(0, 0, 0)):
     bpy.ops.object.mode_set(mode="OBJECT")
     for n, w in way.items(): JOINT[n] = w @ JOINT[n]
     fight_build(); chin_back()
+    global CROWN
+    if CROWN: CROWN = way["J_Bip_C_Head"] @ CROWN
 
 def chin_back(far=.006):
     """The owner's choice of 27 December 2026: the chin of both heroes lies 6 mm further back, the jaw follows softly. In the face itself and in every expression."""
@@ -804,14 +807,144 @@ def save(iris):
             g = (a[:, :3] @ [.3, .55, .15])[:, None]; a[:, :3] = iris(g)
             e.pixels.foreach_set(a.ravel()); e.filepath_raw = path; e.file_format = "PNG"; e.save()
     rig_face()
+    if STANDARD: to_standard()
     keep = {l.split("=")[1] for l in lines} | {"palette.png"}
     for f in os.listdir(folder):
         if f.startswith("picture") and f.endswith(".png") and f not in keep: os.remove(os.path.join(folder, f))         # written by vrm2fbx a moment ago
     with open(os.path.join(folder, "materials.txt"), "w", encoding="utf-8") as f: f.write("\n".join(lines + [f"N00_{MARK}_{k}=palette.png" for k in KINDS]))
     if FORM > 1:                                         # Assets/Editor/Vrm.cs reads which build the body is made for
-        with open(os.path.join(folder, "bones.txt"), "a", encoding="utf-8") as f: f.write(f"build {FORM}\n" + "".join(l + "\n" for l in globals().get("REMARKS", ())))
+        with open(os.path.join(folder, "bones.txt"), "a", encoding="utf-8") as f: f.write(f"build {3 if STANDARD else FORM}\n" + "".join(l + "\n" for l in globals().get("REMARKS", ())))
     bpy.ops.export_scene.fbx(filepath=os.path.join(folder, "Hero.fbx"), object_types={"ARMATURE", "MESH"}, add_leaf_bones=False, bake_anim=False, use_mesh_modifiers=False,
                              mesh_smooth_type="OFF", path_mode="STRIP", apply_scale_options="FBX_SCALE_ALL", bake_space_transform=False)
+
+# ---------------------------------------------------------------- the proportion standard (owner, 1 January 2027; Design/MODEL_RULES.md)
+# A choice of the builder: STANDARD = "female" or "male", set before this file is run, with FORM = 2. Without it nothing here happens and a builder makes what it made before.
+# The body is built as before, in the space all parts are written in; save() then moves it into the standard as its last step. The file then holds the body as the fight shows it:
+# bones.txt says "build 3", which needs a build with every size 1 in Assets/Game/Builds.cs before such a body goes into the game.
+STANDARD = globals().get("STANDARD")
+CROWN = None                                             # the top of the skin of the head, see cut()
+exec(compile(open(os.path.join(here, "standard.py"), encoding="utf-8").read(), "standard.py", "exec"))
+
+# Widths of the joints, lengths of the limbs and thickness of everything, per sex. Lengths in metres; thickness and widths are factors on the shape all parts are written in.
+SHAPE = {
+    "female": dict(shoulder=.115, hip=.084, ankle=.100, upper=.232, fore=.222,
+                   hips=(1.00, .96), spine=(.94, .90), chest=(.96, .92), upperchest=(.98, .94), neck=.94,
+                   upperarm=1.10, forearm=1.18, hand=1.10, thigh=1.00, calf=1.13, foot=1.12),
+    "male": dict(shoulder=.138, hip=.087, ankle=.105, upper=.248, fore=.236,
+                 hips=(.98, .98), spine=(1.04, 1.00), chest=(1.12, 1.04), upperchest=(1.18, 1.06), neck=1.14,
+                 upperarm=1.28, forearm=1.34, hand=1.22, thigh=1.05, calf=1.22, foot=1.22),
+}
+JAW_SHARP = .0075                                        # a man's jaw line lies at most this far inside the woman's (the standard allows JAW_MOST)
+
+def crown_now():
+    """The highest point of the skin of head and face, as the body stands now."""
+    tops = [one.matrix_world @ one.data.vertices[i].co for one in (body, face) for p in one.data.polygons if "_SKIN" in (one.data.materials[p.material_index].name if one.data.materials[p.material_index] else "") for i in p.vertices]
+    return max(tops, key=lambda p: p.z).copy() if tops else None
+
+def to_standard():
+    """Moves the finished body into the standard. Every bone gets a new place and a size of its own along each axis; every corner follows the bones it hangs on, as the game does with the sizes of Builds.cs.
+    The head and the face only grow as a whole, so that one face stays one face. A man differs from a woman in the widths of the body and, a little, in the line of the jaw."""
+    global CROWN, SIZES
+    assert FORM == 2, "the standard is built from the form 2 shape"
+    want, shape = BODY[STANDARD], SHAPE[STANDARD]
+    meshes = [o for o in bpy.data.objects if o.type == "MESH"]
+    J = {b.name: rig.matrix_world @ b.head_local for b in rig.data.bones}
+    j = lambda n: J["J_Bip_" + n]
+    chin = min((face.matrix_world @ face.data.vertices[i].co).z for p in face.data.polygons if "_Face_00_SKIN" in face.data.materials[p.material_index].name for i in p.vertices)
+    grow_head = HEAD / (CROWN.z - chin)
+    chin_to = want["height"] - HEAD
+    hip_to, neck_to, ankle_to = want["legs"], chin_to - NECK, shape["ankle"]
+    knee_to = ankle_to + (hip_to - ankle_to) * (j("L_LowerLeg").z - j("L_Foot").z) / (j("L_UpperLeg").z - j("L_Foot").z)
+    long_ = (neck_to - hip_to) / (j("C_Neck").z - j("L_UpperLeg").z)                    # the torso, all its pieces alike
+    up = lambda p: hip_to + (p.z - j("L_UpperLeg").z) * long_
+    head_to = chin_to + (j("C_Head").z - chin) * grow_head
+    to, size = {}, {}
+    def put(n, place, sx, sy, sz): to["J_Bip_" + n], size["J_Bip_" + n] = Vector(place), Vector((sx, sy, sz))
+    for n, k in (("C_Hips", "hips"), ("C_Spine", "spine"), ("C_Chest", "chest"), ("C_UpperChest", "upperchest")):
+        put(n, (0, j(n).y, up(j(n))), *shape[k], long_)
+    put("C_Neck", (0, j("C_Neck").y, neck_to), shape["neck"], shape["neck"], (head_to - neck_to) / (j("C_Head").z - j("C_Neck").z))
+    put("C_Head", (0, j("C_Head").y, head_to), grow_head, grow_head, grow_head)
+    for k, s in (("L", 1), ("R", -1)):
+        sh, ua, la, hand = (j(f"{k}_{n}") for n in ("Shoulder", "UpperArm", "LowerArm", "Hand"))
+        at = Vector((s * .022, sh.y, up(sh))); arm = Vector((s * shape["shoulder"], ua.y, up(ua)))
+        elbow = arm + Vector((s * shape["upper"], la.y - ua.y, 0)); wrist = elbow + Vector((s * shape["fore"], hand.y - la.y, 0))
+        put(f"{k}_Shoulder", at, abs((arm.x - at.x) / (ua.x - sh.x)), shape["chest"][1], long_)
+        put(f"{k}_UpperArm", arm, shape["upper"] / abs(la.x - ua.x), shape["upperarm"], shape["upperarm"])
+        put(f"{k}_LowerArm", elbow, shape["fore"] / abs(hand.x - la.x), shape["forearm"], shape["forearm"])
+        put(f"{k}_Hand", wrist, shape["hand"], shape["hand"], shape["hand"])
+        hi, kn, an = (j(f"{k}_{n}") for n in ("UpperLeg", "LowerLeg", "Foot"))
+        x = s * shape["hip"]
+        put(f"{k}_UpperLeg", (x, hi.y, hip_to), shape["thigh"], shape["thigh"], (hip_to - knee_to) / (hi.z - kn.z))
+        put(f"{k}_LowerLeg", (x, kn.y, knee_to), shape["calf"], shape["calf"], (knee_to - ankle_to) / (kn.z - an.z))
+        put(f"{k}_Foot", (x, an.y, ankle_to), shape["foot"], shape["foot"], ankle_to / an.z)
+    # every other bone keeps its place against the bone it hangs on, in the size of that one; a helper stands in its joint, with the middle of the two sizes
+    PAIR = {"Deltoid": ("UpperArm", "Shoulder"), "ArmTop": ("UpperArm", "UpperArm"), "Elbow": ("LowerArm", "UpperArm"), "ElbowIn": ("LowerArm", "UpperArm"), "Armpit": ("UpperArm", "Shoulder"),
+            "Scapula": ("UpperArm", "Shoulder"), "Pec": ("UpperArm", "Shoulder"), "Wrist": ("Hand", "LowerArm"), "Hip": ("UpperLeg", None), "Butt": ("UpperLeg", None), "HipFront": ("UpperLeg", None),
+            "Knee": ("LowerLeg", "UpperLeg"), "KneeFront": ("LowerLeg", "UpperLeg")}
+    new = {}
+    def go(b):
+        up_ = b.parent.name if b.parent else None
+        if b.name in to: new[b.name] = (to[b.name], size[b.name])
+        elif b.name.startswith("Fix_") and b.name[6:] in PAIR:
+            k, (limb, over) = b.name[4], PAIR[b.name[6:]]; a = f"J_Bip_{k}_{limb}"; o = f"J_Bip_{k}_{over}" if over else "J_Bip_C_Hips"
+            s_ = (size[a] + size[o]) / 2; d = J[b.name] - J[a]; new[b.name] = (to[a] + Vector((d.x * s_.x, d.y * s_.y, d.z * s_.z)), s_)
+        elif up_: place_, s_ = new[up_]; d = J[b.name] - J[up_]; new[b.name] = (place_ + Vector((d.x * s_.x, d.y * s_.y, d.z * s_.z)), s_)
+        else: new[b.name] = (J[b.name].copy(), Vector((1, 1, 1)))
+        for c in b.children: go(c)
+    for b in rig.data.bones:
+        if not b.parent: go(b)
+
+    def moved(p, ties_):
+        out = Vector((0, 0, 0))
+        for n, w in ties_:
+            place_, s_ = new[n]; d = p - J[n]; out += (place_ + Vector((d.x * s_.x, d.y * s_.y, d.z * s_.z))) * w
+        return out
+    for one in meshes:
+        names = [g.name for g in one.vertex_groups]; m, back = one.matrix_world.copy(), one.matrix_world.inverted(); keys = one.data.shape_keys
+        for v in one.data.vertices:
+            w = [(names[g.group], g.weight) for g in v.groups if names[g.group] in new and g.weight > 0]; total = sum(x for _, x in w)
+            if not total: raise SystemExit(f"STANDARD: a corner of {one.name} hangs on no bone")
+            w = [(n, x / total) for n, x in w]
+            if keys:
+                for k in keys.key_blocks: k.data[v.index].co = back @ moved(m @ k.data[v.index].co, w)
+                v.co = keys.key_blocks[0].data[v.index].co
+            else: v.co = back @ moved(m @ v.co, w)
+    CROWN = moved(CROWN, [("J_Bip_C_Head", 1)])
+
+    bpy.ops.object.select_all(action="DESELECT"); bpy.context.view_layer.objects.active = rig; rig.select_set(True); bpy.ops.object.mode_set(mode="EDIT")
+    m, back = rig.matrix_world.copy(), rig.matrix_world.inverted()
+    for b in rig.data.edit_bones: b.use_connect = False
+    ends = {}
+    for b in rig.data.edit_bones:
+        place_, s_ = new[b.name]; d = (m @ b.tail) - (m @ b.head); ends[b.name] = (back @ place_, back @ (place_ + Vector((d.x * s_.x, d.y * s_.y, d.z * s_.z))))
+    for b in rig.data.edit_bones: b.head, b.tail = ends[b.name]
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+    jaw = male_jaw(chin_to) if STANDARD == "male" else 0
+    # from here on the body in the file is the body of the fight: the game sizes nothing, and show() draws it as it stands
+    for n in new: JOINT[n] = new[n][0].copy()
+    SIZES = {n: 1 for n in SIZES}; fight_build()
+    with open(os.path.join(folder, "proportions.txt"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(f"sex {STANDARD}\nchin {chin_to:.4f}\ncrown {CROWN.z:.4f}\n")
+    print("STANDARD %s: head grown by %.3f, chin %.4f, crown %.4f, neck joint %.4f, hip joint %.4f, jaw moved at most %.4f" % (STANDARD, grow_head, chin_to, CROWN.z, neck_to, hip_to, jaw))
+
+def male_jaw(chin, much=None):
+    """The one difference in a man's face: below the mouth the line from the ear to the chin bows out less, so it reads straighter and a little sharper. The chin keeps its height and everything from the mouth up stays as it is."""
+    m, back = face.matrix_world, face.matrix_world.inverted(); keys = face.data.shape_keys.key_blocks
+    at = [m @ q.co for q in keys[0].data]
+    lips = [at[i].z for p in face.data.polygons if "FaceMouth" in face.data.materials[p.material_index].name for i in p.vertices]
+    top = min(lips) - .002
+    ease = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(min(1, max(0, (x - a) / (b - a))))
+    most = 0
+    for i, p in enumerate(at):
+        if p.z >= top: continue
+        bow = math.exp(-((abs(p.x) - .050) / .024) ** 2) * ease(top, top - .018, p.z) * ease(.010, .040, abs(p.x))
+        d = (much or JAW_SHARP) * bow
+        if d < 1e-5: continue
+        most = max(most, d); step_ = back.to_3x3() @ Vector((-math.copysign(d, p.x), 0, 0))
+        for k in keys: k.data[i].co += step_
+        face.data.vertices[i].co = keys[0].data[i].co
+    return most
 
 # ---------------------------------------------------------------- pictures to compare with the sheet, same frame as Design/ref crops
 def show():
