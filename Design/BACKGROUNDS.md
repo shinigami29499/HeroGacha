@@ -74,4 +74,4 @@ A draft may be refined with Nano Banana 3 (`edit_image`, the draft as the pictur
 
 ## Before a picture goes into the game
 
-Look at it large and at phone size (2000 x 923): no person, no writing, no broken building, nothing sharper than the heroes. A battle ground: seen through `preview`, and the two side edges laid next to each other.
+Look at it large and at phone size (2000 x 923): no person, no writing, no broken building, nothing sharper than the heroes. None of these sizes is a power of two, so on Android such a picture stays uncompressed if it has mipmaps: see `Teams/release.md` before adding one. A battle ground: seen through `preview`, and the two side edges laid next to each other.

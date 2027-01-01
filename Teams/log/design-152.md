@@ -16,7 +16,7 @@ lin-village story-221 / ground-101; mountain-yard 202 / 102; ford 203 / 103; val
 ## Checked
 - Each picture listed above looked at once, small (not at full size, not at phone size through the game camera).
 - Floors: left and right sides meet (measured on the first seven; the later ones use the same drawing).
-- The five saved page workflows read back to the same jobs as the script (offline check against ComfyUI's node list; not opened on the page since the last change).
+- The five saved page workflows read back to the same jobs as the script (offline check against ComfyUI's node list, then opened on the page after 1.53: same node counts, no missing node).
 
 ## Not checked, or weak
 - No floor looked at in the running game by me (the Environment lead put them in).
