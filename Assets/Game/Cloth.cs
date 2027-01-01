@@ -138,7 +138,7 @@ public partial class Cloth : MonoBehaviour
                 s.aim[i] = s.anchor.TransformPoint(s.rest[i]);
                 float along = flip ? 1 : s.along; if (about) { s.now[i] = at + by * (s.now[i] - was); s.last[i] = at + by * (s.last[i] - was); }
                 else { s.now[i] += rise; s.last[i] += rise; s.now[i] = Vector3.Lerp(s.now[i], carry.MultiplyPoint3x4(s.now[i]), along); s.last[i] = Vector3.Lerp(s.last[i], carry.MultiplyPoint3x4(s.last[i]), along); }
-                if ((s.now[i] - s.aim[i]).sqrMagnitude > .6f) s.now[i] = s.last[i] = s.aim[i];
+                if ((s.now[i] - s.aim[i]).sqrMagnitude > (s.strip ? 3 : .6f)) s.now[i] = s.last[i] = s.aim[i];
             }
             if (hers != null && s.outward != null) fold = Gather(s, Held, Palm, HeldLeft);          // before the cloth settles, so the legs have the last word
             if (s.outward != null || s.strip) { int parts = Mathf.Clamp(Mathf.CeilToInt(dt * 120 - .01f), 2, 4); if (s.strip) for (int k = 0; k < parts; k++) Hang(s, dt / parts, air); else for (int k = 0; k < parts; k++) Swing(s, dt / parts); }
@@ -362,7 +362,7 @@ public partial class Cloth : MonoBehaviour
         {
             // Where the cloth lies on a limb: on its side to the front (or the back), on top of a thigh that is raised towards the cloth, and on top of a shin that is folded under it.
             var l = s.limbs[k]; l.way = l.to - l.from; l.far = l.way.magnitude; l.way /= l.far; l.far += wing ? l.longer : k % 2 == 1 ? .05f : 0; float leans = Vector3.Dot(ahead, l.way); if (k % 2 == 0) thigh = l.way; else if (Vector3.Dot(ahead, thigh) * leans < 0) leans = Mathf.Abs(leans);
-            if (l.side == null || l.side.Length != s.chains * 2) l.side = new Vector3[s.chains * 2]; if (wing) continue; var flat = ahead - l.way * Vector3.Dot(ahead, l.way); l.side[0] = (flat + (up - l.way * Vector3.Dot(up, l.way)) * leans).normalized;
+            if (l.side == null || l.side.Length != s.chains * 2) l.side = new Vector3[s.chains * 2]; if (wing) { l.side[0] = k < s.limbs.Length - 2 ? Vector3.down - l.way * Vector3.Dot(Vector3.down, l.way) : default; continue; } var flat = ahead - l.way * Vector3.Dot(ahead, l.way); l.side[0] = (flat + (up - l.way * Vector3.Dot(up, l.way)) * leans).normalized;
         }
         for (int i = 0; i < n; i++)
         {
@@ -372,18 +372,19 @@ public partial class Cloth : MonoBehaviour
         }
         for (int turn = 0; turn < 6; turn++)
         {
-            for (int step = 1; step <= 3; step += 2) for (int i = 0; i + step * rows < n; i++)
+            for (int step = 1; step <= 3; step += wing ? 1 : 2) for (int i = 0; i + step * rows < n; i++)
             {
-                if (i % rows == 0) continue; int k = i + step * rows; var d = s.now[k] - s.now[i]; float far = d.magnitude, cut = step == 1 ? s.side[i] : (s.aim[k] - s.aim[i]).magnitude, want = Mathf.Clamp(far, cut * (step == 1 ? .85f : .80f), cut * 1.06f);
+                if (i % rows == 0) continue; int k = i + step * rows; var d = s.now[k] - s.now[i]; float far = d.magnitude, cut = step == 1 ? s.side[i] : (s.aim[k] - s.aim[i]).magnitude, want = Mathf.Clamp(far, cut * (wing ? .86f : step == 1 ? .85f : .80f), cut * 1.06f);
                 if (far > 1e-5f && want != far) { d *= (far - want) / far * .5f; s.now[i] += d; s.now[k] -= d; }
             }
             for (int i = 0; i < n; i++) if (i % rows > 0) foreach (var l in s.limbs) s.now[i] += Round(s.now[i], l, .008f);
             for (int i = 0; i < n; i++)
             {
                 int row = i % rows; if (row == 0) continue; if (s.now[i].y < .025f) s.now[i].y = .025f;
-                var hang = (s.now[i] - s.now[i - 1]).normalized;
-                if (row > 1) { var above = (s.now[i - 1] - s.now[i - 2]).normalized; float bend = Vector3.Dot(hang, above); if (bend < .62f) { var aside = hang - above * bend; if (aside.sqrMagnitude < .01f) aside = ahead; hang = above * .62f + (aside - above * Vector3.Dot(aside, above)).normalized * .785f; } }
-                s.now[i] = s.now[i - 1] + hang * s.down[i];
+                // Both ends of a piece give way, or a raised arm threw the whole sleeve up over itself. A fold is round: every second row keeps its distance.
+                var d = s.now[i] - s.now[i - 1]; float far = d.magnitude; if (far > 1e-5f) { d *= (s.down[i] - far) / far; if (row == 1) s.now[i] += d; else { s.now[i] += d * .5f; s.now[i - 1] -= d * .5f; } }
+                if (row == 1) continue; d = s.now[i] - s.now[i - 2]; far = d.magnitude; float least = (s.down[i] + s.down[i - 1]) * .8f; if (far < 1e-5f || far >= least) continue;
+                d *= (least - far) / far; if (row == 2) s.now[i] += d; else { s.now[i] += d * .5f; s.now[i - 2] -= d * .5f; }
             }
         }
         // The leg has the last word, and the cloth gives a little.
