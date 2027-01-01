@@ -108,8 +108,8 @@ def hung(u, v, off=0):
 def _hung(u, v):
     """u: round the arm (0 to 1, from the outside backwards), v: from the band (0) to the edge (1), as it hangs at her left."""
     c = (u % 1) * FALLS; i = int(c) % FALLS; x = c - int(c); r = min(19, int(v * 20)); y = v * 20 - r; P_ = [_F[(i + k) % FALLS, r] * (1 - y) + _F[(i + k) % FALLS, r + 1] * y for k in (-1, 0, 1, 2)]; cat = .5 * (2 * P_[1] + (P_[2] - P_[0]) * x + (2 * P_[0] - 5 * P_[1] + 4 * P_[2] - P_[3]) * x * x + (3 * P_[1] - P_[0] - 3 * P_[2] + P_[3]) * x ** 3)
-    w = .016; e_ = (edge_at(u - w) + 2 * edge_at(u) + edge_at(u + w)) / 4; q = cat + (e_ - _fall_end(c, i, x)) * v ** 2.6; o = q - sum(_F[k, r] for k in range(FALLS)) / FALLS; o = o - np.array((0, 0, o[2])); o = o / (np.linalg.norm(o) + 1e-9)
-    return q + o * .0095 * math.sin(math.tau * 11 * u) * max(0, (v - .25) / .75) ** 1.5          # the edge falls in soft waves
+    w = .006 + .020 * step(.02, .08, abs(u - .518)); e_ = (edge_at(u - w) + 2 * edge_at(u) + edge_at(u + w)) / 4; q = cat + (e_ - _fall_end(c, i, x)) * v ** 2.6; o = q - sum(_F[k, r] for k in range(FALLS)) / FALLS; o = o - np.array((0, 0, o[2])); o = o / (np.linalg.norm(o) + 1e-9)
+    return q + o * .0140 * math.sin(math.tau * 11 * u) * max(0, (v - .25) / .75) ** 1.5          # the edge falls in soft waves
 def _fall_end(c, i, x): P_ = [_F[(i + k) % FALLS, 20] for k in (-1, 0, 1, 2)]; return .5 * (2 * P_[1] + (P_[2] - P_[0]) * x + (2 * P_[0] - 5 * P_[1] + 4 * P_[2] - P_[3]) * x * x + (3 * P_[1] - P_[0] - 3 * P_[2] + P_[3]) * x ** 3)
 OUTER = 1 if hung(0, .3, .001)[0] > hung(0, .3)[0] else -1
 def sleeve(s, u, v): return turned_back(s, hung(u, v))

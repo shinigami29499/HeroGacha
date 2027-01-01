@@ -57,8 +57,15 @@ surface([[around(z, a) for a in ANGLES] for z in ZV], "skin", trunk, skin_light,
 hips_ = there(pelvis, "trunk"); ZH = np.r_[np.arange(.965, .765, -.014 if LOW else -.009), .757, .750]
 surface([[around(z, a) for a in ANGLES] for z in ZH], "skin", hips_, lambda i, j: .58 - .25 * g_(abs(math.sin(j * math.tau)), 0, .16) * step(.5, .9, i), "SKIN")
 # under the skirt short white cloth, never to be seen while she stands; it keeps her decent in kicks and falls
-def brief(a, t, off): c = math.cos(a); low = float(np.interp(abs(turned(a)), (0, .22, .42, .62, 1.2, 1.7, 2.4, math.pi), (.752, .765, .830, .905, .918, .905, .800, .752))); return around(.955 + (low - .955) * t, a, off)
-surface([[brief(a, t, o) for a in ANGLES] for t, o in ((0, -.003), (0, .0022), (.25, .0024), (.5, .0026), (.75, .0026), (.97, .0024), (1, -.003))], "white", hips_, lambda i, j: .46)
+def covered_to(a):
+    """How far down the white cloth reaches: below the hips all round, and up beside the slit of the skirt, so that no bare hip shows when the skirt swings open."""
+    a = turned(a); low = .766 if abs(a) > .25 and abs(a) < 2.9 else .752
+    for z in np.arange(.880, low, -.005):
+        if angle(float(_fx(z)), z) - .10 < a < (lambda x, y: math.atan2(x, -y))(float(_rx(z)) / .15, (float(_ry(z)) + .005) / .107) + .06: return float(z) + .005
+    return low
+LOW_A = {round(a, 5): covered_to(a) for a in ANGLES}
+def brief(a, t, off): k = list(LOW_A).index(round(a, 5)); q = list(LOW_A.values()); low = (q[k - 1] + 2 * q[k] + q[(k + 1) % len(q)]) / 4; return around(.955 + (low - .955) * t, a, off)
+surface([[brief(a, t, o) for a in ANGLES] for t, o in ((0, -.003), (0, .0022), (.17, .0026), (.34, .0030), (.5, .0032), (.67, .0032), (.84, .0032), (.98, .0028), (1, -.003))], "white", hips_, lambda i, j: .46)
 
 # ---------------------------------------------------------------- the top of the dress: two pieces that hang from the rosettes, cross under the breast and are gathered in the belt; back and sides stay bare
 NU = 14 if LOW else 26
