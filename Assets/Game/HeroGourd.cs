@@ -74,7 +74,7 @@ public partial class Hero
             if (!Fences || !Wandering || !Alive || Act is not ("draw" or "cross")) return null; bool cross = Act == "cross"; float t = Time.time - ActedAt, last = cross ? crossing < CrossCuts - 1 ? 99 : Time.time - crossedAt - CrossBeat - .34f : t - DrawCoil - .30f;
             if (!casting && (last > 0 || Going.sqrMagnitude > .04f || cross && crossing < 0)) return null;
             if (momentAt != ActedAt) { momentAt = ActedAt; momentFrom = Pose.Mix(Posed, Posed, 0); }
-            if (cross ? crossing >= 0 : t > DrawCoil * .7f) Frame.Blade.Struck = Time.frameCount;
+            swung = Time.time; if (cross ? crossing >= 0 : t > DrawCoil * .7f) Frame.Blade.Struck = Time.frameCount;
             return cross ? SuyinMoves.Crosses(momentFrom, Right, t, CrossCoil, crossing, Time.time - crossedAt, CrossBeat) : SuyinMoves.Draws(momentFrom, Right, t, DrawCoil);
         }
     }

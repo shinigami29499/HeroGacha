@@ -21,7 +21,7 @@ public partial class Hero
     {
         get
         {
-            if (Fences) return rush < crouch + rushRun ? Darts(rush / crouch, (rush - crouch) / .08f) : Pose.Mix(LielleMoves.Dash.At(Right), LielleMoves.Halts(LielleMoves.For(rushBlow).At(Right).coil), Mathf.SmoothStep(0, 1, (rush - crouch - rushRun) / brake));
+            if (Fences) return rush < crouch + rushRun ? Darts(rush / crouch, (rush - crouch) / .08f) : Pose.Mix(Dashed, LielleMoves.Halts((Wandering ? SuyinMoves.For(rushBlow) : LielleMoves.For(rushBlow)).At(Right).coil), Mathf.SmoothStep(0, 1, (rush - crouch - rushRun) / brake));
             if (Armed) return EvamorMoves.Darts(Posed, Cutter, Angelic && !Afar, rush / crouch, (rush - crouch) / .08f, (rush - crouch - rushRun) / brake, Struck_(rushBlow).coil);
             if (Hews) return IsveigMoves.Darts(Posed, rush / crouch, (rush - crouch) / .08f, (rush - crouch - rushRun) / brake, IsveigMoves.For(rushBlow.name).coil);
             if (Slices) return AmaranteMoves.Darts(Posed, Right, rush / crouch, (rush - crouch) / .08f, (rush - crouch - rushRun) / brake, AmaranteMoves.For(rushBlow, kicks).At(Right).coil);

@@ -19,7 +19,7 @@ public class RapierHand
     const float Down = 45, Up = 35;             // degrees the wrist bends sideways: towards the little finger, towards the thumb
     const float Carried = 28;                   // a blade that is only carried lies so far from across the palm towards the fingers
     const float Shares = .55f;                  // how much of a turn of the hand about the forearm the forearm makes too, so the wrist is not wrung
-    const float Clear = .03f;                   // metres from the point to the floor
+    float Clear => hers ? .055f : .03f;                   // metres from the point to the floor; a curved blade hangs lower in its middle than its point
     readonly Transform root, upper, lower, hand, blade; readonly Quaternion handRest, bladeRest; readonly float size0;
     readonly Transform[] finger = new Transform[15]; readonly Quaternion[] fingerRest = new Quaternion[15];
     readonly Transform hips, chest, neck, head; readonly Transform[,] leg = new Transform[2, 2]; int laid = -9; Vector3 way; bool whole;
@@ -77,11 +77,11 @@ public class RapierHand
     /// <summary>The blade never leaps: from one picture to the next it turns only so far. A long way round goes low and past her outside, never over her head or through her.</summary>
     Vector3 Eased(Vector3 to)
     {
-        if (nowAt != Time.frameCount) { held = now_; side = sideNow; heldAt = nowAt; nowAt = Time.frameCount; } if (Long) to = Above(to); var goal = Quaternion.Inverse(root.rotation) * to;
+        if (nowAt != Time.frameCount) { held = now_; side = sideNow; heldAt = nowAt; nowAt = Time.frameCount; } if (Long || hers) to = Above(to); var goal = Quaternion.Inverse(root.rotation) * to;
         if (heldAt == Time.frameCount - 1 && Dt > 0)
         {
             float far = Vector3.Angle(held, goal), most = Most;
-            if (far > most) { goal = Swung(held, goal, most); if (Long) { var past = Quaternion.Inverse(root.rotation) * OffBody(root.rotation * goal); goal = Vector3.Slerp(held, past, most * 1.15f / Mathf.Max(1, Vector3.Angle(held, past))); } } if (Long) goal = Quaternion.Inverse(root.rotation) * Above(root.rotation * goal);          // the long one is turned only where the floor lets it, or it would be lifted to quite another side afterwards
+            if (far > most) { goal = Swung(held, goal, most); if (Long) { var past = Quaternion.Inverse(root.rotation) * OffBody(root.rotation * goal); goal = Vector3.Slerp(held, past, most * 1.15f / Mathf.Max(1, Vector3.Angle(held, past))); } } if (Long || hers) goal = Quaternion.Inverse(root.rotation) * Above(root.rotation * goal);          // the long one is turned only where the floor lets it, or it would be lifted to quite another side afterwards
         }
         now_ = goal; return root.rotation * goal;
     }
@@ -96,7 +96,7 @@ public class RapierHand
             var beside = new Vector3(.75f, lies > 0 ? .8f : -.2f, 0).normalized; float first = Vector3.Angle(a, beside), then = Vector3.Angle(beside, b); if (whole) degrees *= (first + then) / Mathf.Max(1, Vector3.Angle(a, b));
             return degrees < first ? Vector3.Slerp(a, beside, degrees / first) : Vector3.Slerp(beside, b, (degrees - first) / Mathf.Max(then, .01f));
         }
-        var axis = Vector3.Cross(a, b); if (Vector3.Angle(a, b) > 90) { var by = new Vector3(.75f, lies > 0 ? .8f : -.8f, 0); axis = Vector3.Cross(a, by).normalized * Vector3.Angle(a, by) + Vector3.Cross(by, b).normalized * Vector3.Angle(by, b); }
+        var axis = Vector3.Cross(a, b); if (Vector3.Angle(a, b) > 90) { var by = new Vector3(.75f, lies > 0 ? .8f : hers ? -.25f : -.8f, 0); axis = Vector3.Cross(a, by).normalized * Vector3.Angle(a, by) + Vector3.Cross(by, b).normalized * Vector3.Angle(by, b); }
         return axis.sqrMagnitude < 1e-9f ? b : Quaternion.AngleAxis(degrees, axis.normalized) * a;
     }
     Vector3 Between(Vector3 a, Vector3 b, float t) { if (t <= 0) return a; if (t >= 1) return b; var back = Quaternion.Inverse(root.rotation); a = back * a; b = back * b; return root.rotation * Swung(a, b, Vector3.Angle(a, b) * t, true); }
