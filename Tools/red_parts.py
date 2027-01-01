@@ -171,10 +171,10 @@ for s in (1, -1):
         surface([[on(a, z, o) for a in AL] for z, o in ((z0 - .0008, off - .006), (z0, off), ((z0 + z1) / 2, off + .0010), (z1, off), (z1 + .0008, off - .006))], colour, shin, lambda i, j: .62 - .20 * i)
         for z in (z0, z1): line([on(a, z, off + .0002) for a in AL], .0008, "dark", shin, closed=True)
     for d in (1, -1):                                    # crossed: from the upper belt behind the leg over the shin and back
-        q = [(d * a, z) for a, z in ((-2.7, .288), (-2.3, .283), (-2.05, .277), (-1.55, .262), (-1.0, .246), (-.5, .236), (0, .2265), (.5, .217), (1.0, .208), (1.55, .198), (2.05, .191), (2.3, .188), (2.7, .183))]; g = []
-        for i, (a, z) in enumerate(q): g.append([on(a, z + h, .0032 + (.0020 if d * s > 0 else 0) - .0150 * step(2.34, 2.62, abs(a))) for h in (.0080, .0060, 0, -.0060, -.0080)])
+        q = [(d * a, z) for a, z in ((-2.7, .288), (-2.3, .283), (-2.05, .277), (-1.55, .262), (-1.0, .246), (-.5, .236), (0, .2265), (.5, .217), (1.0, .208), (1.55, .198), (2.05, .191), (2.3, .188), (2.7, .183))]; q = [v_ for a_, b_ in zip(q, q[1:]) for v_ in (a_, ((a_[0] + b_[0]) / 2, (a_[1] + b_[1]) / 2))] + q[-1:]; g = []
+        for i, (a, z) in enumerate(q): g.append([on(a, z + h, .0018 + (.0014 if d * s > 0 else 0) - .0012 * step(.95, 1.25, abs(a)) - .0150 * step(2.34, 2.62, abs(a))) for h in (.0084, .0056, 0, -.0056, -.0084)])
         edged = len(C); leather(g, .0030, "brown", shin, light=lambda i, j: .74 - .16 * j if .1 < j < .9 else 0)
-        for i in range(len(g) - 1): C[edged + 8 * i] = C[edged + 8 * i + 6] = "dark"          # a painted edge, so that they stand out from the brown leather under them
+        for i in range(len(g) - 1): C[edged + 8 * i] = C[edged + 8 * i + 6] = "sole"          # a painted edge, so that they stand out from the brown leather under them
     hoop_(.2975, .2715, .0062); hoop_(.1310, .1080, .0038)
     side_ = lambda z0, f0, s=s: (lambda x, y, off=0: on(math.pi / 2 - x / .048, z0 + y, f0 + off))
     buckle(side_(.2845, .0062), .002, 0, .0108, .0135, shin, up=.0030); buckle(side_(.1195, .0038), .002, 0, .0112, .0118, shin, up=.0030)
