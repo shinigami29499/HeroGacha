@@ -174,3 +174,4 @@
 - **Must be done before a release:** the pages of both new heroines show the raw key `role.Solenne` and `role.Amarante` to the player, because `screens.txt` still names Nashira and Severine. UI writer.
 - **Known:** the three small faces at the foot of each card are the same picture; Solenne's skill pictures, her skill names and the accent of her page are still Nashira's violet night.
 - **Not checked:** the shape of a phone.
+- **For the Story lead, when the new Suyin ships:** her story page says "A straight sword"; on the owner's new sheet and card the sword is slightly curved, like a katana. The writer decides.
