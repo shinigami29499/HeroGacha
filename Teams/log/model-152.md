@@ -187,3 +187,14 @@
 - **Joined:** `claude/model-152-suyin-poses` `7739be6b`. Seen in Unity: heavy hit, getting up, Still Water Draw, Three Crossings, victory, both ways, and her open hand at the brim. All look right, 0 WRONG in the film check. So the "empty hand leads" lines of `blade who=suyin` are false alarms in the pictures too.
 - **Fault that only Unity shows:** defeated facing right she floats about 40 cm above the floor. `Tumble.Touch` (`Daze.cs`) counts everything with 70% or more weight on hips, spine, chest or head as body and sets its lowest point on the floor; the scabbard hangs on the hips. Cure: a bone of its own for the scabbard, in work with her builder. **Trap for every hero: what sticks out from the trunk needs its own bone, or the hero lies on it.**
 - **Still open:** third model round (eyes free, face, cords, crown, collar, sash, lace, soles, scabbard).
+
+## Celestia, first build in Unity (film `celestia-h/`, sheets `c1.jpg` to `c3.jpg`)
+
+- **Joined:** `claude/model-152-celestia` `ed6b3313` in `802f4148`. Six files had conflicts with Suyin; both sides are kept. `coat` for Solenne, Amarante and Lin is bit for bit the same, `attacks 4` 0 WRONG. She shows only in films with the word `celestia`; in the game Tansy stays the healer.
+- **Builder's score 89.2 on average.** In Unity: gold warm, outline on thin gold fine, staff clear of the face, closed white shorts. 0 WRONG, no exceptions.
+- **Round two is with her builder** (agent in `.claude/worktrees/agent-acbbe92cb2a426f61`, same branch): hair from the side and its holes, wreath front, forehead chain and necklace, bow, sandals, flowers on the cloth, corset, grey lining, what her trunk lies on.
+- **Then:** moves of her own. Now she has Tansy's, with a wide fighting stance; the card and lore ask for a calm high priestess who looks up.
+
+## Suyin, round three
+
+- **Joined:** `claude/model-152-suyin` `50cd28ef` in `6c805ebb`. Builder's score 89 on average, no part under 85. `coat` ok, `attacks 4` 0 WRONG, `gourd 3` ok, `poise` 2 of 50 and `blade` 15 of 62 as before; the other heroes' `coat` the same. Film `suyin-r/` is running: does she still float when defeated facing right?
