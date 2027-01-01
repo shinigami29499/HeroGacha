@@ -23,7 +23,8 @@ public static class SceneryCheck
         string Ok(bool good) => good ? "ok" : "WRONG"; int level = Quality.Held, sky = Weather.Kind;
         foreach (string id in Scenery.Names)
         {
-            Weather.Set(0); Scenery.Held = id; Arena.Return(0);          // the weather of the menu is kept on the computer: only dry evenings show the light of the place yield return Frames(200); log.WriteLine($"place {id}: {Ok(Stands(id))}, its own light {Ok(Weather.Own_ != null && Weather.Kind == 0)}"); yield return shot("place-" + id);
+            // The weather of the menu is kept on the computer; only dry weather shows the light of the place.
+            Weather.Set(0); Scenery.Held = id; Arena.Return(0); yield return Frames(200); log.WriteLine($"place {id}: {Ok(Stands(id))}, its own light {Ok(Weather.Own_ != null && Weather.Kind == 0)}"); yield return shot("place-" + id);
             CamDrag.Zoom = 1.6f; yield return Frames(90); yield return shot("place-" + id + "-far"); CamDrag.Zoom = 1; yield return Frames(40);
             foreach (int l in new[] { 0, Quality.Count - 1 }) { Quality.Hold(l); yield return Frames(45); yield return shot($"place-{id}-level{l}"); }
             Quality.Hold(level);
