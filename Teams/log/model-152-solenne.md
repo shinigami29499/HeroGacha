@@ -18,7 +18,7 @@ The owner's sheet and card: `D:/AnimeArt/HeroGacha/work/mage-owner-2027-01-01/`.
 - In the run the simulator showed her bare hip up to the belt when the skirt swung back. The short white cloth under the skirt therefore now covers both hips and leaves free only the place where the sheet shows skin in the opening.
 - Build q was refused, because the game camera looked into the neckline. The builds r to v followed.
 - Build v was installed first. The lead asked for one more round on hair and face, and the builds w to za followed.
-- Build za is installed in `Assets/Solenne/`. The `.meta` files came with the merge in the third round.
+- Build zf is installed in `Assets/Solenne/` since the fourth round, build za before it. The `.meta` files came with the merge in the third round.
 
 ## Third round: refused in Unity, her skirt opens over both legs
 
@@ -51,14 +51,53 @@ The branch `claude/model-152-solenne-in` was merged first (1.52, the swap of Nas
 
 **The dark stripe while she lies.** `WrapLegs` left a fifth of the opening free on purpose. Now the front edge lies over the other one, 8 mm further out. `coat` measures it: the opening stood 7 to 12 cm wide in the six falls, now it is shut or at most 1 cm wide at one row. The sleeves, the depth in the legs and the stretch in the falls are as before. No picture of it has been made yet, because Blender has to wait for 1.53.
 
-### Still to build, once 1.53 is out
+## Fourth round: build zf
 
-No Blender run may start until the lead says that 1.53 is out. The installed model is still build za, and the scripts are unchanged. Nothing below has been tried.
+What changed:
 
-1. **Side lock.** It is the shape, not the swing: in idle the lock moves 1.4 cm at most from where it is modelled, mostly backwards. It stands 8.5 cm out to the side and its point sweeps forward, so the far lock sticks out past the face when she is seen from the side. Plan: in `Tools/solenne_shape.py` take the last three points of `SIDE_FRONT` 1 to 1.5 cm back and about .7 cm in, then look at her from the side with the head upright and bent.
-2. **Skin of the legs.** The plain colours are the same already (body `fdeadc`, face 248, 232, 220). In the film the lit thigh is 203, 165, 145 and the face 227, 195, 167. The game draws a face without shadow, while the legs get its shadow and, on top of that, a shade that we painted. Plan: in `Tools/solenne_parts.py` halve the painted shade on legs and feet. The shadow of the game itself stays, as with every hero, so a small difference will remain.
-3. **Pictures** of the skirt while she lies and gets up, and of idle with the slightly wider panel (`posed.sh`, `sims.sh` already uses `who=solenne`).
-4. **Long hair over chest and face while she gets up:** not looked into. It is in `Sway.cs`, which all heroes share.
+- **Side lock.** Its point lies 1.7 cm further back and .8 cm higher, against the cheek. Looked at from four sides in her idle, with the head bent.
+- **Skin of the legs.** The painted shade on legs and feet is halved. In the preview the lit skin of legs and face is now nearly one tone (253, 234, 220 and 247, 232, 218). The shadow of the game itself still falls on the legs and not on the face.
+- **Front braids.** In idle the left braid ran through her raised shoulder, in build za as well, and nobody had noticed it. Both braids now hang up to 2.8 cm further forward and lie before the shoulder. Each tail is a short fan of three points.
+- **Hair from the front.** One more open curl beside each upper arm, and the pink begins a little higher on the outside.
+- **Pendant and straps.** The pendant is one small lily in the place of five balls, which the outline had turned black. The straps are thinner and darker.
+- **Sandals.** The upper crossings run straight when seen from the front. On a round leg that makes them rounder from the side than on the sheet. The front strap of the foot reaches the sole.
+- **Lashes.** The lid ends in one tapered stroke in the place of a fork, and it is thin towards the nose. The eye pictures of six other heroes, painted with the old and the new script, are the same.
+- **Long hair while she gets up (`Sway.cs`).** Cause: while a hero lies, the long strands forget their cut and their place behind her and lie on the floor. When she rises, they start from there with little damping and are thrown forward with her body. The push that keeps hair behind the trunk does not stop that swing in time; this last part is read from the code, not measured on its own. From lying until one second after it, her strands now lose speed faster and bend less. It asks for the bone `Hair_knot0_0`, as `NightHands.cs` does, so it counts for Solenne alone. New check: `bash Tools/sim/run.sh coat <body> mane`.
+
+A trap: the preview and the build take the eye pictures from `Assets/Solenne`, not from the output folder. Paint new eyes there first, or the preview shows the old ones.
+
+### Scores of build zf, by eye against the sheet
+
+| Piece | Score | Build za | What is still different |
+|---|---|---|---|
+| Face, eyes, smile | 89 | 88 | The nose is flatter than drawn in profile. |
+| Fringe and side locks | 90 | 89 | The outlines between the locks are thicker than drawn. |
+| Crown, crown braid, knot | 90 | 90 | The strands are fainter than on the sheet. |
+| Front braids | 90 | 88 | They lie before the shoulder from the left side too, where the sheet shows none. |
+| Long hair from behind | 88 | 88 | Not touched. |
+| Long hair from the side | 87 | 87 | Not touched: the lowest third is crowded. |
+| Long hair from the front | 87 | 86 | The ends beside the upper arms are short and blunt, where the sheet has long soft waves. |
+| Flower | 91 | 91 | From the front it turns further to the side. |
+| Choker, straps, pendant, rosettes | 89 | 87 | The engraving of the choker is faint. |
+| Top of the dress | 87 | 87 | Not touched. |
+| Belt | 92 | 92 | The engraving is simpler. |
+| Skirt | 87 | 87 | Not touched. |
+| Sleeves | 86 | 86 | They are not transparent. |
+| Bands on arms, wrists and thigh | 90 | 90 | No clear difference. |
+| Sandals | 88 | 86 | From the side the upper crossings are rounder than drawn, and the ankle band slopes. |
+| Legs and feet | 91 | 90 | No clear difference. |
+
+The average is 88.9, after 88.3. The goal of 90 is not reached. What holds it back most are sleeves, skirt, top and the long hair from the side.
+
+Numbers: 154,308 triangles grown, 84,512 in the fight, no open edges, 511 bones. The outlines cover each other by .90 from the front, .88 from the left, .88 from the right and .90 from behind.
+
+### Checks with build zf, without Unity
+
+- Long hair before her chest, counted over 65 pictures of getting up: "knocked down" 0 points (157 with the old code), "thrown away" 4 points in 2 pictures (119 in 20 pictures).
+- `panel`: no fault at 60 and at 30 pictures a second. `coat`: Reinhart and Lin exactly as before. Solenne has the same 5 wrong runs as build za: the four falls and Attack 2 to the right.
+- `night`: 43 of 54 runs wrong, and 23 with `BUILD=2`, as before. `attacks 4`: nothing wrong. `Tools/compile.sh` reports no error.
+- **Still open:** in the falls the leg comes up to 8 cm through the skirt, and while she gets up a patch of skin shows through it at the back of the thigh for a moment. That belongs to `Cloth.cs`, which was not to be touched in this round.
+- Not checked: the game itself, her colours in the light of the game, and the grown model in the menus.
 
 ## What changed from build v to build za
 
@@ -70,7 +109,7 @@ No Blender run may start until the lead says that 1.53 is out. The installed mod
 - **Opening of the skirt (not asked for).** In idle and in the attacks the bent front leg spread the opening up to her hip, in build v as well. In `Assets/Game/Cloth.cs`, `Swing` now draws the two front edges together in the two upper rows. It asks for `drapes`, so it counts for Solenne's skirt alone. Her hip is covered now.
 - `Tools/sim/run.sh` does not build by itself. After a change in `Assets/Game` it needs `run.sh build` first, or it shows the old code.
 
-## Scores of build za, by eye against the sheet
+## Older: scores of build za, by eye against the sheet
 
 | Piece | Score | What is still different |
 |---|---|---|
@@ -95,7 +134,7 @@ The average is 88.3. Build v had 87.6, and the goal of 90 is not reached.
 
 Numbers of build za: 153,512 triangles grown, 83,972 in the fight, no open edges, 511 bones. The outlines cover each other by .90 from the front, .88 from the left, .88 from the right and .91 from behind.
 
-## Checks with build za, without Unity, with the moves of Nashira
+## Older: checks with build za, without Unity, with the moves of Nashira
 
 - Simulated pictures from the camera of the game: idle, run, both attacks and both falls, to both sides (`za-proof.png`, `za-idlerun.png`). In idle and run no single strand stands up like a horn. In Attack 2 the pink ends fly up behind her for a moment.
 - The opening of the skirt before and after: `za-open.png` (upper row build v) and `za-open4.png`.
