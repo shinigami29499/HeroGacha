@@ -87,7 +87,7 @@ public partial class Hud
 
         // The filter at the left: all heroes first, then one tile for each class there is. A second tap on a chosen class takes it back.
         var classes = new List<Job>(); foreach (var j in every) if (!classes.Contains(Kit.Of(j).Class)) classes.Add(Kit.Of(j).Class); classes.Sort();
-        const float Rail = Finger; float top = Finger, step = Mathf.Min(Finger, (PageH - top) / (classes.Count + 1)), side = step - Gap3;          // under the Back button; the touch of the last one may reach into the margin at the foot
+        const float Rail = Finger; float top = Finger, step = Mathf.Min(Finger, (PageH - top - Mathf.Max(0, EdgeB - Gap3 / 2)) / (classes.Count + 1)), side = step - Gap3;          // under the Back button, and clear of the margin at the foot
         for (int i = 0; i <= classes.Count; i++)
         {
             Job? c = i == 0 ? null : classes[i - 1]; var r = At(all, 40, top + (i) * step, Rail, step); places["class" + (c is { } named ? named.ToString() : "all")] = r; bool on = onlyClass == c; float x = (Rail - side) / 2, y = (step - side) / 2;
@@ -212,7 +212,7 @@ public partial class Hud
         int down_ = sisters ? 4 : rows.Length; float Stats_ = down_ * Row_; var stats = At(column, 0, StatY, SideW, Stats_);
         for (int i = 0; i < rows.Length; i++)
         {
-            var (sign, what, text) = rows[i]; float w = (SideW - (tables - 1) * Gap_) / tables; var c = At(stats, i / down_ * (w + Gap_), i % down_ * Row_, w, Row_); float value = Wide(text, 36), named = w - 42 - value - 12;
+            var (sign, what, text) = rows[i]; float share = tables == 1 ? 1 : .43f, w = tables == 1 ? SideW : (SideW - Gap_) * (i < down_ ? share : 1 - share); var c = At(stats, i < down_ ? 0 : (SideW - Gap_) * share + Gap_, i % down_ * Row_, w, Row_); float value = Wide(text, 36), named = w - 42 - value - 12;
             Sign(At(c, 0, (Row_ - IconS) / 2, IconS, IconS), sign, i < 3 ? e.tone : Dim); Word(At(c, 42, 0, named, Row_), what, Into(what, TextNote, named), Dim, TextAnchor.MiddleLeft, dark: false); Word(At(c, w - value - 12, 0, value + 12, Row_), text, TextRow, White, TextAnchor.MiddleRight, true, false); Flat(At(c, 0, Row_ - 1.5f, w, 1.5f), A(White, .12f));
         }
 
@@ -295,7 +295,7 @@ public partial class Hud
         for (int i = from; i < from + seen; i++)
         {
             var job = list[i]; bool on = i == here; var r = At(all, x, y + (i - from) * Step_ + (Finger - d) / 2, d, d); Flat(At(r, -6, -6, d + 12, d + 12), on ? Fire : A(Ink, .25f)).Cut(CornerM);
-            Draw(At(r, 0, 0, d, d), Head(Kit.Of(job)), on ? Color.white : new Color(.8f, .8f, .84f)).Cut(CornerS); var tap = Flat(At(r, (d - Finger) / 2, (d - Finger) / 2, Finger, Finger), Clear); places["to" + job] = tap.rectTransform; OnTap(tap, () => { if (job != shown) Turn(job); });
+            Faced(r, d, job, on ? Color.white : new Color(.8f, .8f, .84f)); var tap = Flat(At(r, (d - Finger) / 2, (d - Finger) / 2, Finger, Finger), Clear); places["to" + job] = tap.rectTransform; OnTap(tap, () => { if (job != shown) Turn(job); });
         }
     }
 

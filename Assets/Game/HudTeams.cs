@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>The saved teams on the Heroes screen and on the page before a fight (owner, 30 December 2026: "should add saved team selection"; ProgressTeams.cs): three small boards in the head of the page, each its number and the faces of its places.
+/// <summary>The saved teams on the team page and on the page before a fight (owner, 30 December 2026: "should add saved team selection"; ProgressTeams.cs): three small boards in the head of the page, each its number and the faces of its places.
 /// The chosen one is dark. One tap chooses another.</summary>
 public partial class Hud
 {

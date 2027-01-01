@@ -162,6 +162,8 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Used for: the [ultimate:ultimate]
 = Fills over time while enemies are on the field.
 = Fills more with every hit.
+- Some heroes fill it faster than others.
+- [interrupt:Interrupt] a crushing blow to get [n:@crushmana%] [mana:mana] at once.
 ! Nothing special
 
 # actions Actions
