@@ -23,3 +23,11 @@ Coordinator's reading:
 - First use: 3 soldiers (sword, spear). Second use: 5 (sword, spear, mage). Third use: 10 of all types including 1 captain.
 - Every use after the third: stronger buff, and he revives up to 3 fallen soldiers, highest rank first.
 - Open for the Fight lead (predict and go): "use" counted per fight; soldier stats and duration; the buff numbers.
+
+## Golden soldiers, models, Tansy passive (owner, 1 January 2027)
+
+> Golden soldier can take golden armies bodies for now
+> Celestia and Anselm already have art and model
+> Tansy new class suppert. Passive is every 3 attack put a random stack on allies. Attack, attack speed, defense. With it own cd
+
+Reading: the called soldiers use the existing golden soldier bodies (the game's golden army); Celestia and Anselm are offered to players now (art and model count as given; where a model is not in `main` yet, the Model lead's branch is joined); Tansy's class is Supporter in code; her passive: every 3rd attack puts one random stack (attack, attack speed or defense) on allies, with its own cooldown per stack.
