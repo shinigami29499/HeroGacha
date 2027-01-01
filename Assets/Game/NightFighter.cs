@@ -59,7 +59,7 @@ public partial class Hero
     {
         get
         {
-            if (!Conjures || chinAt == Time.frameCount) return chin; chinAt = Time.frameCount; float t = Time.time - gestureAt, goal = current is not ("idle" or "hit1" or "win") ? 0 : gesture == "night" && t > .2f ? 24 : gesture == "dawn" && t < gestureFor ? -10 : 9;          // 9: a proud chin, and the slanted camera sees more than hair
+            if (!Conjures) return 10 * Unhides; if (chinAt == Time.frameCount) return chin; chinAt = Time.frameCount; float t = Time.time - gestureAt, goal = current is not ("idle" or "hit1" or "win") ? 0 : gesture == "night" && t > .2f ? 24 : gesture == "dawn" && t < gestureFor ? -10 : 9;          // 9: a proud chin, and the slanted camera sees more than hair
             return chin = Mathf.Lerp(chin, goal, 1 - Mathf.Exp(-9 * Time.deltaTime));
         }
     }

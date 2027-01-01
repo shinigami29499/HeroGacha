@@ -33,6 +33,7 @@ public partial class Hero
                 if (momentAt != ActedAt) { momentAt = ActedAt; momentFrom = Pose.Mix(Posed, Posed, 0); }
                 return ReinhartMoves.Casts(momentFrom, Right, age, ActFor, wall);
             }
+            if (Crossing_ is { } crosses) return crosses;
             if (!Slices || !Alive || Act is not ("parry" or "riposte" or "stance" or "sheathe" or "sever")) return null; float t = Time.time - ActedAt; if (t > ActFor + .60f) return null;
             if (Act is "sheathe" or "sever" && !casting) return null;          // broken off
             if (momentAt != ActedAt) { momentAt = ActedAt; momentFrom = Pose.Mix(Posed, Posed, 0); }

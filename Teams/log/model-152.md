@@ -159,3 +159,42 @@
 - **How the two were joined:** each branch had renamed one old hero in the same lines. All three sides were given both new names, then merged. `Tools/paint_eyes.py` and `Tools/paint_face.py` keep the old heroes' entries on purpose.
 - **Not checked:** hero pages, phone, other graphics levels, Solenne's skills and ultimate in pictures.
 - **For others:** Fight and VFX: her fire skills, she still throws violet stars. Design: her skill squares. UI writer: `role.Nashira` in `screens.txt`, Nashira in `playground.txt` (11 lines) and `notes.txt` (4). Reinhart is painted without the five-step squeeze from now on, which makes him slightly clearer; only his stand and Attack 1 were looked at.
+
+## Film of the joined branch, and Suyin's first build in Unity (1 January 2027, 15:58)
+
+- **Joined branch:** film `suyin-f/` (Suyin), `suyin-f-1/` (Solenne), `suyin-f-2/` (Amarante) from `claude/model-152-suyin-in` `7281b1bd`, which is `claude/model-152-two` plus Suyin. Solenne (stand, Attack 2) and Amarante (stand, Attack 1) look as they did on their own branches. With that `model-152-two` is filmed too, except for what Suyin adds.
+- **"The empty hand leads the blade WRONG" in the films:** these lines stand in every film of Amarante as well; the lead had searched the results only for crashes. Looked at now. Amarante holds her long sword in both hands, so in the wind-up, with the blade behind her, the lower hand must be in front: a false alarm, the check was written for blades held in one hand (`Hero.WrongHand`). Suyin points at the enemy with her free hand before the chop, as her poses intend.
+- **Suyin, build `f`, not accepted.** From the game camera the hat hides her whole face while she stands, runs and attacks. The owner's card shows the answer: she lifts the brim with her left hand and the hat is tipped back. Second round for her builder: a hat that can be tipped, the chest opening in gourd shape, finer clasps, hair with strands and shine, eyes as on the sheet, sheer sleeves, longer hat bands, less blue in the shade of the white.
+- **Her poses:** 23 of 62 runs of `blade who=suyin` are WRONG: the blade up to 5.7 cm in her body, turns of 60 degrees from one picture to the next outside a blow. They are older than the new model. A pose worker takes them.
+- **In work:** Suyin (builder and pose worker), Celestia (first build). Next: Anselm.
+
+## Hero pages of the joined branch (1 January 2027, 16:06)
+
+- **Checked:** `touch pages` at 1920x1080 on `claude/model-152-suyin-in` `fb8cc470` (holds all of `claude/model-152-two`): 54 pictures in `D:/AnimeArt/HeroGacha/work/model-152/pages-two/`, 0 WRONG. Run with `turnpages.sh <name> "pages"` beside `turnx2.sh`. Looked at: hero pages of Solenne, Amarante, Suyin and Reinhart, hero list, team, recruit, home, before the fight. Cards, faces and the small figures on the team field are right.
+- **Must be done before a release:** the pages of both new heroines show the raw key `role.Solenne` and `role.Amarante` to the player, because `screens.txt` still names Nashira and Severine. UI writer.
+- **Known:** the three small faces at the foot of each card are the same picture; Solenne's skill pictures, her skill names and the accent of her page are still Nashira's violet night.
+- **Not checked:** the shape of a phone.
+- **For the Story lead, when the new Suyin ships:** her story page says "A straight sword"; on the owner's new sheet and card the sword is slightly curved, like a katana. The writer decides.
+
+## Suyin, builds h and i in Unity (1 January 2027, evening)
+
+- **Build h** (`28c22976`, film `suyin-h/`): the hat tipped forward over her face in Unity, backward in the simulator. Cause: `Dangle.cs` turned it about the head bone's own axes, which are body axes only in the simulator. Now about the line through her eye bones. **Trap for every new piece of code: never use a bone's local axes as body axes without going through the rest pose.**
+- **With the fix and the pose worker's first state** (`117a7dc0`, film `suyin-i/`, sheets `t3.jpg` to `t5.jpg`): hat back, face turned to the camera at rest, own low run, blows clear, 0 WRONG in the film check. White stays white in the shade.
+- **Still refused:** from the game camera the fringe covers her eyes; mouth and jaw too hard; the two braided cords sink into the front panel; the crown looks cut flat under the hat; the hand at the brim is a closed fist. Third round is with her builder (`claude/model-152-suyin`), hand, hits and falls with the pose worker (`claude/model-152-suyin-poses`, `e8fd10ce` already holds finished blows and is not joined yet).
+
+## Suyin's own falls and skills in Unity (film `suyin-j/`, sheets `u1.jpg` to `u4.jpg`)
+
+- **Joined:** `claude/model-152-suyin-poses` `7739be6b`. Seen in Unity: heavy hit, getting up, Still Water Draw, Three Crossings, victory, both ways, and her open hand at the brim. All look right, 0 WRONG in the film check. So the "empty hand leads" lines of `blade who=suyin` are false alarms in the pictures too.
+- **Fault that only Unity shows:** defeated facing right she floats about 40 cm above the floor. `Tumble.Touch` (`Daze.cs`) counts everything with 70% or more weight on hips, spine, chest or head as body and sets its lowest point on the floor; the scabbard hangs on the hips. Cure: a bone of its own for the scabbard, in work with her builder. **Trap for every hero: what sticks out from the trunk needs its own bone, or the hero lies on it.**
+- **Still open:** third model round (eyes free, face, cords, crown, collar, sash, lace, soles, scabbard).
+
+## Celestia, first build in Unity (film `celestia-h/`, sheets `c1.jpg` to `c3.jpg`)
+
+- **Joined:** `claude/model-152-celestia` `ed6b3313` in `802f4148`. Six files had conflicts with Suyin; both sides are kept. `coat` for Solenne, Amarante and Lin is bit for bit the same, `attacks 4` 0 WRONG. She shows only in films with the word `celestia`; in the game Tansy stays the healer.
+- **Builder's score 89.2 on average.** In Unity: gold warm, outline on thin gold fine, staff clear of the face, closed white shorts. 0 WRONG, no exceptions.
+- **Round two is with her builder** (agent in `.claude/worktrees/agent-acbbe92cb2a426f61`, same branch): hair from the side and its holes, wreath front, forehead chain and necklace, bow, sandals, flowers on the cloth, corset, grey lining, what her trunk lies on.
+- **Then:** moves of her own. Now she has Tansy's, with a wide fighting stance; the card and lore ask for a calm high priestess who looks up.
+
+## Suyin, round three
+
+- **Joined:** `claude/model-152-suyin` `50cd28ef` in `6c805ebb`. Builder's score 89 on average, no part under 85. `coat` ok, `attacks 4` 0 WRONG, `gourd 3` ok, `poise` 2 of 50 and `blade` 15 of 62 as before; the other heroes' `coat` the same. Film `suyin-r/` is running: does she still float when defeated facing right?

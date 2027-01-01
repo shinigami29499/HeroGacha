@@ -4,7 +4,7 @@ using System;using System.Collections.Generic;using System.Linq;using UnityEngin
 public partial class Doll{
  /// how far the head reaches from its middle, for directions ten degrees apart, seen from the head bone in the rest pose; horns, flower and butterfly are left out: they stand out of it like thorns
  float[] reach;Vector3 centre;int skull;
- void Skull(){skull=all.FindIndex(b=>b.name=="J_Bip_C_Head");var own=new List<Vector3>();for(int i=0;i<pts.Length;i++){int k=0;for(int j=1;j<4;j++)if(ww[i*4+j]>ww[i*4+k])k=j;if(wi[i*4+k]==skull)own.Add(pts[i]-all[skull].rest);}
+ void Skull(){skull=all.FindIndex(b=>b.name=="J_Bip_C_Head");bool hat=all.Any(b=>b.name=="Ribbon_hatL_0");/* Suyin: her straw hat is no head */var own=new List<Vector3>();for(int i=0;i<pts.Length;i++){int k=0;for(int j=1;j<4;j++)if(ww[i*4+j]>ww[i*4+k])k=j;if(wi[i*4+k]==skull&&!(hat&&pts[i].y>1.49f&&new Vector2(pts[i].x,pts[i].z-.005f).magnitude>.12f))own.Add(pts[i]-all[skull].rest);}
   var mid=new Vector3(0,own.Select(p=>p.y).OrderBy(y=>y).ElementAt(own.Count/2),own.Select(p=>p.z).OrderBy(z=>z).ElementAt(own.Count/2));centre=mid;reach=new float[18*36];var all_=new List<float>[18*36];foreach(var p in own){var d=p-mid;int c=Cell(d);(all_[c]??=new()).Add(d.magnitude);}
   float usual=own.Select(p=>(p-mid).magnitude).OrderBy(r=>r).ElementAt(own.Count*4/5);for(int c=0;c<reach.Length;c++)reach[c]=all_[c]==null?0:Mathf.Min(usual*1.15f,all_[c].OrderBy(r=>r).ElementAt(all_[c].Count*3/4));}
  static int Cell(Vector3 d){float up=MathF.Acos(Mathf.Clamp(d.normalized.y,-1,1))*Mathf.Rad2Deg,round=Mathf.Atan2(d.x,d.z)*Mathf.Rad2Deg+180;return Mathf.Clamp((int)(up/10),0,17)*36+Mathf.Clamp((int)(round/10),0,35);}

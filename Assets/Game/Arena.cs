@@ -93,10 +93,12 @@ public class Arena : MonoBehaviour
         if (Trial.Now.ready) Hero.Team[0].Begin_(); Fought = into = 0; Hero.One = Hero.Team[0]; if (again > 0) { Round = again - 1; again = 0; foreach (var h in Hero.Team) h.Resume(life[h.Place], power[h.Place]); if (!Hero.One.Alive) Hero.One = Hero.Team.Find(h => h.Alive) ?? Hero.One; }
     }
 
-    static Hero healer, assassin, frost, night, knight, guard, wanderer, common, sister, other;
+    static Hero healer, priestess, assassin, frost, night, knight, guard, wanderer, common, sister, other;
     /// <summary>Only for checks: the plain model has its own body, not Lin's.</summary>
     public static bool Grey { get; private set; }
     /// <summary>The body of this class: Celestia has her own, made by the setup (Setup.Healer), once Celeste.OwnBody is on, Lielle hers with LielleMoves.OwnBody, Isveig hers with Hero.FrostBody, Solenne hers with Hero.NightBody and Amarante hers with Hero.KnightBody. The plain model of the playground has one too (Setup.Common); as long as that is not made, it is Lin's.</summary>
+    /// <summary>Only for films (FilmCheck.cs, word "celestia"): Celestia stands in the place of Tansy, with her moves, until she has a kit of her own.</summary>
+    public static bool Priestess;
     Hero Of(Job job, Hero.Half half)
     {
         Grey = false; if (Playground.On && Playground.Plain) { if (!common) common = Resources.Load<Hero>("Common"); Grey = common; return common ? common : hero; }
@@ -112,6 +114,9 @@ public class Arena : MonoBehaviour
             if (!body) Debug.LogError("The bodies of Evamor are missing: Game / Build Evamor"); return body ? body : hero;
         }
         if (job == Job.Captain) { if (!common) common = Resources.Load<Hero>("Common"); return common ? common : hero; }          // the plain body until Assets/Anselm is built
+        if ((job == Job.Priest || job == Job.Healer && Priestess) && !priestess) priestess = Resources.Load<Hero>("Celestia");          // Priestess: the films' word "celestia" shows her in the healer's place
+        if ((job == Job.Priest || job == Job.Healer && Priestess) && priestess) return priestess;
+        if (job == Job.Priest && Amounts.Celestia) Debug.LogError("The body of Celestia is missing: Game / Build Celestia");
         if (job is not (Job.Healer or Job.Priest)) return hero; if (!healer) healer = Resources.Load<Hero>("Tansy"); if (healer) return healer; if (!common) common = Resources.Load<Hero>("Common"); return common ? common : hero;          // the plain body until Assets/Tansy is built
     }
 
