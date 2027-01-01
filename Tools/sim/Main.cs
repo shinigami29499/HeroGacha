@@ -10,6 +10,7 @@ public static partial class Sim{
   if(Environment.GetEnvironmentVariable("GOLD")=="0")Foe.Golds=false;if(Environment.GetEnvironmentVariable("GOLD")=="1"){Foe.Golds=true;Foe.GoldTurn=0;}if(Environment.GetEnvironmentVariable("FAR")=="1"){Foe.Fars=true;Foe.GoldTurn=1;}if(Environment.GetEnvironmentVariable("BIG")=="1"){Foe.GoldTurn=1;Foe.Fars=false;}
   if(Environment.GetEnvironmentVariable("BUILD") is { } b_)Builds.Try=int.Parse(b_);
   if(Environment.GetEnvironmentVariable("CRIT")=="1")Fighter.Fateful=true;
+  if(Environment.GetEnvironmentVariable("SOLDIERS")=="0")Hero.SoldierBodies=false;          // Anselm's soldiers are only counted, as before their bodies
   if(Environment.GetEnvironmentVariable("LIELLE") is { } l_)LielleMoves.OwnBody=l_!="0";
   if(Environment.GetEnvironmentVariable("MINI")=="0")for(int c_=0;c_<Amounts.Chapters;c_++){Trial.Of(c_).captain=0;Trial.Of(c_).brute=0;}
   if(a[0]=="mini"){Mini_(a);return;}

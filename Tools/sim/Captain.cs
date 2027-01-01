@@ -40,6 +40,29 @@ public static partial class Sim{
    if(u==3){c2.Fall_(0);c2.Fall_(8);c2.Fall_(9);c2.Fall_(4);}
    if(u==4){bool rose=c2.Company.Count(x=>!x.alive)==1&&c2.Company[4].alive&&!c2.Company[0].alive;Rule_("the fourth use raises three, highest rank first",rose||false,$"{c2.Company.Count(x=>!x.alive)} still down; captain up {c2.Company[9].alive}, mage up {c2.Company[8].alive}, sword 0 up {c2.Company[0].alive}");}}
   var b3=Hero.Plant_(3);var b6=Hero.Plant_(6);Rule_("the buff grows after the third use",b6.guard>b3.guard&&b6.shell>b3.shell&&Hero.Plant_(99).guard==Hero.PlantGuardMost&&Hero.Plant_(99).shell<=Hero.PlantShellMost+.001f,$"use 3: {b3.guard} stacks, {b3.shell*100:0}%; use 6: {b6.guard} stacks, {b6.shell*100:0}%");
+  // the bodies of the soldiers: called onto the court, they fight, enemies hurt them, they fall and the fourth use raises them (Follower.cs); the company follows the bodies
+  {Team_(Job.Captain,Job.Warrior,Job.Healer);Start(first,true);Ready();for(int i=0;i<400;i++)World.Frame(1/60f);var cp=Hero.Team.Find(h=>h.job==Job.Captain);Hero.Auto=false;int team0=Hero.Team.Count;
+   Follower[] Men()=>Fighter.All.OfType<Follower>().Where(f=>f.Alive).ToArray();
+   void Step(float sec,bool nurse){for(int i=0;i<sec*60;i++){foreach(var h in Hero.Team)if(h.Alive)h.Leave(1);if(nurse)foreach(var m in Men())m.Leave(1);World.Frame(1/60f);}}
+   void Plant(){int p0=Hero.CapPlanted;cp.Fill();cp.Ask();for(int i=0;i<600&&Hero.CapPlanted==p0;i++)World.Frame(1/60f);Step(1.6f,true);}
+   bool InStep(){for(int i=0;i<cp.Company.Count;i++){var b=i<cp.Troop.Count?cp.Troop[i]:null;if(!b){if(cp.Company[i].alive)return false;continue;}if(b.Alive!=cp.Company[i].alive)return false;}return true;}
+   Plant();var m1=Men();Rule_("first use puts three soldiers on the court",m1.Length==3&&cp.Company.Count==3&&m1.All(m=>m.Camp<0&&m.owner==cp)&&Hero.Team.Count==team0&&InStep(),$"{m1.Length} bodies, company {cp.Company.Count}, team {Hero.Team.Count} of {team0}, in step {InStep()}");
+   Plant();Rule_("second use: five",Men().Length==5&&cp.Company.Count==5&&InStep(),$"{Men().Length} bodies");
+   Plant();var m3=Men();Rule_("third use: ten, one of them the captain, each rank in its body",m3.Length==10&&m3.Count(m=>m.rank==Hero.Rank_.Captain)==1&&m3.Count(m=>m.rank==Hero.Rank_.Mage)==4&&InStep()&&Enumerable.Range(0,10).All(i=>cp.Troop[i].rank==cp.Company[i].rank),$"{m3.Length} bodies, {m3.Count(m=>m.rank==Hero.Rank_.Captain)} captain, {m3.Count(m=>m.rank==Hero.Rank_.Mage)} mages");
+   var sword=m3.First(m=>m.rank==Hero.Rank_.Sword);var mage=m3.First(m=>m.rank==Hero.Rank_.Mage);var spear=m3.First(m=>m.rank==Hero.Rank_.Spear);var chief=m3.First(m=>m.rank==Hero.Rank_.Captain);var knight=Kit.Of(Job.Knight);
+   Rule_("health is a share of a knight's",About_(sword.maxHealth,.30f*knight.health*cp.Grown,.5)&&About_(mage.maxHealth,.16f*knight.health*cp.Grown,.5)&&About_(chief.maxHealth,.60f*knight.health*cp.Grown,.5),$"sword {sword.maxHealth:0.0}, spear {spear.maxHealth:0.0}, mage {mage.maxHealth:0.0}, captain {chief.maxHealth:0.0}; blows {sword.hit:0.00}, {spear.hit:0.00}, {mage.hit:0.00}, {chief.hit:0.00}");
+   // a real fight: the heroes stand by, the soldiers and the enemies fight; one sword is nearly down
+   int sh=0,fh=0,hs=0,sd=0,blows0=Follower.Blows,shots0=Follower.Shots,falls0=Follower.Falls;Fighter.Landed=(who,by,st)=>{if(by is Follower&&who is Foe)sh++;if(by is Foe&&who is Follower)fh++;if(by is Hero&&who is Follower)hs++;if(by is Follower&&who is Hero)sd++;};
+   sword.Leave(.15f);float far0=Fighter.All.OfType<Foe>().Count(f=>f.Alive);Step(40,false);Fighter.Landed=null;
+   Rule_("the soldiers hit enemies, by hand and the mages from afar",sh>0&&Follower.Blows>blows0&&Follower.Shots>shots0,$"{sh} hits on enemies, {Follower.Blows-blows0} blows, {Follower.Shots-shots0} shots");
+   Rule_("enemies hit the soldiers and one falls",fh>0&&Follower.Falls>falls0&&cp.Company.Count(x=>!x.alive)>0,$"{fh} hits on soldiers, {Follower.Falls-falls0} fell, {cp.Company.Count(x=>!x.alive)} down");
+   Rule_("no hero hurts a soldier, no soldier a hero",hs==0&&sd==0,$"{hs} hero blows on soldiers, {sd} soldier blows on heroes");
+   Rule_("the company follows the bodies",InStep()&&cp.Company.Count==10,$"in step {InStep()}, {cp.Company.Count(x=>!x.alive)} down of {cp.Company.Count}");
+   // the fourth use raises three of the fallen, the highest rank first
+   cp.Fall_(0);cp.Fall_(3);cp.Fall_(8);cp.Fall_(9);Step(.2f,false);int d0=cp.Company.Count(x=>!x.alive);var downRanks=cp.Company.Select((x,i)=>(x,i)).Where(t=>!t.x.alive).OrderByDescending(t=>t.x.rank).Take(3).Select(t=>t.i).ToList();int ret0=Follower.Returns;
+   Plant();int d1=cp.Company.Count(x=>!x.alive);bool hi=downRanks.All(i=>cp.Company[i].alive&&cp.Troop[i]&&cp.Troop[i].Alive);var back=downRanks.Select(i=>cp.Troop[i]).Where(b=>b).ToList();
+   Rule_("the fourth use brings three back, highest rank first, with full health",d0-d1==3&&hi&&InStep()&&Follower.Returns-ret0==3&&back.All(b=>b.Health>b.maxHealth*.9f&&b.Camp<0),$"{d0} down, {d1} down after, {Follower.Returns-ret0} returned, alive {hi}, in step {InStep()}");
+   Fighter.Landed=null;}
   // no counter after a block
   Team_(Job.Captain,Job.Warrior,Job.Healer);Start(first,true);Ready();for(int i=0;i<400;i++)World.Frame(1/60f);var c3=Hero.Team.Find(h=>h.job==Job.Captain);Hero.Auto=false;Foe.Tame=true;var foe3=Fighter.All.OfType<Foe>().First(f=>f.Alive&&!f.Giant);int q0=Hero.Answered;for(int i=0;i<6;i++){c3.Fend(foe3,true,false);for(int j=0;j<90;j++)World.Frame(1/60f);}
   Rule_("no counter after a block",Hero.Answered==q0,$"{Hero.Answered-q0} counters in six blocks");

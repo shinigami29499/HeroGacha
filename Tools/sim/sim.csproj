@@ -42,6 +42,7 @@
 <Compile Include="$(Src)/FoeAfar.cs"/><Compile Include="$(Src)/FoeMini.cs"/>
 <Compile Include="$(Src)/FoePack.cs"/>
 <Compile Include="$(Src)/FoeWatch.cs"/>
+<Compile Include="$(Src)/Follower.cs"/>
 <Compile Include="$(Src)/Footwork.cs"/>
 <Compile Include="$(Src)/Formation.cs"/>
 <Compile Include="$(Src)/FormBody.cs"/>
