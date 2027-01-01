@@ -96,7 +96,7 @@ public partial class Hud
     }
 
     /// <summary>The way from the page of a hero: a round button in the upper right corner of this board.</summary>
-    void HelpButton(RectTransform all) { var r = At(all, PageW - 112, EdgeT, 72, 72); Flat(r, Color.white).Capsule(36); Word(At(r, 0, 0, 72, 72), "?", 40, Fire, TextAnchor.MiddleCenter, true, false); var tap = At(r, 72 + 18 - Finger, -34, Finger, Finger); places["helphero"] = tap; OnTap(Flat(tap, Clear), () => Open("help")); }
+    void HelpButton(RectTransform all) { var r = At(all, PageW - 112, EdgeT, 72, 72); Flat(r, Color.white).Capsule(36); Word(At(r, 0, 0, 72, 72), "?", TextRow, Fire, TextAnchor.MiddleCenter, true, false); var tap = At(r, 72 + 18 - Finger, -34, Finger, Finger); places["helphero"] = tap; OnTap(Flat(tap, Clear), () => Open("help")); }
 
     void Help()
     {
@@ -132,7 +132,7 @@ public partial class Hud
         if (helpAt != was) off = 0;
         foreach (Transform old in helpBody) Destroy(old.gameObject); var on = At(helpBody, 0, 0, HelpWide, 1080); helpFade = on.gameObject.AddComponent<CanvasGroup>(); helpFade.alpha = now ? 1 : 0;
         // A framed panel behind each side column, so that a short one does not stand on bare ground.
-        foreach (var (x, w) in new[] { (28f, TreeWide + 24f), (TermLeft - 12, TermWide + 24) }) { Flat(At(on, x, UnderTabs - 10, w, PageHigh + 20), A(Color.white, .10f)).Round(24); Flat(At(on, x + 6, UnderTabs - 4, w - 12, PageHigh + 8), A(Color.white, .18f)).Round(20).Line(1.5f); }
+        foreach (var (x, w) in new[] { (28f, TreeWide + 24f), (TermLeft - 12, TermWide + 24) }) { Flat(At(on, x, UnderTabs - 10, w, PageHigh + 20), A(Color.white, .10f)).Round(CornerL); Flat(At(on, x + 6, UnderTabs - 4, w - 12, PageHigh + 8), A(Color.white, .18f)).Round(CornerM).Line(1.5f); }
         HelpTabs(on); HelpTree(on, off); HelpShowCard(on);
     }
 
@@ -145,8 +145,8 @@ public partial class Hud
         for (int i = 0; i < HelpBook.Count; i++)
         {
             int c = i; var one_ = HelpBook[i]; bool open = i == helpAt; var r = At(on, 40 + i * (w + gap), HelpTop, w, TabHigh); places["chapter" + i] = r;
-            Flat(r, open ? Ink : Color.white).Round(18); if (open) Flat(At(r, 24, TabHigh - 8, w - 48, 8), HelpColor(i)).Capsule(4);
-            HelpBadge(r, (w - 60) / 2, 14, 60, one_.cards[0].sign, HelpColor(i)); Word(At(r, 6, 80, w - 12, 40), one_.title, (int)Mathf.Min(28, 28 * (w - 18) / Wide(one_.title, 28)), open ? Color.white : Ink, TextAnchor.MiddleCenter, true, false);
+            Flat(r, open ? Ink : Color.white).Round(CornerM); if (open) Flat(At(r, 24, TabHigh - 8, w - 48, 8), HelpColor(i)).Capsule(4);
+            HelpBadge(r, (w - 60) / 2, 14, 60, one_.cards[0].sign, HelpColor(i)); Word(At(r, 6, 80, w - 12, 40), one_.title, Into(one_.title, TextNote, (w - 18)), open ? Color.white : Ink, TextAnchor.MiddleCenter, true, false);
             OnTap(Flat(At(r, 0, 0, w, TabHigh), Clear), () => { if (c != helpAt) HelpGo(c, 0, 0, false); });
         }
     }
@@ -165,7 +165,7 @@ public partial class Hud
             int e = k; bool picked = k == helpEntry;
             var item = TreeItem(list, k, 0, picked, "entry" + k, () => { if (e != helpEntry || helpPart != 0) HelpGo(helpAt, e, 0, false); });
             if (picked) Flat(At(item, 14, 22, 6, TreeRow - 52), HelpColor(helpAt)).Capsule(3);
-            Word(At(item, 36, 0, TreeWide - 52, TreeRow - 8), Break(chapter.cards[k].title, TreeWide - 70, 28), 28, picked ? Color.white : Ink, thick: true, dark: false);
+            Word(At(item, 36, 0, TreeWide - 52, TreeRow - 8), Break(chapter.cards[k].title, TreeWide - 70, 28), TextNote, picked ? Color.white : Ink, thick: true, dark: false);
         }
     }
 
@@ -173,7 +173,7 @@ public partial class Hud
     RectTransform TreeItem(RectTransform list, int row, float indent, bool picked, string place, Action act)
     {
         var r = At(list, 0, row * TreeRow, TreeWide, TreeRow); places[place] = r; var plate = At(r, indent, 4, TreeWide - indent, TreeRow - 8);
-        Flat(plate, picked ? Ink : Color.white).Round(22);
+        Flat(plate, picked ? Ink : Color.white).Round(CornerM);
         var tap = Flat(At(r, indent, 0, TreeWide - indent, TreeRow), Clear); OnTap(tap, act); tap.GetComponent<Tap>().late = true; return plate;
     }
 
@@ -184,34 +184,34 @@ public partial class Hud
     {
         var chapter = HelpBook[helpAt]; var card = HelpOpen; var color = HelpColor(helpAt); var main = card.main; var part = helpPart > 0 ? card.parts[helpPart - 1] : main;
         float wide = CardWide, high = card.parts.Count > 0 ? PageHigh - SmallHigh - 16 : PageHigh; helpSpill.Clear(); helpWords.Clear();
-        var r = At(on, CardLeft, UnderTabs, wide, high); Flat(At(r, 0, 8, wide, high), new Color(.1f, .1f, .18f, .2f)).Round(18).Soft(24); Flat(r, Color.white).Round(18); Flat(At(r, 24, 0, wide - 48, 6), color);
-        HelpBadge(r, 28, 26, 76, card.sign, color); Word(At(r, 126, 36, wide - 150, 56), helpPart > 0 ? card.title + ": " + part.title : card.title, 42, Ink, thick: true, dark: false);
+        var r = At(on, CardLeft, UnderTabs, wide, high); Flat(At(r, 0, 8, wide, high), A(Shade, .2f)).Round(CornerM).Soft(24); Flat(r, Color.white).Round(CornerM); Flat(At(r, 24, 0, wide - 48, 6), color);
+        HelpBadge(r, 28, 26, 76, card.sign, color); Word(At(r, 126, 36, wide - 150, 56), helpPart > 0 ? card.title + ": " + part.title : card.title, TextHead, Ink, thick: true, dark: false);
 
         // the chips: every one of the category, the special case's own before the entry's
         float x = 28, y = 122;
         foreach (string field in chapter.fields)
         {
             var found = part.chips.Where(c => c.label == field).Concat(main.chips.Where(c => c.label == field)).FirstOrDefault(); string value = found.value ?? "Nothing special";
-            float label = Wide(field, 23), room = wide - 56 - label - 48; var chip = At(r, x, y, 10, 50); var back = Flat(At(chip, 0, 0, 10, 50), Paper).Round(10);
+            float label = Wide(field, 23), room = wide - 56 - label - 48; var chip = At(r, x, y, 10, 50); var back = Flat(At(chip, 0, 0, 10, 50), Paper).Round(CornerS);
             var words = HelpLay(value, part.job, room, 26, true); float w = label + 12 + words.wide + 36;
             if (x > 28 && x + w > wide - 28) { x = 28; y += 58; chip.anchoredPosition = new Vector2(x, -y); }
-            Word(At(chip, 18, 0, label + 4, 50), field, 23, Lead, dark: false); HelpDraw(chip, words, 18 + label + 12, (50 - words.high) / 2);
+            Word(At(chip, 18, 0, label + 4, 50), field, TextNote, Lead, dark: false); HelpDraw(chip, words, 18 + label + 12, (50 - words.high) / 2);
             back.rectTransform.sizeDelta = new Vector2(w, 50); x += w + 12;
         }
         y += 66;
 
         // the tip stands at the lower edge
         string tip = part.tip != "" ? part.tip : main.tip; var say = HelpLay(tip == "" ? "Nothing special" : tip, part.job, wide - 48 - 140, 27, false); float low = Mathf.Max(60, say.high + 22), at = high - 20 - low;
-        var box = At(r, 24, at, wide - 48, low); Flat(box, new Color(1, .945f, .902f)).Round(12); Word(At(box, 22, 0, 90, low), "Tip", 26, new Color(.70f, .33f, .04f), thick: true, dark: false); HelpDraw(box, say, 116, (low - say.high) / 2);
+        var box = At(r, 24, at, wide - 48, low); Flat(box, new Color(1, .945f, .902f)).Round(CornerS); Word(At(box, 22, 0, 90, low), "Tip", TextNote, new Color(.70f, .33f, .04f), thick: true, dark: false); HelpDraw(box, say, 116, (low - say.high) / 2);
 
         // The effect, one to a line, and what follows: two fields that fill the card, side by side where it is wide enough, else one under the other.
         var effect = part.effect; var after = part.block.Count > 0 ? part.block : main.block; bool two = wide >= 1100; float inner = wide - 48, gap = 16, end = at - 14;
         float first = two ? Mathf.Round((inner - gap) * .56f) : inner, second = two ? inner - gap - first : inner;
-        var one_ = At(r, 24, y, first, 10); var back1 = Flat(At(one_, 0, 0, first, 10), Paper).Round(14); float h1 = 22;
+        var one_ = At(r, 24, y, first, 10); var back1 = Flat(At(one_, 0, 0, first, 10), Paper).Round(CornerS); float h1 = 22;
         foreach (var (text, job) in effect) { var p = HelpLay(text, job, first - 48, 31, false); HelpDraw(one_, p, 24, h1); h1 += p.high + (effect.Count < 8 ? 12 : effect.Count == 8 ? 11 : 10); }          // eight or nine lines just fit
         h1 += 10; float top2 = two ? y : y + h1 + 12;
-        var two_ = At(r, two ? 24 + first + gap : 24, top2, second, 10); var back2 = Flat(At(two_, 0, 0, second, 10), A(color, .09f)).Round(14); Flat(At(two_, 24, 18, 44, 6), color); float h2 = 34;
-        Word(At(two_, 24, h2, second - 48, 38), chapter.head, 27, color, thick: true, dark: false); h2 += 46;
+        var two_ = At(r, two ? 24 + first + gap : 24, top2, second, 10); var back2 = Flat(At(two_, 0, 0, second, 10), A(color, .09f)).Round(CornerS); Flat(At(two_, 24, 18, 44, 6), color); float h2 = 34;
+        Word(At(two_, 24, h2, second - 48, 38), chapter.head, TextNote, color, thick: true, dark: false); h2 += 46;
         foreach (var (text, job) in after) { var p = HelpLay(text, job, second - 48, 28, false); HelpDraw(two_, p, 24, h2); h2 += p.high + 10; }
         h2 += 10;
         back1.rectTransform.sizeDelta = new Vector2(first, two ? Mathf.Max(h1, end - y) : h1); back2.rectTransform.sizeDelta = new Vector2(second, Mathf.Max(h2, end - top2));
@@ -228,8 +228,8 @@ public partial class Hud
         for (int i = 0; i < shown.Count; i++)
         {
             int n = shown[i]; var part = n > 0 ? card.parts[n - 1] : card.main; var r = At(on, CardLeft + i * (w + 20), y, w, SmallHigh); places["part" + n] = r;
-            Flat(r, Color.white).Round(24);
-            Word(At(r, 22, 14, w - 40, 44), n > 0 ? part.title : card.title, 30, Ink, thick: true, dark: false);
+            Flat(r, Color.white).Round(CornerL);
+            Word(At(r, 22, 14, w - 40, 44), n > 0 ? part.title : card.title, TextNote, Ink, thick: true, dark: false);
             var say = HelpLay(n > 0 ? part.line : part.effect.Count > 0 ? part.effect[0].text : "", part.job, w - 40, 23, false); HelpDraw(r, say, 22, 68); if (68 + say.high > SmallHigh) helpSpill.Add($"small card {part.title}: too high");
             OnTap(Flat(At(r, 0, 0, w, SmallHigh), Clear), () => HelpGo(helpAt, helpEntry, n, false));
         }
@@ -246,8 +246,8 @@ public partial class Hud
         foreach (string mark in marks)
         {
             var e = Glossary.Of(mark); if (e == null || string.Equals(e.name, card.title, StringComparison.OrdinalIgnoreCase)) continue;
-            var color = OnPaper(e.color); var r = At(long_, 0, y, TermWide, SmallHigh); var plate = Flat(At(r, 0, 0, TermWide, SmallHigh), Color.white).Round(12); Flat(At(r, 12, 0, TermWide - 24, 5), color);
-            var name = Word(At(r, 26, 16, TermWide - 52, 42), e.name, 30, color, thick: true, dark: false);
+            var color = OnPaper(e.color); var r = At(long_, 0, y, TermWide, SmallHigh); var plate = Flat(At(r, 0, 0, TermWide, SmallHigh), Color.white).Round(CornerS); Flat(At(r, 12, 0, TermWide - 24, 5), color);
+            var name = Word(At(r, 26, 16, TermWide - 52, 42), e.name, TextNote, color, thick: true, dark: false);
             var say = HelpLay(e.text, job, TermWide - 52, 25, false); HelpDraw(r, say, 26, 64); float h = Mathf.Max(Mathf.Max(SmallHigh, share), 64 + say.high + 18);
             r.sizeDelta = plate.rectTransform.sizeDelta = new Vector2(TermWide, h);
             var (c, k) = HelpFind(e.name);

@@ -68,12 +68,12 @@ public partial class Hud
         faceCard = At(root, left, PageH - EdgeB - FaceD, FaceD, FaceD); faceFade = faceCard.gameObject.AddComponent<CanvasGroup>(); faceFade.alpha = 0;
         faceWas = Draw(At(faceCard, 0, 0, FaceD, FaceD), null, new Rect(0, 0, 1, 1), Color.white).Round(34); face_ = Draw(At(faceCard, 0, 0, FaceD, FaceD), null, new Rect(0, 0, 1, 1), Color.white).Round(34);          // cut free of any ground, so no card stands behind it (owner, 31 December 2026)
         float from = left + FaceD + 60, w_ = Mathf.Min(SaidW, wide - from - side - 40); panel = At(root, from, PageH - EdgeB - FaceD / 2 - 70, w_, 230);
-        sceneName = Word(At(panel, 0, 0, w_, 46), "", 44, White, thick: true); Flat(At(panel, 0, 58, 70, 3), Fire);
-        sceneLine = Word(At(panel, 0, 80, w_, SaidH), "", 42, White, TextAnchor.UpperLeft, wrap: true); more = Flat(At(panel, w_ + 16, 98, 16, 16), Fire).Cut(8);
+        sceneName = Word(At(panel, 0, 0, w_, 46), "", TextHead, White, thick: true); Flat(At(panel, 0, 58, 70, 3), Fire);
+        sceneLine = Word(At(panel, 0, 80, w_, SaidH), "", TextHead, White, TextAnchor.UpperLeft, wrap: true); more = Flat(At(panel, w_ + 16, 98, 16, 16), Fire).Cut(8);
         // The words that nobody says: the heroes go, the place grows dark.
-        strip = At(root, left + 40, PageH - 250, wide - left - side - 80, 150); alone = Word(Whole(strip, "Words"), "", 45, White, TextAnchor.MiddleCenter, wrap: true);
+        strip = At(root, left + 40, PageH - 250, wide - left - side - 80, 150); alone = Word(Whole(strip, "Words"), "", TextHead, White, TextAnchor.MiddleCenter, wrap: true);
         var all = Whole(root, "Next"); places["scenenext"] = all; OnTap(Flat(all, Clear), NextLine);
-        var skip = At(root, wide - side - 220, 0, 220, Finger); places["sceneskip"] = skip; OnTap(Flat(skip, Clear), SceneDone); Word(At(skip, 0, 24, 200, 60), Said("scene.skip"), 32, White, TextAnchor.MiddleRight, true);
+        var skip = At(root, wide - side - 220, 0, 220, Finger); places["sceneskip"] = skip; OnTap(Flat(skip, Clear), SceneDone); Word(At(skip, 0, 24, 200, 60), Said("scene.skip"), TextBody, White, TextAnchor.MiddleRight, true);
         BackOn(root, "sceneback", "", SceneBack); Line_(); Blocking();
     }
     /// <summary>The painted place behind a page, a little larger than the glass, so that it can move. It stands on the lower edge.</summary>

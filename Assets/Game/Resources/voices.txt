@@ -12,7 +12,7 @@
 // "Eva" and "Mor", the older sister and the younger one: the other one has fallen, and this one fights alone. "enter" is then the moment in which the other falls.
 // back          the fallen one stands again
 // Evamor, while both stand, has an ultimate for each sister instead of "ultimate":
-// veil          Eva's ultimate begins (Black Veil: she holds an enemy, and Mor shoots)
+// veil          Eva's ultimate begins (Black Veil: Mor holds an enemy, and Eva shoots)
 // call          Mor's ultimate begins (Call Her Down: Eva becomes the angel for one blow)
 // angel         that blow is over, and Eva is herself again
 // ultimate2     the second ultimate of a true form: the angel's spear from heaven, the wolf's howl
@@ -106,11 +106,11 @@ lose = Relieved... at last.
 enter = Nobody gets past me! | Nobody living, at least.
 enter = Stay close to me, sister! | If you insist.
 call = Where do you need me, sister? | There. Do look up.
-call = What are you aiming at? | You will see, Eva.
+call = What are you pointing at, Mor? | You will see, Eva.
 angel = Did I just fly? | You landed very well.
 angel = Why are they all lying down? | Manners.
 veil = This one has so many friends! | Had.
-veil = I've got this one! Hurry! | I never hurry.
+veil = Hold that one for me, Mor! | It is not going anywhere.
 low = It's only a scratch! | It is not only a scratch.
 low = I can still stand! | Then do it in front of me.
 win = Look, they're all asleep! | Yes, Eva. Asleep.

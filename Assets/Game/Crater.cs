@@ -82,6 +82,10 @@ public class Crater : MonoBehaviour
     /// <summary>A copy of the material that draws only craters or only the flat marks of Marks.cs.</summary>
     public static Material Pass(Material skin, bool flat, int queue) { var m = new Material(skin) { renderQueue = queue }; m.SetShaderPassEnabled("UniversalForward", !flat); m.SetShaderPassEnabled("UniversalForwardOnly", flat); return m; }
 
+    /// <summary>The floor of a place of the story (Scenery.cs): what breaks open shows its picture.</summary>
+    public static void Paved(Texture picture) { if (!one) return; one.skin.SetTexture(Paving, picture); one.solid.SetTexture(Paving, picture); }
+    static readonly int Paving = Shader.PropertyToID("_Map");
+
     void OnDestroy() { if (one == this) one = null; Destroy(ground); Destroy(skin); Destroy(mirrored); Destroy(stones); Destroy(solid); Destroy(foot); Destroy(rock); foreach (var m in rims.Values) Destroy(m); }
 
     /// <summary>The floor gives way. size: radius of the hole in metres; fire: 1 embers glow in it, 0 none, 2 struck by lightning; such a small hole never makes a big one close. False: there is nothing to draw it with.</summary>

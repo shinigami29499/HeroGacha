@@ -17,7 +17,7 @@ public static class PlayCheck
         new[] { "Skills", "Fire Dome", "Ember Step", "Dragon Flame", "Rising Flame" },
         new[] { "Actions/Close", "Attack 1", "Attack 2" },
         new[] { "Actions/Dash attack", "Dash", "Flying knee" },
-        new[] { "Actions/Her own way", "Threat" },
+        new[] { "Actions/Targeting", "Threat" },
         new[] { "Defense/Block", "Only block", "Block a shot", "Deflect a shot", "Dome breaks" },
         new[] { "Defense/Evade", "Only evade", "Evade a shot" },
         new[] { "Defense/Counter", "Block and counter=All in front", "Evade and counter=Weak point" },

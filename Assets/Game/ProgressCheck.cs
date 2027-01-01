@@ -92,34 +92,37 @@ public static class ProgressCheck
     /// <summary>The team with its empty places at the end, as Progress.Team gives it.</summary>
     static IEnumerable<Job?> Full(IEnumerable<Job?> team) => team.Concat(new Job?[Amounts.TeamMost]).Take(Amounts.TeamMost);
 
-    /// <summary>Three saved teams (ProgressTeams.cs): the chosen one is the team that fights, each keeps its heroes and its columns, and nothing a later version wrote is lost.</summary>
+    /// <summary>Three saved teams (ProgressTeams.cs): the chosen one is the team that fights, each keeps its heroes, Evamor takes two places, and nothing a later version wrote is lost.</summary>
     static void Teams_()
     {
-        var columns = Formation.Saved(); try
         {
-            Job? w = Job.Warrior, h = Job.Healer; string Now(int slot) => Progress.SavedTeam(slot) is { } t ? string.Join(" ", t.Select(j => j?.ToString() ?? "-")) : "nothing"; string Stand() => string.Join("", Formation.Saved());
-            Start("teams"); Formation.Restore(new[] { 1, 0, 2 }); Put(Saved(more: ",\"team\":[\"warrior\",null,\"healer\",null,null]"));
+            Job? w = Job.Warrior, h = Job.Healer; string Now(int slot) => Progress.SavedTeam(slot) is { } t ? string.Join(" ", t.Select(j => j?.ToString() ?? "-")) : "nothing";
+            Start("teams"); Put(Saved(more: ",\"team\":[\"warrior\",null,\"healer\",null,null]"));
             Ok("a file from before knows one team, the one that fights, and the other places are free", Progress.TeamAt == 0 && Progress.Team.SequenceEqual(Full(new[] { w, null, h })) && Now(0) == "Warrior - Healer - - - -" && Now(1) == "nothing" && Now(2) == "nothing");
             var bytes = Bytes(Real); Ok("the chosen one, or a place that is not there, changes nothing", !Progress.ChooseTeam(0) && !Progress.ChooseTeam(-1) && !Progress.ChooseTeam(Progress.TeamsMost) && Same(bytes, Bytes(Real)));
-            string first = Now(0), stood = Stand(); Ok("a free place begins as a copy, with the same columns", Progress.ChooseTeam(1) && Progress.TeamAt == 1 && Now(1) == first && Stand() == stood);
-            Progress.Seat(2, null); Progress.Seat(4, h); Formation.Restore(new[] { 2, 0, 0, 0, 3 }); string second = Now(1), stood2 = Stand(); Ok("a change there leaves the first one as it was", second != first && Now(0) == first);
-            bool back = Progress.ChooseTeam(0) && Now(0) == first && Stand() == stood; Again(); Ok("back to the first: its heroes and its columns, also after the game was started again", back && Progress.TeamAt == 0 && string.Join(" ", Progress.Team.Select(j => j?.ToString() ?? "-")) == first && Now(1) == second);
-            Ok("and the second kept its change and its columns", Progress.ChooseTeam(1) && Now(1) == second && Stand() == stood2);
+            string first = Now(0); Ok("a free place begins as a copy", Progress.ChooseTeam(1) && Progress.TeamAt == 1 && Now(1) == first);
+            Progress.Seat(2, null); Progress.Seat(4, h); string second = Now(1); Ok("a change there leaves the first one as it was", second != first && Now(0) == first);
+            bool back = Progress.ChooseTeam(0) && Now(0) == first; Again(); Ok("back to the first, also after the game was started again", back && Progress.TeamAt == 0 && string.Join(" ", Progress.Team.Select(j => j?.ToString() ?? "-")) == first && Now(1) == second);
+            Ok("and the second kept its change", Progress.ChooseTeam(1) && Now(1) == second);
             const string far = ",\"team\":[\"warrior\",null,null,null,\"healer\"],\"teamat\":0,\"teams\":[{\"heroes\":[\"warrior\",\"stranger\",null,null,\"healer\"],\"columns\":[1,3,0,0,3,0],\"name\":\"mine\"},{\"heroes\":[\"stranger\",\"warrior\",null,null,null],\"columns\":[3,1,0,0,0,0]}]";
-            Start("teams of later"); Formation.Restore(new[] { 1, 0, 0, 0, 3 }); Put(Saved(more: far)); Ok("a hero this version does not know leaves her place empty", Now(0) == "Warrior - - - Healer - -" && Now(1) == "- Warrior - - - - -");
+            Start("teams of later"); Put(Saved(more: far)); Ok("a hero this version does not know leaves her place empty", Now(0) == "Warrior - - - Healer - -" && Now(1) == "- Warrior - - - - -");
             Progress.ChooseTeam(1); Progress.ChooseTeam(0); Progress.ChooseTeam(1); Again(); string text = File.ReadAllText(Real); Ok("she and what else a later version wrote stay in the file, however often the teams are changed", text.Split(new[] { "stranger" }, StringSplitOptions.None).Length >= 3 && text.Contains("\"mine\""));
             Progress.Seat(0, h); Progress.ChooseTeam(0); text = File.ReadAllText(Real); Ok("until the player puts somebody into her place", Now(1) == "Healer Warrior - - - - -" && text.Split(new[] { "stranger" }, StringSplitOptions.None).Length == 2);
             // Seven heroes, and what was saved while there were five (1 January 2027).
-            Start("teams of five"); Formation.Restore(new[] { 2, 1, 1, 2, 3, 2 }); Put(Saved(more: ",\"team\":[\"warrior\",\"healer\",null,null,\"supporter\"],\"teamat\":0,\"teams\":[null,{\"heroes\":[\"supporter\",\"warrior\",\"healer\",null,null],\"columns\":[1,2,3,0,0,2]}]"));
+            Start("teams of five"); Put(Saved(more: ",\"team\":[\"warrior\",\"healer\",null,null,\"supporter\"],\"teamat\":0,\"teams\":[null,{\"heroes\":[\"supporter\",\"warrior\",\"healer\",null,null],\"columns\":[1,2,3,0,0,2]}]"));
             Ok($"a save of five heroes loads, places 6 and 7 are empty ({Now(0)}; {Now(1)})", Now(0) == "Warrior Healer - - Supporter - -" && Now(1) == "Supporter Warrior Healer - - - -");
-            Ok("the second sister keeps the column she was saved in", Progress.ChooseTeam(1) && Formation.Of(Formation.Mor, Job.Supporter) == 2 && Formation.Of(0, Job.Supporter) == 1);
-            var seven = new Job?[] { Job.Warrior, Job.Knight, Job.Assassin, Job.Mage, Job.Healer, Job.Frost, Job.Supporter }; Progress.Team = seven; Formation.Restore(new[] { 1, 1, 2, 3, 3, 3, 2, 1 }); string all7 = Now(1), stood7 = Stand();
-            Ok($"seven heroes are kept with their columns ({all7}, {stood7})", Progress.Team.SequenceEqual(seven) && Progress.ChooseTeam(0) && Progress.ChooseTeam(1)); Again(); Ok("also after the game was started again", Now(1) == all7 && Progress.Team.SequenceEqual(seven) && Stand() == stood7);
+            Progress.ChooseTeam(1); Progress.ChooseTeam(0); Ok("the columns the player chose before are gone from what is saved", !File.ReadAllText(Real).Contains("\"columns\""));
+            var seven = new Job?[] { Job.Warrior, Job.Knight, Job.Assassin, Job.Mage, Job.Healer, Job.Frost, Job.Guard }; Progress.Team = seven; string all7 = Now(0);
+            Ok($"seven heroes are kept ({all7})", Progress.Team.SequenceEqual(seven) && Progress.ChooseTeam(1) && Progress.ChooseTeam(0)); Again(); Ok("also after the game was started again", Now(0) == all7 && Progress.Team.SequenceEqual(seven));
+            // The sisters take two of the seven places (1 January 2027).
+            Start("teams, two places"); Put(Saved(more: ",\"team\":[\"warrior\",\"knight\",\"assassin\",\"mage\",\"healer\",\"supporter\",\"frost\"]")); Ok($"a saved team of seven with Evamor loads without its last hero ({Now(0)}, {Progress.Taken} places)", Now(0) == "Warrior Knight Assassin Mage Healer Supporter -" && Progress.Taken == 7);
+            Ok("nobody else comes in then", !Progress.Fits(Job.Frost) && !Progress.Join(Job.Frost) && Progress.Taken == 7); Ok("one leaves, one comes", Progress.Leave(Job.Knight) && Progress.Taken == 6 && Progress.Join(Job.Frost) && Progress.Taken == 7 && Now(0) == "Warrior Frost Assassin Mage Healer Supporter -");
+            Ok("Evamor leaves two places, and one place is not enough for her", Progress.Leave(Job.Supporter) && Progress.Taken == 5 && Progress.Join(Job.Knight) && !Progress.Join(Job.Supporter) && Progress.Leave(Job.Knight) && Progress.Join(Job.Supporter) && !Progress.Join(Job.Supporter));
+            foreach (var j in Progress.Fielded()) Progress.Leave(j); Ok($"the last one stays ({Now(0)})", Progress.Fielded().Length == 1);
             Start("teams broken"); Put(Saved(more: ",\"team\":[\"warrior\",null,null,null,null],\"teamat\":77,\"teams\":[5,{\"heroes\":\"no\"},{\"heroes\":[1,null],\"columns\":\"no\"}]")); bool stands = Progress.Team[0] == w; for (int i = 0; i < Progress.TeamsMost; i++) { _ = Now(i); Progress.ChooseTeam(i); stands &= Progress.Team.Any(j => j != null); }
             Ok("nonsense in the saved teams never leaves the player without a team", stands);
-            Start("teams locked"); Put(Saved(version: 2, more: ",\"team\":[\"warrior\",null,null,null,null]")); bytes = Bytes(Real); stood = Stand(); Ok("nothing is chosen while nothing can be saved", !Progress.ChooseTeam(1) && Progress.TeamAt == 0 && Stand() == stood && Same(bytes, Bytes(Real)));
+            Start("teams locked"); Put(Saved(version: 2, more: ",\"team\":[\"warrior\",null,null,null,null]")); bytes = Bytes(Real); Ok("nothing is chosen while nothing can be saved", !Progress.ChooseTeam(1) && Progress.TeamAt == 0 && Same(bytes, Bytes(Real)));
         }
-        finally { Formation.Restore(columns); }
     }
 
     static void Cut()
