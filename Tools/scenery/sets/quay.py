@@ -11,7 +11,7 @@ GREEN, IRON = '46e07c', '4d5560'
 def build(s, k):
     r = s.rng; R = r.uniform; mix = k.mix; W = s.water
     s.height = lambda x, z: np.where(z > 4.55, -14., 0.)
-    s.add('water', k.sheet(lambda u, v: ((u - .5) * 80, W + 0 * u, 4.5 + v * 46), 8, 8, (*k.hexa('22b3b4')[:3], .62), 'paint', wide=80, high=46, sway=0.))
+    s.add('water', k.sheet(lambda u, v: ((u - .5) * 80, W + 0 * u, 4.5 + v * 46), 8, 8, (*k.hexa('0ac8c0')[:3], .74), 'paint', wide=80, high=46, sway=0.))
 
     def wet(*x):
         s.wet(*x, split=0)
