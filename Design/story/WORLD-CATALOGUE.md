@@ -36,7 +36,6 @@
 22. **The Choir Below.** The Faded who were called and refused to come, because up there they had nobody.
 23. **The Children of Elm Cross.** The awakened children, grown, found a kingdom of their own and put their parents outside it.
 24. **The Last Rank.** The greyest rank of the Vigil wakes after two hundred years, still obeying an order to kill the goddess.
-25. **The Black Night.** Severine meets the man she struck. He is Faded, and thinks she is still to be relieved.
 26. **The Second Flame.** A boy wakes with a flame like Lin's. One of the two is a copy made below.
 27. **The Cult Without a Goddess.** The pale robes learn who she is and cannot bear that she says no. They make another.
 28. **The Chapel on the Hill.** The Tolling Hill's bell was hung to keep something under the chapel asleep.

@@ -1,6 +1,6 @@
 # The elements of the story fights, chapters 1 to 102
 
-30 December 2026, for the table `Fights` in `Assets/Game/Elements.cs` (Fight lead's rule, `Design/ELEMENTS.md`). The order is the chapters'; chapter 1 is the first line. In a fight most enemies and the giant have the first element, every third enemy the second. **Each of the six is the first element of 17 fights.** The choice is ours and follows the foes: the Gloam take whatever the place gives them, gold is light, the silver guard is water and ice, the Kiln is fire, Skarne is ice, the sea is water, the spirit realm is spirit. Severine's light and Isveig's ice agree with the story; keep both.
+30 December 2026, for the table `Fights` in `Assets/Game/Elements.cs` (Fight lead's rule, `Design/ELEMENTS.md`). The order is the chapters'; chapter 1 is the first line. In a fight most enemies and the giant have the first element, every third enemy the second. **Each of the six is the first element of 17 fights.** The choice is ours and follows the foes: the Gloam take whatever the place gives them, gold is light, the silver guard is water and ice, the Kiln is fire, Skarne is ice, the sea is water, the spirit realm is spirit. Isveig's ice agrees with the story; keep it.
 
 ```csharp
         (Element.Ice, Element.Ice),                  // 1 Gloam

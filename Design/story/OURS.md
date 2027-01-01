@@ -171,18 +171,9 @@ The owner gave her two sheets and the words "warrior. cook a hero" (`OWNER.md`, 
 | 89 | She cut her axes from the ice that held her, it does not melt, and the chains are there so that she loses nothing else | The design lead or the owner gives the axes another root | Three sentences |
 | 90 | Calm, blunt, curious, in no hurry, true to her word, fond of warm things and of soup | Another nature | "Heart", the long version, every line in `voices.txt` |
 
-## Severine, the tank with the black katana (30 December 2026)
+## Severine (30 December 2026, retired 1 January 2027)
 
-The owner gave her two sheets and the words "cook a hero . tank" (`OWNER.md`, "The tank with a black katana"). Her looks, her class, her parry and her blade with chain, charm and tassel are theirs. **Everything about who she is, is ours.**
-
-| | Ours | If the owner says no | What then changes |
-| --- | --- | --- | --- |
-| 91 | Her name, Severine, and her title, The Patient Blade | Another name | Every text that names her, and the code's hero name |
-| 92 | A human woman, once a captain of the night guard in Orisande | Another land or calling | "Past", the long version |
-| 93 | She struck in the dark before she looked and killed her own lieutenant | A lighter or another reason to wait | All her texts |
-| 94 | The charm and tassel were his, and the chain is there so that she hears it before she draws; the blade is blackened for the same night | The design lead or the owner gives them another root | "Heart" and two sentences |
-| 95 | She never strikes first: she takes the blow on the blade, then answers. This is her parry told as a vow | She strikes as anyone does | Spoken line, "Path", voice lines |
-| 96 | Grave, exact, very polite | Another nature | "Heart", the long version, `voices.txt` |
+The owner had her removed, and Amarante takes her place. Points 91 to 96 no longer count.
 
 ## The lore update (30 December 2026)
 
