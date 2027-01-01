@@ -2,10 +2,10 @@
 
 - **Task:** Rebuild Lin and Reinhart to the body proportion standard, then check the pair in the game.
 - **Held by:** Copilot coordinator, Orca session b86d1192-7577-4fd6-84d9-d7422caa7de6, since 2 January 2027, from Copilot Model lead dabe0fb6-d1cd-4b36-b343-c63325a7e051.
-- **Status:** Blocked. This Copilot session has no Blender MCP connection, so modeling work is stopped under the new project rule.
+- **Status:** Working. The owner lifted the modeling gate and authorized installing missing tools; Blender MCP is not connected yet.
 - **Plan:** [x] Read the standard and base handoff. [x] Build both proof models without installing them. [x] Record body and face comparison results. [ ] Find the causes and make both faces follow the shared-face rule. [ ] Rebuild and rerun both comparisons. [ ] Check appearance, weapons and motion. [ ] Add game-side build support before any Unity test, then report evidence and gaps.
 - **Result:** The starting branch was `claude/proportions-pair` at `f3a41dec`. Lin and Reinhart meet body measurements but both face comparisons fail. The face widths and eye spacing differ; topology also differs.
-- **Next step:** Resume only in a Claude model session or when Blender MCP is available. Compare both builders' face pipeline against the exact shared-face dimensions before editing. Preserve each character's eyes, brows, hair and paint. Do not retry the same failing check without a change.
+- **Next step:** Locate or install the required free Blender and MCP tooling, connect Blender MCP, then compare both builders' face pipeline against the exact shared-face dimensions before editing. Preserve each character's eyes, brows, hair and paint. Do not retry the same failing check without a change.
 
 The standard applies to body features, not collision or camera settings. The owner asks for one quick face look and an acceptable result until the Blender rules are set next week; the coordinator confirmed the old 90% gate is lifted.
 
@@ -19,4 +19,4 @@ The standard applies to body features, not collision or camera settings. The own
 - The measured face widths at eye level were 25.93 cm for Lin and 23.74 cm for Reinhart; the eye spacing was 12.84 cm and 9.05 cm. Different topology means the point-by-point check also cannot determine whether other points match.
 - Build method: execute `Tools/make_red.py` or `Tools/make_reinhart.py` in a Python namespace containing `STANDARD` set to the appropriate sex and `__file__` set to that builder's full path. The other Blender arguments are the existing `hero.vrm` and a separate output folder. Use `Tools/proportions.py -- <folder> <sex> --face <comparison folder>` through the heavy-job guard.
 - Not checked: reference-matched pictures, appearance in Unity, sword or shield dimensions after transformation, grips, clothing motion, poses, device performance and the comparison of individual facial points. The existing builders alter the skull and face separately before `to_standard()`, and weapon bones inherit their parents' size. The result cannot be assumed compliant merely because the body measurements pass.
-- 2 January 2027: a Blender MCP status check failed because Blender is not connected at `localhost:9876`. No model files were changed by the coordinator; only this takeover log was committed.
+- 2 January 2027: a Blender MCP status check failed because Blender is not connected at `localhost:9876`. The owner then lifted the gate and authorized installing required tools. No model files have been changed by the coordinator; only this takeover log was committed.
