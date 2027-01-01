@@ -3,7 +3,7 @@
 - **Task:** `Teams/confirmed/team-and-monsters.md`, "Positions and the sisters": no bonus from a position, heroes place themselves, the sisters take two places with their own health and stronger stats.
 - **Held by:** Claude Fight lead 154, since 1 January 2027; coordinator `local_6e43f630-bc7d-41a1-acfa-fea484de1c7a`; the team screen is Interface lead 153's (`local_8abd058b-4588-464a-b4b5-3441568da8b8`).
 - **Base:** `origin/main` with `claude/release-151-9788ce` (it holds `claude/fight-153-2fa4dd`).
-- **Plan:** [x] bonuses and choosing by hand gone, new calls  [x] the sisters' stats  [x] their two blocks in the fight  [x] the sisters change weapons after the new art (the coordinator's decision)  [x] win rates before and after  [x] notes, drafts  [ ] Unity after 1.51 is out  [ ] READY
+- **Plan:** [x] bonuses and choosing by hand gone, new calls  [x] the sisters' stats  [x] their two blocks in the fight  [x] the sisters change weapons after the new art (the coordinator's decision)  [x] win rates before and after  [x] notes, drafts  [x] Unity after 1.51 is out  [x] READY
 - **Calls for the screen:** `Progress.Join`, `Leave`, `Fits`, `Taken`, `Amounts.Places`, `Formation.Stand`. `FormationOld.cs` is only a stand-in for the old `HudTeam.cs`; the Interface lead deletes it.
 - **Measuring:** `D:/AnimeArt/HeroGacha/work/fight-154/` (`before.csv`, `places.csv`, jobs beside them). The old code for it is a copy in the scratchpad, path in `old-path.txt`.
 - **Found:** the simulator's `TEAM=` refused every team with fewer than seven heroes since teams hold seven; mended in `Crush.cs`. `stacks 4` has 6 WRONG lines in the old code too, not looked into.

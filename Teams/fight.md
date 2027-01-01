@@ -29,7 +29,10 @@ Written by the Fight team lead only (rules: "Teams" and "Write it down as you go
 
   Five is Lin, Severine, Lielle, Nashira, Tansy; seven adds Reinhart and Isveig; 24 fights a value, 32 for endless. **What it says:** without the position bonuses everybody is weaker, and a team of five feels it most, above all in chapters 8, 15, 29 and 51. A full team of seven still wins nearly everywhere except in chapters 8 and 15. The stronger sisters make up for the lost bonuses in a full team: she wins there as often as before. Chapters 8, 15 and 29 are the ones to look at if they shall be tuned again.
 
-- **Drafts for the UI writer** (nothing of it is in the game; **the skill texts and the two voice lines name the wrong sister until they are changed, so this should happen before the release**):
+- **Seen in Unity** (silent, 1 January 2027, pictures in `D:/AnimeArt/HeroGacha/work/fight-154/`, parts "bottom row", "teams", "columns", "playground", "pages" together with the interface branch): both sisters with their own card, body and weapon, wolf and angel and their skills, team page with 5 / 7 and x2 for Evamor, saved teams, places at the start of a round; no shader or script error. The parts "playground" go through Lin and Tansy only; Evamor's playground ran in the simulator (`yard`). Not tried on a phone.
+- **For Interface** (from "pages"): on Evamor's hero page "Movement speed" runs under its number "5.6 m/sec"; on the team page a pick tile reaches 57 past its edge, once; "home" is 6 too high; "mail" has no Back by this check.
+- **Words:** the skill texts, the help and the playground are in (`04ac6837`, from a UI writer). **Still open: the two voice lines of Evamor and the patch lines below.**
+- **Drafts for the UI writer** (as sent; see "Words" for what is in):
   - Patch lines: "Heroes now take the best place in the team by themselves." / "Places in the team no longer give stats." / "Evamor's two sisters now count as two heroes: each has more health, hits harder and has her own card in the fight."
   - Patch line: "Evamor's sisters have changed weapons: Mor now fights up close, and Eva shoots the bow."
   - `Kit.cs`, Follow My Arrow, last line: "[on:Eva:] break free of every state and dash to it." must name Mor.
