@@ -51,6 +51,15 @@ The branch `claude/model-152-solenne-in` was merged first (1.52, the swap of Nas
 
 **The dark stripe while she lies.** `WrapLegs` left a fifth of the opening free on purpose. Now the front edge lies over the other one, 8 mm further out. `coat` measures it: the opening stood 7 to 12 cm wide in the six falls, now it is shut or at most 1 cm wide at one row. The sleeves, the depth in the legs and the stretch in the falls are as before. No picture of it has been made yet, because Blender has to wait for 1.53.
 
+### Still to build, once 1.53 is out
+
+No Blender run may start until the lead says that 1.53 is out. The installed model is still build za, and the scripts are unchanged. Nothing below has been tried.
+
+1. **Side lock.** It is the shape, not the swing: in idle the lock moves 1.4 cm at most from where it is modelled, mostly backwards. It stands 8.5 cm out to the side and its point sweeps forward, so the far lock sticks out past the face when she is seen from the side. Plan: in `Tools/solenne_shape.py` take the last three points of `SIDE_FRONT` 1 to 1.5 cm back and about .7 cm in, then look at her from the side with the head upright and bent.
+2. **Skin of the legs.** The plain colours are the same already (body `fdeadc`, face 248, 232, 220). In the film the lit thigh is 203, 165, 145 and the face 227, 195, 167. The game draws a face without shadow, while the legs get its shadow and, on top of that, a shade that we painted. Plan: in `Tools/solenne_parts.py` halve the painted shade on legs and feet. The shadow of the game itself stays, as with every hero, so a small difference will remain.
+3. **Pictures** of the skirt while she lies and gets up, and of idle with the slightly wider panel (`posed.sh`, `sims.sh` already uses `who=solenne`).
+4. **Long hair over chest and face while she gets up:** not looked into. It is in `Sway.cs`, which all heroes share.
+
 ## What changed from build v to build za
 
 - **Crown.** The even lines and the two dark smudges beside the parting are gone. The parting is clear, and on each side three broad strands of unequal width curve from it towards the braid, only a little darker than the rest.
