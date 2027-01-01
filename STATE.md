@@ -20,7 +20,7 @@ Rules the owner gave "for now", "for this session", "for this run" or the like l
 
 - **Step 1 READY:** base bodies and `Tools/proportions.py` pass at `claude/proportions-base` `8e97a966`. They are about 8% taller on screen than today's bodies. Details: `Teams/log/model-proportions.md`.
 - **Step 2 stopped:** Lin and Reinhart meet body measurements, but both face comparisons fail. Branch `claude/proportions-pair` `f3a41dec`; neither model is READY or installed. The saved log records widths of 25.93 cm and 23.74 cm, eye spacing of 12.84 cm and 9.05 cm, and topology mismatches. Weapons and Unity are unchecked. Task log: `Teams/log/model-proportions-pair.md`.
-- **Modeling resumed:** the owner lifted the model gate and authorized installing missing tools. Blender was not found on PATH or in the standard Program Files folder; no model files changed during the takeover. The task log is `Teams/log/model-proportions-pair.md` on `claude/proportions-face-fix`. Locate or install free Blender/MCP tooling, connect it, then resume the face correction.
+- **Modeling resumed:** the owner lifted the model gate and authorized installing missing tools. Blender 5.3.1 is at `D:\Blender\blender-5.3.1-windows-x64`; its MCP add-on is installed but disabled in user preferences. No model files changed during the takeover. The task log is `Teams/log/model-proportions-pair.md` on `claude/proportions-face-fix`. Enable the add-on, connect it, then resume the face correction.
 
 ## New request (2 January 2027)
 
