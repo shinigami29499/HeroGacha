@@ -125,6 +125,8 @@ Before this: 1.44 (braid, Tansy's idle and nature effects, Reinhart's guard, ski
 
 **Amarante's model is READY** (1 January): `claude/model-152-amarante-in` `a39d545f`, 90.05 %, filmed (before 1.54 was merged in), hero page and phone not checked. Goes out only with: her skills and the swap from Severine in saves (Fight lead 155, card `task_358e9d3e`), her UI lines (also the Severine lines in `playground.txt`, `notes.txt`, `screens.txt`), and `claude/story-154-4a4490` (`eaf7b4de` removes Severine's text). Model lead goes on with Solenne and Suyin.
 
+**Solenne is READY too** (1 January): both heroines are on `claude/model-152-two` `9d6cc5bf` (1.54 inside; joined branch not yet filmed). Solenne replaces Nashira only with: fire skills (Fight, VFX), skill pictures (Design), the Nashira lines in `screens.txt`, `playground.txt`, `notes.txt` (UI writer), and story text. Suyin's first build is on its own branch; open: her hat hides her face from the game camera, 23 of 62 sword checks fail.
+
 **Wrap up after 1.50** (owner, 1 January 2027: "wrap all up after done release 150"): Model lead 151 releases 1.50 with what is finished and stops. Then the coordinator ends the leads and runs the house chore. Still waiting after it: Tansy (model, skills), Lin, Solenne with the story branch `claude/happy-shannon-cfe49e` (not merged yet), Suyin, Celestia; their art folders are named above.
 
 **1.50 is out; Model lead 151 stopped** (1 January). Left, with art under `D:/AnimeArt/HeroGacha/work/`, and `Design/MODEL_RULES.md` for every model (score each against its sheet; Lielle's in 1.50 was not scored against these rules):
