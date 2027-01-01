@@ -21,7 +21,8 @@ public partial class Hero
         float w = showing, t = Time.time + home * 3.7f;
         float Round_(float every) => Mathf.Repeat(standing + every - 1.2f + home * 1.3f, every);          // the first one soon after she comes to rest
         float side = Right ? 1 : -1;
-        if (Fences) Salutes(p, Round_(5.2f), t, side, w);
+        if (Fences && Wandering) Lingers(p, Round_(7.2f), side, w);
+        else if (Fences) Salutes(p, Round_(5.2f), t, side, w);
         else if (Slices) Flicks(p, Round_(5.8f), side, w);
         else if (Hews) Shoulders_(p, Round_(6.4f), t, w);
         else if (Conjures) Stretches(p, Round_(6.6f), t, w);
@@ -46,6 +47,13 @@ public partial class Hero
         hand = To(hand, .34f, .10f, .16f * side, up); elbow = To(elbow, -.1f, -1, .6f * side, up); p.staff = Aim_(p.staff, .04f, 1, .02f, up);
         hand = To(hand, .42f, -.62f, .50f * side, sweep); p.staff = Aim_(p.staff, .45f, -.62f, .65f * side, sweep);
         free = To(free, -.56f, -.34f, -.36f * side, sweep); p.hip.y += .085f * up; p.chest += -6 * up + 11 * sweep; p.pelvis += 3 * sweep;
+    }
+
+    /// <summary>Suyin: hardly moves. Every round she sinks a little into the back leg, the point of the blade goes slowly out to her side, and comes back.</summary>
+    void Lingers(Pose p, float c, float side, float w)
+    {
+        float out_ = Act_(c, 0, 1.1f, .7f, 1.3f) * w; ref var hand = ref Right ? ref p.rear : ref p.lead;
+        hand += new Vector3(-.10f, .02f, .10f * side) * out_; p.staff = Aim_(p.staff, .74f, -.38f, .52f * side, out_); p.hip.y -= .035f * out_; p.hip.x -= .02f * out_; p.turn += 5 * out_; p.twist += 3 * out_;
     }
 
     /// <summary>Amarante: very still; then she sinks, lifts the blade and snaps it down and aside, as if to shake it clean, and comes up slowly.</summary>
@@ -121,7 +129,13 @@ public partial class Hero
         ref var hand = ref Right ? ref p.rear : ref p.lead; ref var free = ref Right ? ref p.lead : ref p.rear;
         ref var elbow = ref Right ? ref p.rearElbow : ref p.leadElbow; ref var other = ref Right ? ref p.leadElbow : ref p.rearElbow;
         void Leans(float pelvis, float chest, float height) { p.pelvis += pelvis * much; p.chest += chest * much; p.hip.y += height * much; p.hip.x += .0016f * pelvis * much; }
-        if (Fences)          // upright and high, long leaps; the free arm flung up behind, the blade low and wide of her
+        if (Fences && Wandering)          // like a shadow: low and level, the left hand keeps the scabbard still, the blade trails low and wide of her
+        {
+            Leans(3, 4, -.030f - bob * .5f);
+            free = To(free, .02f, -.70f, -.38f * side, .95f); other = To(other, -.9f, -.1f, -.5f * side, .95f);
+            hand = To(hand, -.36f, -.62f + bob, .50f * side, .9f * much); elbow = To(elbow, -.5f, -.3f, .9f * side, .9f * much); p.staff = Aim_(p.staff, -.82f, -.32f, .48f * side, .9f * much);
+        }
+        else if (Fences)          // upright and high, long leaps; the free arm flung up behind, the blade low and wide of her
         {
             Leans(-3, -4, .025f + bob * .9f);
             free = To(free, -.66f, .30f + 1.5f * bob, -.52f * side, .95f * much); other = To(other, -.5f, -.8f, -.5f * side, .95f * much);

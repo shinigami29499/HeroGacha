@@ -8,7 +8,7 @@ public class RapierHand
     /// <summary>Seconds this picture takes for a body that is shown outside the fight (Exhibit.cs); below 0: the time of the game.</summary>
     public float Step = -1; float Dt => Step < 0 ? Time.deltaTime : Step;
     /// <summary>Metres from the middle of the fist to the point, on the body in the fight.</summary>
-    public readonly float Blade;
+    public float Blade => hers ? 1.02f : long_; readonly float long_; bool hers => fighter is Hero { job: Job.Wanderer };          // hers: Suyin's longer, curved blade
     /// <summary>It is the katana of Amarante.</summary>
     public readonly bool Katana;
     /// <summary>Her long two-handed sword: no scabbard, and the grip goes on Pommel metres behind her right fist.</summary>
@@ -19,7 +19,7 @@ public class RapierHand
     const float Down = 45, Up = 35;             // degrees the wrist bends sideways: towards the little finger, towards the thumb
     const float Carried = 28;                   // a blade that is only carried lies so far from across the palm towards the fingers
     const float Shares = .55f;                  // how much of a turn of the hand about the forearm the forearm makes too, so the wrist is not wrung
-    const float Clear = .03f;                   // metres from the point to the floor
+    float Clear => hers ? .055f : .03f;                   // metres from the point to the floor; a curved blade hangs lower in its middle than its point
     readonly Transform root, upper, lower, hand, blade; readonly Quaternion handRest, bladeRest; readonly float size0;
     readonly Transform[] finger = new Transform[15]; readonly Quaternion[] fingerRest = new Quaternion[15];
     readonly Transform hips, chest, neck, head; readonly Transform[,] leg = new Transform[2, 2]; int laid = -9; Vector3 way; bool whole;
@@ -40,7 +40,7 @@ public class RapierHand
     /// <summary>To be made while the body still stands in its rest pose.</summary>
     public RapierHand(Animator body, Transform blade)
     {
-        Katana = blade.name == "Katana"; Great = blade.name == "Greatsword"; Long = Katana && blade.Find("Charm_left_0"); Blade = Great ? 1.227f : Long ? 1.154f : Katana ? .865f : .92f; this.blade = blade; fighter = body.GetComponent<Fighter>(); gripRest = blade.localPosition; root = body.transform; Transform B(HumanBodyBones b) => body.GetBoneTransform(b); var back = Quaternion.Inverse(root.rotation);
+        Katana = blade.name == "Katana"; Great = blade.name == "Greatsword"; Long = Katana && blade.Find("Charm_left_0"); long_ = Great ? 1.227f : Long ? 1.154f : Katana ? .865f : .92f; this.blade = blade; fighter = body.GetComponent<Fighter>(); gripRest = blade.localPosition; root = body.transform; Transform B(HumanBodyBones b) => body.GetBoneTransform(b); var back = Quaternion.Inverse(root.rotation);
         upper = B(HumanBodyBones.RightUpperArm); lower = B(HumanBodyBones.RightLowerArm); hand = B(HumanBodyBones.RightHand); handRest = back * hand.rotation; bladeRest = back * blade.rotation; gripAt = back * (blade.position - hand.position); if (Katana) { bladeRest = Quaternion.AngleAxis(90, Vector3.forward) * bladeRest; foreach (var t in body.GetComponentsInChildren<Transform>()) if (t.name == "Scabbard") { scabbard = t; sheathRest = Quaternion.Inverse(t.rotation) * root.rotation; } } size0 = hand.lossyScale.x;
         for (int k = 0; k < 15; k++) if (B(HumanBodyBones.RightThumbProximal + k) is { } t && t) { finger[k] = t; fingerRest[k] = back * t.rotation; }
         upperL = B(HumanBodyBones.LeftUpperArm); lowerL = B(HumanBodyBones.LeftLowerArm); handL = B(HumanBodyBones.LeftHand); handRestL = back * handL.rotation; for (int k = 0; k < 15; k++) if (B(HumanBodyBones.LeftThumbProximal + k) is { } t && t) { fingerL[k] = t; fingerRestL[k] = back * t.rotation; }
@@ -77,11 +77,11 @@ public class RapierHand
     /// <summary>The blade never leaps: from one picture to the next it turns only so far. A long way round goes low and past her outside, never over her head or through her.</summary>
     Vector3 Eased(Vector3 to)
     {
-        if (nowAt != Time.frameCount) { held = now_; side = sideNow; heldAt = nowAt; nowAt = Time.frameCount; } if (Long) to = Above(to); var goal = Quaternion.Inverse(root.rotation) * to;
+        if (nowAt != Time.frameCount) { held = now_; side = sideNow; heldAt = nowAt; nowAt = Time.frameCount; } if (Long || hers) to = Above(to); var goal = Quaternion.Inverse(root.rotation) * to;
         if (heldAt == Time.frameCount - 1 && Dt > 0)
         {
             float far = Vector3.Angle(held, goal), most = Most;
-            if (far > most) { goal = Swung(held, goal, most); if (Long) { var past = Quaternion.Inverse(root.rotation) * OffBody(root.rotation * goal); goal = Vector3.Slerp(held, past, most * 1.15f / Mathf.Max(1, Vector3.Angle(held, past))); } } if (Long) goal = Quaternion.Inverse(root.rotation) * Above(root.rotation * goal);          // the long one is turned only where the floor lets it, or it would be lifted to quite another side afterwards
+            if (far > most) { goal = Swung(held, goal, most); if (Long) { var past = Quaternion.Inverse(root.rotation) * OffBody(root.rotation * goal); goal = Vector3.Slerp(held, past, most * 1.15f / Mathf.Max(1, Vector3.Angle(held, past))); } } if (Long || hers) goal = Quaternion.Inverse(root.rotation) * Above(root.rotation * goal);          // the long one is turned only where the floor lets it, or it would be lifted to quite another side afterwards
         }
         now_ = goal; return root.rotation * goal;
     }
@@ -96,7 +96,7 @@ public class RapierHand
             var beside = new Vector3(.75f, lies > 0 ? .8f : -.2f, 0).normalized; float first = Vector3.Angle(a, beside), then = Vector3.Angle(beside, b); if (whole) degrees *= (first + then) / Mathf.Max(1, Vector3.Angle(a, b));
             return degrees < first ? Vector3.Slerp(a, beside, degrees / first) : Vector3.Slerp(beside, b, (degrees - first) / Mathf.Max(then, .01f));
         }
-        var axis = Vector3.Cross(a, b); if (Vector3.Angle(a, b) > 90) { var by = new Vector3(.75f, lies > 0 ? .8f : -.8f, 0); axis = Vector3.Cross(a, by).normalized * Vector3.Angle(a, by) + Vector3.Cross(by, b).normalized * Vector3.Angle(by, b); }
+        var axis = Vector3.Cross(a, b); if (Vector3.Angle(a, b) > 90) { var by = new Vector3(.75f, lies > 0 ? .8f : hers ? -.25f : -.8f, 0); axis = Vector3.Cross(a, by).normalized * Vector3.Angle(a, by) + Vector3.Cross(by, b).normalized * Vector3.Angle(by, b); }
         return axis.sqrMagnitude < 1e-9f ? b : Quaternion.AngleAxis(degrees, axis.normalized) * a;
     }
     Vector3 Between(Vector3 a, Vector3 b, float t) { if (t <= 0) return a; if (t >= 1) return b; var back = Quaternion.Inverse(root.rotation); a = back * a; b = back * b; return root.rotation * Swung(a, b, Vector3.Angle(a, b) * t, true); }
@@ -108,7 +108,7 @@ public class RapierHand
         if (laid != Time.frameCount) { way = Eased(OffBody(Sunk(Carry()))); if (Katana && Within(blade.position, way) > .03f) { way = OffBody(way); now_ = Quaternion.Inverse(root.rotation) * way; } Turn(way, 1); Close(1); hush = 0; both = Fades(both); rests = Fades(rests); sheath = Fades(sheath); }
         else if (!whole) { Turn(way, 1); Close(1); }          // half a pose over a recording is still a whole grip
         var now = Way; if (blade.position.y + now.y * Blade < root.position.y + Clear) Turn(now, 1);
-        if (hush > 0) Lips(Mathf.SmoothStep(0, 1, hush)); if (Katana && !(fighter && !fighter.Alive)) { if (sheath > 0) Sheathe(sheath); if (Long) Gives(); Second(); } Drop();
+        if (hush > 0) { if (hers) Brim(Mathf.SmoothStep(0, 1, hush)); else Lips(Mathf.SmoothStep(0, 1, hush)); } if (Katana && !(fighter && !fighter.Alive)) { if (sheath > 0) Sheathe(sheath); if (Long) Gives(); Second(); } Drop();
     }
 
     // ---- the katana: scabbard and second hand
@@ -240,7 +240,7 @@ public class RapierHand
     }
 
     /// <summary>The left fist round something at this place that runs this way, the thumb ahead. What the fist cannot turn the wrist bends.</summary>
-    void Grasp(Vector3 at, Vector3 along, float much)
+    void Grasp(Vector3 at, Vector3 along, float much, float shut = 1)
     {
         float size = handL.lossyScale.x / size0; var palm = new Vector3(-gripAt.x, gripAt.y, gripAt.z) * size; var from = handL.position; var free = handL.rotation; var turn = Quaternion.identity; var wrist = from; var back = Quaternion.Inverse(Quaternion.LookRotation(Vector3.forward, Vector3.left));
         for (int k = 0; k < 3; k++)
@@ -251,7 +251,7 @@ public class RapierHand
         }
         if (Long) ReachOut(Vector3.Lerp(from, wrist, much), much); else Reach(upperL, lowerL, handL, Vector3.Lerp(from, wrist, much), Vector3.down - Right_ * .55f + Chest * .1f); var full = turn * handRestL; handL.rotation = Quaternion.Slerp(free, full, much); if (much >= 1) Slips = (handL.position + turn * palm - at).magnitude;
         var stands = handL.rotation * Quaternion.Inverse(handRestL); var bent = Quaternion.identity;
-        for (int k = 0; k < 15; k++) { var c = Closed[k < 3 ? k : 3 + k % 3]; c = new Quaternion(c.x, -c.y, -c.z, c.w); bent = k % 3 == 0 ? c : bent * c; if (fingerL[k]) fingerL[k].rotation = Quaternion.Slerp(fingerL[k].rotation, stands * bent * fingerRestL[k], much); }
+        for (int k = 0; k < 15; k++) { var c = Closed[k < 3 ? k : 3 + k % 3]; c = new Quaternion(c.x, -c.y, -c.z, c.w); if (shut < 1) c = Quaternion.Slerp(Quaternion.identity, c, shut); bent = k % 3 == 0 ? c : bent * c; if (fingerL[k]) fingerL[k].rotation = Quaternion.Slerp(fingerL[k].rotation, stands * bent * fingerRestL[k], much); }
     }
 
     /// <summary>Somebody who has fallen lets go: the blade drops out of the opening hand and lies flat on the floor beside her, pointing past her head: along her body it is seen to lie, across it our slanted view would show it standing. Whoever is only knocked down keeps it.</summary>
@@ -284,6 +284,14 @@ public class RapierHand
         for (int k = 0; k < 15; k++) { var c = k is >= 3 and < 6 ? Quaternion.identity : Closed[k < 3 ? k : 3 + k % 3]; c = new Quaternion(c.x, -c.y, -c.z, c.w); turn = k % 3 == 0 ? c : turn * c; if (fingerL[k]) fingerL[k].rotation = Quaternion.Slerp(fingerL[k].rotation, stands * turn * fingerRestL[k], much); }
     }
     const float MouthUp = .008f, MouthOut = .115f, Finger = .125f;          // metres on a head and hand of size 1: from the head bone up and ahead to just before her lips; from the wrist to the last joint of the first finger
+    /// <summary>The gesture of Suyin's card: the left hand at the front left edge of her straw hat, the fingers over the rim and the thumb under it. Set against the hat as it stands at the end of the picture, tipped back as it is (Dangle.cs), so the hand never goes through the straw, whatever the head does.</summary>
+    public float Lifts => hers ? Mathf.SmoothStep(0, 1, hush) : 0;          // how far her hand is at the hat
+    void Brim(float much)
+    {
+        var face = head.rotation * Quaternion.Inverse(root.rotation * headRest) * root.rotation; float size = head.lossyScale.y; var out_ = Quaternion.AngleAxis(-RimAside, Vector3.up) * Vector3.forward; var tip = Quaternion.AngleAxis(-Dangle.Tip, Vector3.right);
+        var at = new Vector3(0, RimUp + RimTip * Mathf.Cos(RimAside * Mathf.Deg2Rad), RimAhead) + out_ * RimFar; Grasp(head.position + face * (HatAt + tip * (at - HatAt)) * size, face * tip * Vector3.Cross(Vector3.up, -out_), much, .62f);
+    }
+    static readonly Vector3 HatAt = new(0, .165f, -.082f); const float RimUp = .110f, RimTip = .044f, RimAhead = -.011f, RimFar = .214f, RimAside = 55;          // metres on a head of size 1, from the head bone, the hat not tipped: where its own bone stands; the height of the middle of the rim, how much higher it is in front, where its middle is, and from there to the edge; degrees from straight ahead to her left
     /// <summary>The arm brings its wrist here; aside: where the elbow points.</summary>
     static void Reach(Transform a, Transform b, Transform c, Vector3 goal, Vector3 aside) => Bend(a, b, c, goal, aside, false);
     /// <summary>An arm of upper arm a, forearm b and hand c brings the wrist to goal, its elbow towards a direction. spare: where that direction lies along the arm, the elbow goes down.</summary>

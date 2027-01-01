@@ -119,7 +119,7 @@ public partial class Hero
         get
         {
             if (!Diving) return null; float w = landed ? Mathf.Clamp01((held / strike.hold - .25f) / .3f) : Mathf.InverseLerp(DiveFrom - .1f, DiveFrom + .1f, raised / strike.windup) * (1 - Mathf.InverseLerp(.8f, .95f, raised / strike.windup));
-            return w > 0 ? Pose.Mix(Posed, LielleMoves.Dash.At(Right), w) : null;
+            return w > 0 ? Pose.Mix(Posed, Dashed, w) : null;
         }
     }
 
