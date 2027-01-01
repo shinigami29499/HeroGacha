@@ -84,7 +84,7 @@ def at_rest():
     """A small soft smile: the corners of the mouth a little higher, the mouth a little narrower, in every expression (after make_nashira.py)."""
     m, inv = face.matrix_world, face.matrix_world.inverted().to_3x3(); keys = face.data.shape_keys.key_blocks; base = [k.co.copy() for k in keys[0].data]
     used = {i for p in face.data.polygons if "FaceMouth" in face.data.materials[p.material_index].name for i in p.vertices}; mouth = float(np.mean([(m @ base[i]).z for i in used if abs((m @ base[i]).x) > .012])); d = []
-    for b in base: p = m @ b; near = math.exp(-((p.z - mouth) / .013) ** 2) * step(.034, .018, abs(p.x)) * step(-.04, -.07, p.y); d.append(inv @ Vector((-.14 * p.x * near, 0, near * .0062 * (min(1, abs(p.x) / .018) ** 1.8 - .3))))
+    for b in base: p = m @ b; near = math.exp(-((p.z - mouth) / .013) ** 2) * step(.034, .018, abs(p.x)) * step(-.04, -.07, p.y); d.append(inv @ Vector((-.05 * p.x * near, 0, near * .0050 * (min(1, abs(p.x) / .018) ** 1.8 - .3))))
     for k in keys:
         for i, q in enumerate(k.data): q.co += d[i]
     for v, q in zip(face.data.vertices, keys[0].data): v.co = q.co
@@ -120,7 +120,7 @@ def last_size():
     global chin_back
     old, chin_back = chin_back, lambda: None; smaller_head(SMALLER, ahead=(0, AHEAD, 0)); chin_back = old
 JAW_LINE = (JAW_LINE[0], (.0105, .0172, .0256, .0436, .0590, .0685, .0758, .0838, .0890, .0950, .0970))
-LAST = lambda: (card_face(open_=.70, wide=1.00, iris_=.87, brow=.0010, thick=.60, tilt=-.10, stern=-.22), ears_back(), close_needles(), last_size(), hair_light())          # calm open eyes, thin flat brows, a soft mouth, as on the sheet
+LAST = lambda: (card_face(open_=.74, wide=1.00, iris_=.87, brow=.0010, thick=.60, tilt=-.24, stern=-.22), ears_back(), close_needles(), last_size(), hair_light())          # calm open eyes, thin flat brows, a soft mouth, as on the sheet
 save(lambda g: np.clip(np.where(g < .5, np.array([.24, .47, .72]) * (.35 + .65 * g / .5), np.array([.24, .47, .72]) + (g - .5) / .5 * np.array([.44, .40, .26])), 0, 1))          # blue; Tools/paint_eyes.py Assets/Solenne solenne paints her own
 own_face()
 show()
