@@ -9,11 +9,11 @@
   3. [x] Pictures of a real fight on each, cost on the graphics levels (`Tools/scenery/turn.sh`)
   4. [x] READY for each set
   5. [ ] The Design lead's own ground pictures (asked: lin-village, lamp-road, silver-city, red-fortress, hidden-village, then mountain-yard); until then the shared stones in the place's colour
-- **On hold (coordinator, 1 January 2027, 06:10):** no Unity or Blender run until 1.51 is out (`Teams/release.md` on `origin/main`, or the coordinator's word). Nothing of ours is running.
+- 1.51 is out and joined into this branch. Seventh place: **vellamar-quay** (`quay`), chapters 51, 52, 54 to 60, seen in real fights (`run8/quay.jpg`).
 - **Next step, when it is out and the pictures are there:**
   1. `D:/AnimeArt/env/Scripts/python.exe -I Tools/scenery/ground.py D:/AnimeArt/HeroGacha/work/backgrounds-2027-01-01/places Assets/Game/Resources/Scenery lin-village mountain-yard silver-city lamp-road red-fortress hidden-village` (checks shape and seam, writes `<id>-ground.png`; tested on `ground-court-7.png` and a cut picture). The Design lead draws in the order lin-village, lamp-road, silver-city, red-fortress, hidden-village; mountain-yard is in their list of chapters 1 to 12.
   2. Commit, then `turn.sh <folder> size:phone places` through `heavy.py`, look at the pictures: a ground is not tinted by `Scenery.cs`, so one that is too bright for the heroes shows only there. Commit the new `.meta` files.
-  3. Further sets, ids and look words from `Design/backgrounds/PLACES.md`: vellamar-quay (9 chapters), far-glade (7), then pale-shore, ice-valley, gale-pass, white-vault, kiln (4 each).
+  3. Further sets, ids and look words from `Design/backgrounds/PLACES.md`: far-glade (7 chapters), then pale-shore, ice-valley, gale-pass, white-vault, kiln (4 each).
 
 ## What it costs (editor, RTX 3070, 1920 x 1080, 32 enemies, mean GPU time of a picture)
 
@@ -23,6 +23,8 @@
 | lightest (0) | 2.08 ms | 2.13 ms | 2.18 ms |
 
 Not measured on the phone.
+
+Second measurement with 1.51 (`run6`): court 7.8 ms, mountain yard, silver city, gold avenue and red fortress 9.3 to 9.6 ms on the best level; court 2.3 ms, silver and gold 2.4 to 2.5 ms on the lightest.
 
 ## For the release
 

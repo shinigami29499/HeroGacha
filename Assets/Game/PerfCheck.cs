@@ -79,7 +79,7 @@ public static class PerfCheck
         {
             SceneManager.sceneLoaded += seed; Arena.Restart(); yield return null; yield return null; SceneManager.sceneLoaded -= seed;
             Begin(words, crowd > 0 ? crowd : words.Contains("squad8") ? Foe.WatchFrom : words.Contains("squad10") ? Foe.WatchFrom + Foe.WatchEvery : 12, weather); for (int i = 0; i < Warm + 3 * Rate; i++) { Heavy(i); yield return null; }          // until both teams have met
-            log.WriteLine($"enemies on the field: {Foe.Left}"); yield return Measure(log, "crowd with domes, Dragon Flame, cold fire and Sanctuary", 30 * Rate, n => Heavy(Warm + 3 * Rate + n)); Mark(log);
+            log.WriteLine($"enemies on the field: {Foe.Left}, place: {(Scenery.Here == "" ? "the court" : Scenery.Here)}"); yield return Measure(log, "crowd with domes, Dragon Flame, cold fire and Sanctuary", 30 * Rate, n => Heavy(Warm + 3 * Rate + n)); Mark(log);
             yield return Shot("crowd", words);
         }
         if (all || words.Contains("pages"))

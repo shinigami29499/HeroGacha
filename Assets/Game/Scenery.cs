@@ -57,7 +57,7 @@ public class Scenery : MonoBehaviour
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Fresh() { meshes.Clear(); loaded = null; Here = ""; Held = null; Plain(); }
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Begin() { SceneManager.sceneLoaded -= Loaded; SceneManager.sceneLoaded += Loaded; }
-    static void Loaded(Scene s, LoadSceneMode mode) { if (mode == LoadSceneMode.Single) Build(Wanted()); }
+    static void Loaded(Scene s, LoadSceneMode mode) { if (mode != LoadSceneMode.Additive) Build(Wanted()); }          // in the editor the first scene of a turn comes with a mode of its own
 
     static Place Wanted()
     {
