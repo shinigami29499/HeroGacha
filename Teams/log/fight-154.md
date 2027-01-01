@@ -11,3 +11,5 @@
 - **Joined:** `claude/interface-153-9e662a` up to `3e5aae22` (shared scale, new team page).
 - **Weapons:** `Hero.Cutter` and `Hero.Bows` say who fights by hand and who shoots; the first two skills went with the weapon, ultimates and true forms stayed. Checked in the simulator: `evamor 4 1 armed`, `yard 2`, `cues`, `places 6`, `night 4`, `progress`, `spirit` (4 lines WRONG for one picture of the stand-in blades, 2 of them already before).
 - **After the swap** Eva fell first 28 times, Mor 37 times (`twins 24 240 100` and `200`), so 75 and 165 health stay.
+
+Nashira (asked by the coordinator, found by Model lead 152): her night stars still weaken, the small packs of 1.51 only leave few enemies alive long enough. Checks mended, line in `Teams/bugs.md`. `stars` reads WRONG for "plain attack" on one seed of ten (8 stars fell where more than 8 are asked), on plain `main` too; not looked into.
