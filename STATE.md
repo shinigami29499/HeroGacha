@@ -105,7 +105,7 @@ Before this: 1.44 (braid, Tansy's idle and nature effects, Reinhart's guard, ski
 
 **1.51 is out** (1 January, `main` `18954557`): teams of seven, packs of three, seven-hero screens, Tansy and Lin models, cards of Reinhart, Suyin, Amarante. Not in: Reinhart's new model. Not checked: phone, Windows self-update, seven heroes in a built game (`Teams/release.md`). The main folder `E:/Project/HeroGacha` was not pulled (uncommitted files overlap).
 
-**Running now:** Model lead 152, Design lead 152, Environment lead 152, Interface lead 153, Fight lead 154. Fight's open points from 1.51: story too easy with seven, health bars overlap from about 60 enemies, healer check `holy` fails more often, Nashira's star cast before the round.
+**Running now:** Model lead 152, Design lead 152, Environment lead 152 (Interface 153 and Fight 154 done and archived). E: had 24 GB free after 1.53; a release needs 25. Fight's open points from 1.51: story too easy with seven, health bars overlap from about 60 enemies, healer check `holy` fails more often, Nashira's star cast before the round.
 
 **Reinhart's grip and outfit** (owner, 1 January 2027: "fix weird hand and sword carrying. fix poor out", with a screenshot, `D:/AnimeArt/HeroGacha/work/owner-feedback-2027-01-01/reinhart-grip.png`; "poor out" read as poor outfit): Model lead 152, before Reinhart is READY; the new Reinhart model does not go out until it is fixed.
 
