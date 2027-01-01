@@ -7,6 +7,15 @@ Show the entries again: delete `.local/workflow-version`.
 
 ## Entries (newest first)
 
+### 7.5 · 2027-01-01 · The proportion standard's five points are settled
+
+- **Before:** torso 42 and 48, male capsule radius 25, a camera of 50 degrees, and the scope open.
+- **After:** neck 8, torso 49 (female) and 52 (male), male radius 22.5, camera and fight spacing unchanged; every human-like model is rebuilt, heroes and enemies.
+- **Why:** the owner: "U decide what best" and "We rebuild all human like model include hero and enemy".
+- **Read:** `Design/MODEL_RULES.md`, "Proportion standard".
+- **On the next request:** use the new torso numbers, also in a base already being built.
+- **Ask first:** nothing new.
+
 ### 7.4 · 2027-01-01 · One proportion standard for all combat models
 
 - **Before:** body proportions came from each hero's own sheet.
