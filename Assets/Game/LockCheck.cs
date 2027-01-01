@@ -81,7 +81,7 @@ public static class LockCheck
         if (Disturbed) { aims.Clear(); return; }
         foreach (var f in Fighter.All)
         {
-            if (f is not Ranked { Alive: true } r || r is Foe { Dummy: true }) continue; watched += dt; var goal = r.Dashing && r.Goal ? r.Goal : (r is Hero h ? h.Chosen : ((Foe)r).Prey) as Ranked;          // who dashes has the goal of its dash, also before anything else is chosen for it (an opening dash)
+            if (f is not Ranked { Alive: true } r || r is Foe { Dummy: true } || r is Follower) continue; watched += dt; var goal = r.Dashing && r.Goal ? r.Goal : (r is Hero h ? h.Chosen : ((Foe)r).Prey) as Ranked;          // who dashes has the goal of its dash, also before anything else is chosen for it (an opening dash)
             aims.TryGetValue(r, out var was);
             bool others = false; foreach (var g in Fighter.All) if (g is Ranked { Alive: true } o && o is Hero != r is Hero) others = true;
             was.none = goal && goal.Alive || !others || r.Stunned || r.Outside_ || r == Hero.Held ? 0 : was.none + dt; /* a check can have a hero stand still (Hero.Held) */ if (was.none > .8f) { without++; was.none = 0; var what = Who(r, was.now) + " has no target"; lost = Note(lost, what); Say_(what); }

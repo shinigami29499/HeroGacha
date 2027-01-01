@@ -892,6 +892,8 @@ public partial class Fighter : MonoBehaviour
 
     /// <summary>What a blow, burn or bleed really takes from the health. Somebody may hold it off.</summary>
     protected virtual float Bear(float loss) => loss;
+    /// <summary>Takes a loss that was meant for somebody else (Anselm): his own defenses still count, nobody blocks or evades it, and the last of it may bring him down.</summary>
+    internal void Bears_(Fighter by, float loss) => Wither(by, loss, Texts.Kind.Hurt);
 
     protected virtual void OnHurt() { }
     /// <summary>An ultimate has hit this one.</summary>
@@ -1084,7 +1086,7 @@ public partial class Fighter : MonoBehaviour
     bool Ousted(float dt, out Vector3 way)
     {
         way = Vector3.zero; Fighter by = null; float deep = .01f;
-        if (Alive) foreach (var f in All) if (f.Rim > 0 && f.GetType() != GetType() && f.Rim - Flat(transform.position - f.transform.position).magnitude is var d && d > deep) { deep = d; by = f; }
+        if (Alive) foreach (var f in All) if (f.Rim > 0 && !Mates_(f) && f.Rim - Flat(transform.position - f.transform.position).magnitude is var d && d > deep) { deep = d; by = f; }
         if (!by) { ouster = null; return false; }
         if (ouster != by)
         {
@@ -1109,7 +1111,7 @@ public partial class Fighter : MonoBehaviour
                 foreach (var f in All)
                 {
                     if (f == this || f == by || !f.Alive || f.Lying && !f.Downed) continue; var there = Flat(f.ouster == by ? mid + f.exit : f.transform.position); float near = Flat(there - at).magnitude;
-                    if (!close && near < Body + .06f) cost += 4 + 10 * (Body + .06f - near); if (f.Rim > 0 && f.GetType() != GetType() && near < f.Rim) cost += 50;
+                    if (!close && near < Body + .06f) cost += 4 + 10 * (Body + .06f - near); if (f.Rim > 0 && !Mates_(f) && near < f.Rim) cost += 50;
                 }
                 if (cost < least) { least = cost; best = spot; }
             }
@@ -1122,7 +1124,7 @@ public partial class Fighter : MonoBehaviour
     {
         foreach (var f in All)
         {
-            if (f.Rim <= 0 || f.GetType() == GetType()) continue; var off = Flat(transform.position - f.transform.position); float far = off.magnitude; if (far < .01f || Flat(off + go * dt).magnitude >= f.Rim) continue;
+            if (f.Rim <= 0 || Mates_(f)) continue; var off = Flat(transform.position - f.transform.position); float far = off.magnitude; if (far < .01f || Flat(off + go * dt).magnitude >= f.Rim) continue;
             off /= far; float into = Vector3.Dot(go, off), speed = go.magnitude; if (into >= 0) continue; float gap = Mathf.Max(0, far - f.Rim); go -= off * (into + gap / dt);
             if (move != null && -into > speed * .4f) { go = off * Vector3.Dot(go, off); continue; }          // the step of a blow ends there and does not slide along the edge
             if (!runs) continue; var along = Vector3.Cross(Vector3.up, off); float side = Vector3.Dot(go, along);
@@ -1173,7 +1175,7 @@ public partial class Fighter : MonoBehaviour
         foreach (var f in All)
         {
             if (f == this || f.Lying || f.flying || f.Borne) continue;
-            bool friend = f.GetType() == GetType(); if (!friend && f.Rim > 0) continue;          // its dome keeps this one off, see Ousted
+            bool friend = Mates_(f); if (!friend && f.Rim > 0) continue;          // its dome keeps this one off, see Ousted
             if (f.Firm && !(friend && calm))
             {
                 // It does not give way, so this one goes the whole way, on every side as far.
@@ -1250,7 +1252,7 @@ public partial class Fighter : MonoBehaviour
         var point = bone ? bone.position : Drawn + Vector3.up + Aim * Reach(strike);
         foreach (var other in All.ToArray())
         {
-            if (other == this || !other.Alive || other.GetType() == GetType()) continue;
+            if (other == this || !other.Alive || Mates_(other)) continue;
             var to = Flat(other.transform.position - transform.position);
             // Bodies that touch are hit from every side; the one the blow was meant for may have drawn back a little.
             bool meant = other == target; if (strike.single && !meant) continue; float away = to.magnitude - Mathf.Max(0, other.Rim - Stone);          // a blow at a dome ends at its edge
@@ -1263,13 +1265,16 @@ public partial class Fighter : MonoBehaviour
         }
     }
 
+    /// <summary>On the same side: the same kind of body, or on the same flank (Ranked). The golden soldiers of the captain (Follower.cs) are no hero, yet no blow of a hero hits them and no dome of a hero pushes them.</summary>
+    protected bool Mates_(Fighter f) => f.GetType() == GetType() || this is Ranked a && f is Ranked b && a.Camp == b.Camp;
+
     /// <summary>Nearest living opponent, or null. With a direction only those on that side count.</summary>
     protected Fighter Nearest(float range, Vector3 side = default)
     {
         Fighter best = null;
         foreach (var f in All)
         {
-            if (!f.Alive || f.GetType() == GetType()) continue;
+            if (!f.Alive || Mates_(f)) continue;
             var to = Flat(f.transform.position - transform.position); float d = to.magnitude;
             if (d < range && (side == Vector3.zero || Vector3.Dot(side.normalized, to) >= d * .35f)) { range = d; best = f; }
         }

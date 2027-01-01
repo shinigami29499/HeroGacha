@@ -86,10 +86,6 @@ Chosen by the story lead, 30 December 2026; the owner reviews it in the game. Sa
 
 One quick web search the same day found no game character called Isveig. No trademark search was done. The names of her skills are the UI writer's.
 
-## The tank with the black katana: Severine
-
-Chosen by the story lead, 30 December 2026; the owner reviews it in the game. Say it SEV-er-een. From the Latin *severus*, grave and strict. **Title:** The Patient Blade. One quick web search the same day found no hero of this name; no trademark search was done. The names of her skills are the UI writer's.
-
 ## The enemies drawn to magic: the Gloam
 
 30 December 2026, after "unquiet -> rename sth else". An old word for the dusk: what comes when a light is seen. Plural, "the Gloam come"; one of them, "a Gloam". A common English word, so other games may use it; no trademark search. **Elm Cross** is the town of chapter 6, and **the Golden Kingdom** is Orisande (the owner first said "yellow", then "golden").

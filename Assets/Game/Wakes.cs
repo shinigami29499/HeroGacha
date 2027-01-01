@@ -20,7 +20,7 @@ public sealed class Wake
     static readonly Wake[] All =
     {
         // Tansy: the copies stand still in green vapour and get thin from the feet upwards; a few leaves sink from them.
-        new() { name = "light", whose = h => h.job == Job.Healer, old = C(.28f, .50f, .20f, .72f), young = C(.66f, .82f, .46f, .88f), line = C(.07f, .22f, .08f, .85f), heart = C(.86f, .95f, .70f), ends = Ends.Fade, life = .62f, begins = .15f, order = .55f, rise = .05f, swell = .012f,
+        new() { name = "light", whose = h => h.job is Job.Healer or Job.Priest, old = C(.28f, .50f, .20f, .72f), young = C(.66f, .82f, .46f, .88f), line = C(.07f, .22f, .08f, .85f), heart = C(.86f, .95f, .70f), ends = Ends.Fade, life = .62f, begins = .15f, order = .55f, rise = .05f, swell = .012f,
             bit = Bit.Petal, bits = 2, size = .085f, stays = .75f, wild = .28f, way = new(0, .25f, 0), weight = .8f, flutter = .07f, dark = C(.20f, .42f, .10f), light = C(.62f, .80f, .28f) },
         // Lielle: the copies waver like a picture in water, sink and break into round drops from the head down.
         new() { name = "water", whose = h => h.job == Job.Assassin, old = C(.36f, .50f, .66f, .74f), young = C(.70f, .80f, .88f, .88f), line = C(.13f, .20f, .32f, .9f), heart = C(.94f, .97f, 1), ends = Ends.Drops, life = .52f, begins = .18f, grain = 6.5f, order = -.7f, sway = .05f, waves = 7, rise = -.22f,

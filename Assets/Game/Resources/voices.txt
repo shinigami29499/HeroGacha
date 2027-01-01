@@ -78,18 +78,6 @@ win = Everyone still awake? Good.
 lose = Only... closing my eyes.
 lose = Wake me... when it's warm.
 
-# Severine
-enter = Who goes there? Answer me.
-enter = I will take the first blow.
-ultimate = You have had your turn.
-ultimate = Now I answer.
-low = I have not stepped back.
-low = Again. Strike me again.
-win = All accounted for. Good.
-win = Sheathed. You may breathe.
-lose = Did they... get away?
-lose = Relieved... at last.
-
 # Amarante
 enter = Make room. It is a long blade.
 enter = For Garance. Step aside.

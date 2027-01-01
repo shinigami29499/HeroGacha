@@ -10,13 +10,14 @@ public static partial class Sim{
   if(Environment.GetEnvironmentVariable("GOLD")=="0")Foe.Golds=false;if(Environment.GetEnvironmentVariable("GOLD")=="1"){Foe.Golds=true;Foe.GoldTurn=0;}if(Environment.GetEnvironmentVariable("FAR")=="1"){Foe.Fars=true;Foe.GoldTurn=1;}if(Environment.GetEnvironmentVariable("BIG")=="1"){Foe.GoldTurn=1;Foe.Fars=false;}
   if(Environment.GetEnvironmentVariable("BUILD") is { } b_)Builds.Try=int.Parse(b_);
   if(Environment.GetEnvironmentVariable("CRIT")=="1")Fighter.Fateful=true;
+  if(Environment.GetEnvironmentVariable("SOLDIERS")=="0")Hero.SoldierBodies=false;          // Anselm's soldiers are only counted, as before their bodies
   if(Environment.GetEnvironmentVariable("LIELLE") is { } l_)LielleMoves.OwnBody=l_!="0";
   if(Environment.GetEnvironmentVariable("MINI")=="0")for(int c_=0;c_<Amounts.Chapters;c_++){Trial.Of(c_).captain=0;Trial.Of(c_).brute=0;}
   if(a[0]=="mini"){Mini_(a);return;}
   if(a[0]=="squad"){Squad_(a);return;}
   if(a[0]=="soldier"){Soldier_(a);return;}
   if(a[0]=="frost"){Frost_(a);return;}
-  if(a[0]=="parry"){Parry_(a);return;}if(a[0]=="oath"){Oath_(a);return;}if(a[0]=="gourd"){Gourd_(a);return;}
+  if(a[0]=="parry"){Parry_(a);return;}if(a[0]=="oath"){Oath_(a);return;}if(a[0]=="captain"){Captain_(a);return;}if(a[0]=="priest"){Priest_(a);return;}if(a[0]=="gourd"){Gourd_(a);return;}
   if(a[0]=="stars"){Stars_(a);return;}
   if(a[0]=="edge"){Edge_(a);return;}
   if(a[0]=="hall"){Hall_();return;}
@@ -35,7 +36,7 @@ public static partial class Sim{
   if(a[0]=="view"){View_(a);return;}
   if(a[0]=="aimed"){Aimed(a);return;}
   if(a[0]=="fate"){Fate_(a);return;}
-  if(a[0]=="parry"){Parry_(a);return;}if(a[0]=="oath"){Oath_(a);return;}if(a[0]=="gourd"){Gourd_(a);return;}
+  if(a[0]=="parry"){Parry_(a);return;}if(a[0]=="oath"){Oath_(a);return;}if(a[0]=="captain"){Captain_(a);return;}if(a[0]=="priest"){Priest_(a);return;}if(a[0]=="gourd"){Gourd_(a);return;}
   if(a[0]=="frost"){Frost_(a);return;}
   if(a[0]=="evamor"){Evamor_(a);return;}
   if(a[0]=="attacks"){Attacks_(a);return;}

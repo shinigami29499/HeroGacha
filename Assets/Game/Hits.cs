@@ -22,7 +22,7 @@ public static class Hits
     public static Action<Fighter, Fighter, Fighter.Strike, Mark> Made; public static int Gone;
     public static Action<Fighter, Mark> Signed;          // who was hit, for the signs of the three whose effects are their own
     /// <summary>The look of a hero who has effects of her own; Fire for everybody else.</summary>
-    public static Look Own(Fighter f) => f is Hero { job: Job.Healer } ? Look.Herb : f is Hero { job: Job.Frost } ? Look.Ice : f is Hero { job: Job.Mage } ? Look.Night : f is Hero { job: Job.Knight or Job.Guard or Job.Wanderer, half: Hero.Half.None } ? Look.Steel : Look.Fire;
+    public static Look Own(Fighter f) => f is Hero { job: Job.Healer } ? Look.Herb : f is Hero { job: Job.Frost } ? Look.Ice : f is Hero { job: Job.Knight or Job.Guard or Job.Wanderer, half: Hero.Half.None } ? Look.Steel : Look.Fire;
     public static int Live { get { int n = 0; foreach (var m in All) if (m.on) n++; return n; } }
     public static void Clear() { foreach (var m in All) m.on = false; }
 

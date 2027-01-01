@@ -30,6 +30,7 @@ public partial class Hero
         {
             Waves++; var wave = Wave_; wave.damage *= Kit.blow * Grown; wave.force = Wave_.damage / 9; foe.Hurt(this, wave, foe.Drawn + Vector3.up * .7f);
         }
+        else if (Captain) Rampart_(foe);
         else if (Sworn) { Rims++; foe.Grant(Source.IronRim, this, Trait.Attack, -RimStacks, RimTime); if (foe.Alive) foe.Startle(Vector3.zero); }
         else if (Wandering) { Measures++; Lower_(foe, Source.MeasuredCut, Trait.Defense, MeasureMost, MeasureTime); }
         else if (Bladed) { Bulwarks++; Shell(maxHealth * GuardShell, GuardShellTime); Holy.Barrier(this, GuardShellTime, false, from: this); }

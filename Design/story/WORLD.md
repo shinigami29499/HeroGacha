@@ -1,6 +1,6 @@
 # The story of the world
 
-This text tells only what the owner has said, except for the heroes' titles, their spoken lines, parts of the background of Evamor, all of Solenne, Isveig and Severine, most of Anselm and Amarante, Garance and its name, and most of "The realms", which are listed in [OURS.md](OURS.md). Their words as typed are in [OWNER.md](OWNER.md). It is final and goes into the game as it stands (owner, 28 December 2026), so nobody changes a word of it on the way.
+This text tells only what the owner has said, except for the heroes' titles, their spoken lines, parts of the background of Evamor, all of Solenne and Isveig, most of Anselm and Amarante, Garance and its name, and most of "The realms", which are listed in [OURS.md](OURS.md). Their words as typed are in [OWNER.md](OWNER.md). It is final and goes into the game as it stands (owner, 28 December 2026), so nobody changes a word of it on the way.
 
 ## The world
 
@@ -217,17 +217,6 @@ She woke alone, and the others still sleep under the ice. She cannot wake them, 
 **Heart**
 Calm, blunt and curious about everything, she takes her time and keeps her word. What she holds dear, she never lets out of reach.
 
-### Severine
-
-**Past**
-She was a captain of the night guard in Orisande. One black night she struck before she looked, and the man who fell had only come to relieve her.
-
-**Path**
-She left the guard and took to the roads. She has not struck first since. She lets the blow come, turns it on her blade, and only then answers.
-
-**Heart**
-Grave, exact and very polite, she stands where the blow will fall. His charm hangs from her hilt and rings whenever she moves to draw.
-
 ### Amarante
 
 **Past**
@@ -287,7 +276,6 @@ It stands under or behind the name: "Lin, The Lone Ember".
 | Mor, alone | The Last Breath |
 | Solenne | The King's Lamp |
 | Isveig | The Waking Frost |
-| Severine | The Patient Blade |
 | Amarante | The Red Ribbon |
 | Anselm | The White Rampart |
 | Reinhart | The Sworn Shield |
@@ -331,11 +319,6 @@ The king can wait. He often does.
 
 I slept through all your history.
 Go on. Tell me what I missed.
-
-### Severine
-
-After you. I never strike first.
-I did once. Once was enough.
 
 ### Amarante
 
@@ -438,18 +421,6 @@ So she cut two axes out of the ice that had held her, and it has not melted sinc
 What had become of it was chaos, and she did not care for it at all. Somebody, she said, had better tidy up before the others woke.
 
 Isveig says what she means, in as few words as will do. She asks what things are, and listens to the whole answer. She is in no hurry, having seen what hurry comes to after a few thousand years, yet when she has said that she will do a thing, it is done. Cold does not trouble her, but she is very fond of warm things. She has discovered soup, and she thinks it the best thing that has happened since she lay down.
-
-### Severine
-
-She was a captain of the night guard in Orisande, in the years of war, when the Gloam walked the roads and nobody slept soundly. She was good at it. She was quick, quicker than anyone in her company, and she was proud of being so.
-
-One night the lamps had failed and the fog lay thick, and she had stood too long at her post. Something moved in the dark behind her. She drew and struck before she had turned her head. It was her own lieutenant, who had walked out early to relieve her, so that she could rest.
-
-The guard called it a misfortune of the times, and said that no one would have done otherwise. She listened politely until they had finished, and then she gave back her commission. She kept the cap. From his sword she took the little charm with its tassel, and she hung it by a chain from her own hilt, so that she could never again draw without hearing it first. And she had the blade blackened, for she could not bear to see it shine.
-
-Now she walks the roads where there is no guard at all. She asks who goes there, and she waits for the answer. When a blow comes, she lets it come: she sets herself in its way, turns it on her blade, and only then does she strike. People who travel behind her say that they have never been so safe, or seen anyone so slow to begin and so quick to finish.
-
-Severine is grave and exact. Her manners are perfect, even to those who are trying to kill her, and she lets them go first through every door and into every fight. She counts the people in her care each evening and again each morning. She does not talk about that night. But if someone who is young and quick draws too soon, she lays two fingers on their wrist, and waits, and lets them look.
 
 ## Amarante, the long version
 

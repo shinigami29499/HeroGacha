@@ -116,8 +116,11 @@ public class Arena : MonoBehaviour
             bool eva = half == Hero.Half.Eva; if (!sister) sister = Resources.Load<Hero>("Eva"); if (!other) other = Resources.Load<Hero>("Mor"); var body = eva ? sister : other;
             if (!body) Debug.LogError("The bodies of Evamor are missing: Game / Build Evamor"); return body ? body : hero;
         }
-        if (job == Job.Healer && Priestess) { if (!priestess) priestess = Resources.Load<Hero>("Celestia"); if (!priestess) Debug.LogError("The body of Celestia is missing: Game / Build Celestia"); else return priestess; }
-        if (job != Job.Healer) return hero; if (!healer) healer = Resources.Load<Hero>("Tansy"); if (healer) return healer; if (!common) common = Resources.Load<Hero>("Common"); return common ? common : hero;          // the plain body until Assets/Tansy is built
+        if (job == Job.Captain) { if (!common) common = Resources.Load<Hero>("Common"); return common ? common : hero; }          // the plain body until Assets/Anselm is built
+        if ((job == Job.Priest || job == Job.Healer && Priestess) && !priestess) priestess = Resources.Load<Hero>("Celestia");          // Priestess: the films' word "celestia" shows her in the healer's place
+        if ((job == Job.Priest || job == Job.Healer && Priestess) && priestess) return priestess;
+        if (job == Job.Priest && Amounts.Celestia) Debug.LogError("The body of Celestia is missing: Game / Build Celestia");
+        if (job is not (Job.Healer or Job.Priest)) return hero; if (!healer) healer = Resources.Load<Hero>("Tansy"); if (healer) return healer; if (!common) common = Resources.Load<Hero>("Common"); return common ? common : hero;          // the plain body until Assets/Tansy is built
     }
 
     static Arena here;
@@ -137,7 +140,7 @@ public class Arena : MonoBehaviour
         while (true)
         {
             Round++; foreach (var h in Hero.Team) { life[h.Place] = h.Alive ? h.Health / h.maxHealth : 0; power[h.Place] = h.Power; } Began = Time.unscaledTime; Crater.Shut(); Marks.Shut(); if (!StoryRun.On && Round > Best) Best = Round;
-            var rule = Trial.Now; int units = rule.guard ? Squad(Round) : Mathf.RoundToInt((4 + Round * 2) * rule.crowd); bool giant = !rule.guard && Round % Amounts.GiantEvery == 0; float harder = Mathf.Pow(1.12f, Round - 1 + rule.start); Foe.Hard = harder * rule.life; Foe.Fury = Foe.Blow * harder * rule.might; int sent = 0; whole = into = 0; Coming = 0; for (int i = 0; i < units; i++) { int n = Bodies(i, Round, giant && i == 0); Coming += n; whole += n * Weighs(i, giant && i == 0); } rest = whole; plain_ = foe.maxHealth * Foe.Hard;
+            var rule = Trial.Now; int units = rule.guard ? Squad(Round) : Mathf.RoundToInt((4 + Round * 2) * rule.crowd); bool giant = !rule.guard && Round % Amounts.GiantEvery == 0; float harder = Mathf.Pow(1.12f, Round - 1 + rule.start); Foe.Hard = harder * rule.life * Amounts.FoeLife; Foe.Fury = Foe.Blow * harder * rule.might; int sent = 0; whole = into = 0; Coming = 0; for (int i = 0; i < units; i++) { int n = Bodies(i, Round, giant && i == 0); Coming += n; whole += n * Weighs(i, giant && i == 0); } rest = whole; plain_ = foe.maxHealth * Foe.Hard;
             var mini = rule.captain == Round ? Foe.Mini.Captain : rule.brute == Round ? Foe.Mini.Brute : Foe.Mini.None; if (mini != Foe.Mini.None) { whole += Foe.Worth(mini); Lead(mini); }          // a mini boss comes in with the first of them
             // The first of them come in as a team.
             int first = Mathf.Min(units, Mathf.Max(Squad(Round), Mathf.Min(Team_, 4 + Round)));          // a squad comes in all at once
@@ -214,6 +217,8 @@ public class Arena : MonoBehaviour
     Foe Body(string kind, string stand = null) { if (!bodies.TryGetValue(kind, out var b) || !b) bodies[kind] = b = Resources.Load<Foe>("Unquiet " + kind); return b ? b : stand != null ? Body(stand) : foe; }
     /// <summary>The bodies of the soldiers; while one is missing, the silver one stands in for the golden one and the Unquiet of the same class for the silver one.</summary>
     Foe Soldier(Foe.Watch post, bool gold) { string own = Foe.Dress(post), stand = post == Foe.Watch.Guard ? "shield" : Foe.Trade(post) == Job.Ranger ? "caster" : "fighter"; if (!gold) return Body(own, stand); string of = Foe.Dress(post, true); var b = Body(of); return b != foe ? b : Body(own, stand); }
+    /// <summary>The body of a golden soldier who fights for the heroes (Follower.cs): that of the golden enemy of the same rank; null while no field is loaded.</summary>
+    public static Foe Guise(Foe.Watch post) => here ? here.Soldier(post, true) : null;
     /// <summary>Only for films: the body the dummies of the playground wear (Foe.kind); null: the dark one.</summary>
     public static string Worn;
 

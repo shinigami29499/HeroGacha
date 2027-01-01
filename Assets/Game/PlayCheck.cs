@@ -27,7 +27,7 @@ public static class PlayCheck
     static readonly string[][] Tansy =
     {
         new[] { "Skills", "Third Remedy", "Herb Screen", "Last Draught", "Wake-Up Draught" },
-        new[] { "Actions", "Bottle shot", "Shove", "Heal an ally", "Cleanse", "Bitter Leaf", "Walk" },
+        new[] { "Actions", "Bottle shot", "Shove", "Heal an ally", "Cleanse", "Spare Tonic", "Walk" },
         new[] { "Defense/Reactions", "Light hit", "Push=Push back", "Stun" },
         new[] { "Poses", "Idle", "Victory", "Defeated" },
     };
@@ -105,7 +105,7 @@ public static class PlayCheck
             {
                 "Rising Flame" => blows >= 9 && full == Hero.Most, "Walk" or "Run" or "Dash" => moved > .3f, "Idle" or "Victory" => blows == 0 && hurt == 0, "Down" => lay && stunned && !star.Downed, "Get up" => lay && !star.Downed, "Only block" => blocks == 1 && answers == 0, "Block a shot" => blocks == 1 && sent == 0 && hurt == 0, "Only evade" => dodges == 1 && answers == 0, "Fire Dome" => domes == 1 && hurt == 0 && healed > 10, "Ember Step" => blocks == 1 && dodges == 1 && answers == 2 && blows >= 2, "Dragon Flame" => casts == 1 && blows >= 1,
                 "Attack 1" or "Attack 2" => blows is 2 or 3 && flights == 0, "Flying knee" => flights == 1 && blows == 1, "Block and counter" => blocks == 1 && answers == 1 && blows >= 1, "Evade and counter" => dodges == 1 && answers == 1 && blows >= 1, "Evade a shot" => dodges == 1 && answers == 0 && hurt == 0, "Deflect a shot" => sent == 1 && hurt == 0, "Dome breaks" => broke == 1,
-                "Third Remedy" => thirds == 1 && shots == 2, "Herb Screen" => havens == 1 && hurt >= 1, "Last Draught" => vows == 2 && pushes == 2 * Celeste.Pulses, "Wake-Up Draught" => back == 1 && allyFell && Hero.Team[1].Alive, "Bitter Leaf" => shots == 1 && healed > 3,
+                "Third Remedy" => thirds == 1 && shots == 2, "Herb Screen" => havens == 1 && hurt >= 1, "Last Draught" => vows == 2 && pushes == 2 * Celeste.Pulses, "Wake-Up Draught" => back == 1 && allyFell && Hero.Team[1].Alive, "Spare Tonic" => thirds == 1 && shots == 2 && Hero.Team.TrueForAll(h => !h.Alive || h.AttackStacks + h.SpeedStacks + h.DefenseStacks >= 1),
                 "Bottle shot" => shots == 1, "Shove" => blows == 1 && shots == 0, "Heal an ally" => graces == 1, "Cleanse" => havens == 1 && burnt && weaker && opened && star.BurnTime <= 0 && star.AttackStacks >= 0 && star.DefenseStacks >= 0,
                 "Light hit" => hurt == 1, "Heavy hit" => heavy == 1, "Crushing blow" => star.Health < star.maxHealth * .5f && lay, "Interrupt" => Foe.Interrupts > stops && star.Health > star.maxHealth * .9f, "Shot" => hurt == 1, "Push" or "Pull" => moved is > .4f and < 1.3f && !lay && !stunned, "Throw" => moved > 1 && lay && !stunned, "Launch" => high > .25f && !lay && !stunned, "Slam" => lay && moved < .3f && !stunned, "Stun" => stunned, "Burn" => burnt, "Attack down" => weaker && !opened, "Defense down" => opened && !weaker && hurt == 1, "Lightning" => hurt == 1, "Low health" => star.Health < star.maxHealth * .4f, "Defeated" => fell && vows == 0, "Threat" => turned, _ => false,
             };

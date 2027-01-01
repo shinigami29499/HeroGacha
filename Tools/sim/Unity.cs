@@ -47,6 +47,7 @@ public enum RuntimeInitializeLoadType{SubsystemRegistration,BeforeSceneLoad}publ
 public class YieldInstruction{} public class WaitForSeconds:YieldInstruction{public float s;public WaitForSeconds(float v){s=v;}} public class WaitForEndOfFrame:YieldInstruction{} public class Coroutine:YieldInstruction{}
 public class Object{public string name="";internal bool dead;public static implicit operator bool(Object o)=>o is not null&&!o.dead;public static bool operator==(Object a,Object b){bool x=a is null||a.dead,y=b is null||b.dead;return x||y?x&&y:ReferenceEquals(a,b);}public static bool operator!=(Object a,Object b)=>!(a==b);public override bool Equals(object o)=>ReferenceEquals(this,o);public override int GetHashCode()=>System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this);
  public static void Destroy(Object o,float t=0){if(o is GameObject g)World.Doomed.Add(g);}
+ public static void DestroyImmediate(Object o){if(o is GameObject g)World.Doomed.Add(g);else if(o is Component c){c.gameObject.parts.Remove(c);c.dead=true;}}
  public static GameObject Instantiate(GameObject o,Transform on){o.transform.up=on;return o;} public static T Instantiate<T>(T o,Vector3 p,Quaternion q)where T:Component{var g=new GameObject(o.name);g.transform.position=p;g.transform.rotation=q;return (T)World.Clone(o,g);} public static void DontDestroyOnLoad(Object o){}}
 public class ScriptableObject:Object{public static T CreateInstance<T>()where T:new()=>new T();}
 public class MissingReferenceException:System.Exception{public MissingReferenceException(string s):base(s){}}

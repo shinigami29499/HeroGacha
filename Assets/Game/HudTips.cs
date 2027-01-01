@@ -44,7 +44,7 @@ public partial class Hud
     }
 
     /// <summary>This hero could stop the blow now: the ultimate is full, hits enemies (Celestia's does not) and gets there.</summary>
-    static bool Stops(Hero h, Foe c) { var way = c.transform.position - h.transform.position; way.y = 0; return h.Ready && h.job != Job.Healer && way.magnitude < 7; }
+    static bool Stops(Hero h, Foe c) { var way = c.transform.position - h.transform.position; way.y = 0; return h.Ready && h.job is not (Job.Healer or Job.Priest) && way.magnitude < 7; }
 
     /// <summary>The player has tapped the picture of an ultimate.</summary>
     static void Greatly(Hero h, int n) { if (!h || !h.Alive) return; if (h.ReadyFor(n) && StoryRun.On) Had(Tip.Ultimate); h.Ask(n); }

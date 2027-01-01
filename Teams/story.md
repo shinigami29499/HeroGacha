@@ -1,5 +1,9 @@
 # Story team
 
+## Now (1 January 2027): Amarante for Severine, and told more quietly (`claude/story-154-4a4490`)
+
+All of it: `Teams/log/story-154.md`. The last story commit, `eaf7b4de` (Severine out), is merged only with Amarante in the game. Holds all of `claude/story-153-97d253`.
+
 ## Now (1 January 2027): three kingdoms, Anselm, Celestia back (`claude/story-153-97d253`)
 
 - **Done:** hero and world text only, no chapters. Solenne is of the red kingdom, **Garance**, with a new world page; the new knight is **Anselm**, The White Rampart; Reinhart keeps Garance's gate; Celestia has her hero page, lines and title again; Tansy is a common healer from a hidden village, which by the owner's later words has excellent swordsmen (Tansy's and Suyin's home). The double `Reinhart` blocks in `story.txt` and `voices.txt` are one. Holds all of `claude/happy-shannon-cfe49e`. `check_story.py`: bad 0. Not seen in Unity.
@@ -50,6 +54,7 @@
 
 ## How this team writes
 
+- Do not say the obvious (owner, 1 January 2027): show a thing, a gesture, a line left unfinished, and let the reader guess. Never explain a feeling, a motive or what a moment means.
 - Whole, natural, flowing sentences, never clipped chat style. The caveman plugin is off for this team.
 - The Story lead's text is final, goes into the game without asking, and nobody else rewords it.
 - The owner reviews in the game ("Put ingame dont ask me, i review ig").

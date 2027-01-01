@@ -43,17 +43,33 @@ Tabs: Skills, Actions, Defense, Poses. The heading for what happens to a hero wh
 | Celestia | Idle | Stand ready. |
 | Celestia | Victory | Celebrate a win. |
 | Celestia | Defeated | Lose all health and fall. |
-| Nashira | Star Rain | Drop stars from afar that lower the defense of enemies. |
-| Nashira | Dark Star | Open a dark star that drags enemies in, then bursts. |
-| Nashira | Nightfall | Burst the night stars of all enemies in a wide circle. |
-| Nashira | Attack 1 | Call down one star, or three side by side, in turn. |
-| Nashira | Attack 2 | Call down one star and three side by side, one by one. |
-| Nashira | Light hit | Take a light blow in her own way. |
-| Nashira | Push back | Move back without falling, in her own way. |
-| Nashira | Stun | Stand unable to act, in her own way. |
-| Nashira | Idle | Stand ready. |
-| Nashira | Victory | Celebrate a win. |
-| Nashira | Defeated | Lose all health and fall. |
+| Tansy | Third Remedy | Every third attack, add a Rejuvenation stack to the weakest ally. |
+| Tansy | Herb Screen | Cleanse all heroes and lower the damage they take. |
+| Tansy | Last Draught | Stop a hit as health falls and turn invulnerable. |
+| Tansy | Wake-Up Draught | Cleanse all heroes, add defense stacks and Rejuvenation, and shield them with a barrier. |
+| Tansy | Bottle shot | Throw a remedy bottle from afar to lower the attack of the enemy it hits. |
+| Tansy | Shove | Strike an enemy up close. |
+| Tansy | Heal an ally | Use the ultimate on a hurt ally: cleanse, defense stacks, Rejuvenation and a barrier. |
+| Tansy | Cleanse | Cleanse burn, attack down and defense down from all heroes. |
+| Tansy | Bitter Leaf | Heal herself over time, and lower the attack of enemies she hits. |
+| Tansy | Walk | Walk away and back up close. She never runs. |
+| Tansy | Light hit | Take a light blow in her own way. |
+| Tansy | Push back | Move back without falling, in her own way. |
+| Tansy | Stun | Stand unable to act, in her own way. |
+| Tansy | Idle | Stand ready. |
+| Tansy | Victory | Celebrate a win. |
+| Tansy | Defeated | Lose all health and fall. |
+| Solenne | Meteor Fall | Drop fireballs from afar that scorch enemies and lower their defense. |
+| Solenne | Sun Well | Open a small sun that drags enemies in, then bursts and burns them. |
+| Solenne | Crimson Dawn | Burst the scorch of all enemies in a wide circle. |
+| Solenne | Attack 1 | Call down one fireball, or three side by side, in turn. |
+| Solenne | Attack 2 | Call down one fireball and three side by side, one by one. |
+| Solenne | Light hit | Take a light blow in her own way. |
+| Solenne | Push back | Move back without falling, in her own way. |
+| Solenne | Stun | Stand unable to act, in her own way. |
+| Solenne | Idle | Stand ready. |
+| Solenne | Victory | Celebrate a win. |
+| Solenne | Defeated | Lose all health and fall. |
 | Isveig | Frostbite | Add chill with her hits. Enough chill freezes an enemy. |
 | Isveig | Haul | Throw both axes to hook enemies and drag them to her. |
 | Isveig | Shatter | On a freeze, lower its defense and shield the whole team. |
@@ -67,18 +83,18 @@ Tabs: Skills, Actions, Defense, Poses. The heading for what happens to a hero wh
 | Isveig | Idle | Stand ready. |
 | Isveig | Victory | Celebrate a win. |
 | Isveig | Defeated | Lose all health and fall. |
-| Severine | Answer in Kind | Parry a blow, then cut back at all enemies in front. |
-| Severine | Come Closer | Make nearby enemies fight only her, and parry more often. |
-| Severine | Third Lesson | After three parries, make a long cut to knock down. |
-| Severine | Clean Cut | Cut through a line, stun it, and shield the whole team. |
-| Severine | Attack 1 | Cut across, cut back, then cut down from above. |
-| Severine | Attack 2 | Cut across, cut down, then thrust with her blade. |
-| Severine | Light hit | Take a light blow in her own way. |
-| Severine | Push back | Move back without falling, in her own way. |
-| Severine | Stun | Stand unable to act, in her own way. |
-| Severine | Idle | Stand ready. |
-| Severine | Victory | Celebrate a win. |
-| Severine | Defeated | Lose all health and fall. |
+| Amarante | Answer in Kind | Parry a blow, then cut back at all enemies in front. |
+| Amarante | Come Closer | Make nearby enemies fight only her, and parry more often. |
+| Amarante | Third Lesson | After three parries, make a long cut to knock down. |
+| Amarante | Clean Cut | Cut through a line, stun it, and shield the whole team. |
+| Amarante | Attack 1 | Cut across, cut back, then cut down from above. |
+| Amarante | Attack 2 | Cut across, cut down, then thrust with her blade. |
+| Amarante | Light hit | Take a light blow in her own way. |
+| Amarante | Push back | Move back without falling, in her own way. |
+| Amarante | Stun | Stand unable to act, in her own way. |
+| Amarante | Idle | Stand ready. |
+| Amarante | Victory | Celebrate a win. |
+| Amarante | Defeated | Lose all health and fall. |
 | Everyone | Idle | Stand and wait. |
 | Everyone | Walk | Walk a few steps away and back. |
 | Everyone | Run | Run a few steps away and back. |

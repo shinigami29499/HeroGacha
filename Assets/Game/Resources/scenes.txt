@@ -1049,7 +1049,7 @@ Lin (angry): Stop talking.
 Celestia (worried): Lin, don't. Look, he's getting taller.
 ! War sends every quarrel in the wood against the one who is grieved.
 [after]
-! "Count them," says Severine gently. "All breathing. So are you."
+! "Count them," says the old soldier gently. "All breathing. So are you."
 Lin (sad): I nearly didn't look.
 Lin (soft): Lielle. There's a path past the stones. What's on it?
 > Lielle says she will go and see in the morning.

@@ -96,5 +96,6 @@ public partial class Foe
             if (!h.Alive || h.Safe || Flat(h.transform.position - at).magnitude > wide) continue; float was = h.Health; var hit = s; hit.way = Flat(h.transform.position - foot).normalized; h.Hurt(by, hit, h.transform.position + Vector3.up * .7f);
             if (h.Alive && h.Health < was) { ShotHits++; if (fire) h.Sear(by, 0, 1); }          // whoever blocks it does not burn
         }
+        foreach (var p in Follower.Standing()) if (!p.Safe && Flat(p.transform.position - at).magnitude <= wide) { var hit = s; hit.way = Flat(p.transform.position - foot).normalized; p.Hurt(by, hit, p.transform.position + Vector3.up * .7f); }          // the soldiers of a captain in the same place
     }
 }

@@ -1,3 +1,17 @@
+# The first mage: now Solenne, fire spells (1 January 2027)
+
+**Read this first.** The page below is the rule page of the dark mage Nashira. Since 1 January 2027 the mage is **Solenne**, high sorcerer of the red kingdom, and her spells are fire (owner: "high soccerer, excel in fire spell"). The rules, times and distances below stay; only the look and the marks changed (Fight lead 155b):
+
+| Was | Is | What changed in the rules |
+|---|---|---|
+| Star Rain (stars) | Meteor Fall (fireballs) | nothing |
+| night star | scorch (a defense stack down, 8 s, up to 3) | nothing; internal names in code (`NightStars`, `Source.NightStar`) are kept |
+| Dark Star | Sun Well | the burst also leaves `Hero.DarkBurn` (5 burn stacks, one burn level)  on each enemy in the middle |
+| Nightfall | Crimson Dawn | nothing (a first try with a burn level on every burst made her ten points stronger in chapters 4 to 9, so the fire there is the damage itself) |
+| Out of Reach | Out of Reach | nothing |
+
+Burn counts for Solenne on her own entry like every hero's (`Fighter.Sear`, `Hero.Flame`). The names are drafts in `Kit.cs` until the UI writer writes them. **VFX still owes** the fire look for the moments named below (`point`, `sweep`, `star`, `dark`, `draws`, `bursts`, `night`, `burst`, `dawn`): they still draw violet stars and a night sky.
+
 # The first mage, dark element: rules on paper
 
 Fight lead. **Built on 30 December 2026** (`Assets/Game/HeroNight.cs`, check `sim.exe stars 8`). Brief: `Teams/confirmed/mage.md`. She is not offered to the player yet: `Amounts.Nashira` becomes true when her body has moves of its own and her stars are drawn. The names and texts of her skills in `Kit.cs` are Fight's drafts until the UI writer has written them.

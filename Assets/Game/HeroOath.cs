@@ -52,9 +52,9 @@ public partial class Hero
 
     public const float KnightMost = .5f, KnightLow = .2f, KnightRest = 20;          // the passive of the class: most damage it takes off; share of health at which it takes off the most and cleanses; seconds until it cleanses again
     /// <summary>Amarante and Reinhart. Eva with the spear counts as a knight for targets and keeps Steady Shield.</summary>
-    bool Knighted => half == Half.None && job is Job.Knight or Job.Guard;
-    /// <summary>Knights only walk.</summary>
-    protected override bool Walker => Knighted || base.Walker;
+    bool Knighted => half == Half.None && job is Job.Knight or Job.Guard or Job.Captain;
+    /// <summary>Knights and everybody who fights from afar only walk.</summary>
+    protected override bool Walker => Knighted || Kit.Far || base.Walker;          // owner, 1 January 2027: "All long range can walk only"
     /// <summary>The part of the damage that comes through: the less health, the less of it, after the defense.</summary>
     float Hardened_ => Knighted ? 1 - KnightMost * Mathf.Clamp01((1 - Health / maxHealth) / (1 - KnightLow)) : 1;
     float steeledAt = -99; bool armed = true;

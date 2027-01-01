@@ -1,3 +1,10 @@
+# 61 1.55 2027-01-01
+- Amarante and Solenne are the new knight and mage heroes, replacing Severine and Nashira.
+- Your heroes and levels carry over.
+- Solenne now casts fire: Meteor Fall, Sun Well and Crimson Dawn scorch, drag and burn the enemy.
+- Tansy now gives Rejuvenation and defense stacks instead of healing outright or reviving.
+- Heroes who fight from afar now walk and no longer run.
+
 # 60 1.54 2027-01-01
 ## Screens
 - The story screens of chapters 1 to 12 now show painted views of each chapter's own places.

@@ -27,7 +27,7 @@ public partial class Hero
         Job.Guard => new(3.6f, .022f, .021f, 2, 2.9f, .014f, 5.8f),       // as heavy, a little younger
         Job.Frost => new(2.9f, .030f, .024f, 4, 3.6f, .028f, 4.4f),        // big shoulders, deep breath
         Job.Mage => new(3.3f, .045f, .014f, 6, 2.2f, .045f, 4.2f),            // lazy: from hip to hip
-        Job.Healer => new(3.6f, 0, 0, 1, 1.6f, .020f, 5.0f),        // upright and soft; her robe and staff take little
+        Job.Healer or Job.Priest => new(3.6f, 0, 0, 1, 1.6f, .020f, 5.0f),        // upright and soft; her robe and staff take little
         _ => new(2.7f, .028f, .016f, 4, 2.6f, .030f, 4.7f),
     };
 
@@ -59,7 +59,7 @@ public partial class Hero
         p.rear += w * m.hands * new Vector3(.4f * Mathf.Sin(s - 2.0f), .8f * Mathf.Sin(b - 1.5f), .3f * Mathf.Cos(s - 2.0f));
         // Now and then she settles anew: down into the legs, a roll of the shoulders, up again.
         float again = Mathf.Repeat(t / (m.shift * 2.2f), 1) * m.shift * 2.2f;
-        if (again < 1.1f) { float e = Mathf.Sin(Mathf.PI * again / 1.1f); e *= e * w; if (job != Job.Healer) { p.hip.y -= .035f * e; p.rearHeel += 9 * e; } p.chest += 1 * e; p.twist += 6 * e * Mathf.Sin(again * 5.7f); }
+        if (again < 1.1f) { float e = Mathf.Sin(Mathf.PI * again / 1.1f); e *= e * w; if (job is not (Job.Healer or Job.Priest)) { p.hip.y -= .035f * e; p.rearHeel += 9 * e; } p.chest += 1 * e; p.twist += 6 * e * Mathf.Sin(again * 5.7f); }
     }
 
     /// <summary>Everything here is gone at the moment the blow counts (share 1 of the wind-up, nothing held).</summary>

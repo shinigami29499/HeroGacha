@@ -42,7 +42,7 @@ Lin, Celestia and Lielle climbed out of the Lampless. Lin gave the Lady Undernea
 - **Boss:** the Foreman, a huge first draft who crowned himself while he waited. The demons ask whether they were made wrong.
 - **End:** Lin keeps the promise for him, and signs "Lin" under the blank. A demon says: he goes to the deep wood every year.
 
-### 8. The Garden on the Graves, chapters 71 to 80 (Thornwild: Wenna; Tilde and Severine may pass through)
+### 8. The Garden on the Graves, chapters 71 to 80 (Thornwild: Wenna; Tilde may pass through)
 
 - **Plant:** an old gardener with earth to his elbows gives Lin, unasked, the flower that was the goddess's favourite.
 - **Twist:** the loveliest forest in the world grew out of the god of the harvest, and it grew over the graves of the goddess's family. He has tended them ever since, because it was his hand. He tells her himself.
