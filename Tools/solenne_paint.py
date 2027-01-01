@@ -1,7 +1,7 @@
 """solenne_paint.py: Solenne's picture (palette.png, 2048 wide). The lower left corner holds the plain fields of all colours; the rest is painted: skirt, top, sleeves, belt, crown, fringe with side locks, and the long hair. So folds, engraving and strands of hair stay sharp however few corners the mesh has, and no thin tubes are needed, which the outline of the game would turn into black bars.
 Run by make_solenne.py after solenne_shape.py. Row 0 of every field is its lower edge in the picture."""
-WIDE_ = 2048; CELL = 128          # one plain field
-FIELD = dict(skirt=(0, 1024, 2048, 1024), sleeve=(1024, 768, 1024, 256), topR=(1024, 512, 512, 256), topL=(1536, 512, 512, 256), wall=(1024, 0, 1024, 512), crown=(0, 768, 1024, 256), belt=(0, 512, 1024, 256), **{f"piece{i}": (512 + i % 4 * 128, i // 4 * 256, 128, 256) for i in range(8)})          # left, lower edge, width, height
+WIDE_ = 2048; CELL = 64          # one plain field
+FIELD = dict(skirt=(0, 1024, 2048, 1024), sleeve=(1024, 768, 1024, 256), topR=(1024, 512, 512, 256), topL=(1536, 512, 512, 256), wall=(1024, 0, 1024, 512), crown=(0, 768, 1024, 256), belt=(0, 512, 1024, 256), braid=(256, 0, 256, 512), **{f"piece{i}": (512 + i % 4 * 128, i // 4 * 256, 128, 256) for i in range(8)})          # left, lower edge, width, height
 ROUNDS = dict(sleeve=.03, crown=.03, belt=.03)          # these run once round her: how much of the beginning is painted again behind the end
 def spot_in(field, a, b):
     """A place in the picture: a across the field (0 to 1), b up in it. For a field that runs round her also the length of one round."""
@@ -122,6 +122,14 @@ def paint_piece(i):
     for t, f0, f1, w in STRANDS.get(i, ((.36, .25, .85, .0005), (.68, .20, .92, .0006))): c = t + .03 * np.sin(5 * b); w_ = w * np.minimum(1, np.minimum(5 * (b - f0) / (f1 - f0), 5 * (f1 - b) / (f1 - f0))); dark = np.maximum(dark, .62 * np.where(w_ > 0, st(1.25, .5, np.abs(a - c) * wide / np.maximum(w_, 1e-6)), 0))
     rim = st(.0016, .0006, np.minimum(a, 1 - a) * wide) * st(.10, .30, b); arc = st(.10, .0, b) * st(0, .3, a) if i > 5 else 0
     return inks("hair", .56 + .44 * glint(x, y, z) + fine_hair(a * wide) - .12 * b - .40 * rim - .30 * arc - .60 * dark)
+PLAITS = 8                                              # so many crossings the field of the braid holds, one above the other
+def lobe(p, q):
+    """How far along its lobe a place of a braid is (0 to 1). p: across (-1 to 1), q: along, in crossings. The lobes of the two sides lie half a step apart and run from the outer edge down to the middle."""
+    return (q - .5 * (p > 0) - .85 * (1 - np.abs(p)) ** 1.15) % 1
+def paint_braid():
+    a, b = across("braid"); p, q = 2 * a - 1, b * PLAITS; m = .17 * np.sin(math.tau * (q + .10)); d = p - m; p_ = np.where(d > 0, d / (1 - m), d / (1 + m)); f = lobe(p_, q); w = np.abs(p_); edge = np.minimum(f, 1 - f)
+    dark = np.maximum(np.maximum(st(.085, .035, edge), st(.055, .02, w)), .7 * st(.93, 1, np.abs(p))); fine = .30 * st(.05, .02, np.abs(f - .36)) * st(.15, .3, w) * st(.95, .7, w) + .22 * st(.05, .02, np.abs(f - .64)) * st(.2, .35, w)
+    return drawn_over(inks("hair", .60 - .46 * st(.55, 1, f) - .22 * st(.22, .0, f) + .40 * bell(f, .30, .13) * bell(w, .55, .26) - .18 * st(.35, .0, w) - fine), .85 * dark, "9a3a24")
 def on_wall(u, z): return spot_in("wall", (u + 1) / 2, (z - 1.020) / .405)
 STREAKS = ((-.88, .030), (-.66, .022), (-.47, .034), (-.27, .020), (-.10, .030), (.09, .018), (.24, .032), (.43, .022), (.61, .034), (.80, .024), (.95, .020))          # narrow shadows between the strands of the long hair: place, half width
 def paint_wall():
@@ -134,6 +142,6 @@ def paint_wall():
 
 def drawing():
     """The whole picture without the plain fields, row 0 at the bottom."""
-    out = np.ones((WIDE_, WIDE_, 3)); made = dict(skirt=paint_skirt, sleeve=paint_sleeve, topR=lambda: paint_top(-1), topL=lambda: paint_top(1), wall=paint_wall, crown=paint_crown, belt=paint_belt, **{f"piece{i}": (lambda i=i: paint_piece(i)) for i in range(8)})
+    out = np.ones((WIDE_, WIDE_, 3)); made = dict(skirt=paint_skirt, sleeve=paint_sleeve, topR=lambda: paint_top(-1), topL=lambda: paint_top(1), wall=paint_wall, crown=paint_crown, belt=paint_belt, braid=paint_braid, **{f"piece{i}": (lambda i=i: paint_piece(i)) for i in range(8)})
     for n, f in made.items(): x, y, w, h = FIELD[n]; out[y:y + h, x:x + w] = f()
     return np.clip(out, 0, 1)

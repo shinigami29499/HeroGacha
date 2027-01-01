@@ -97,8 +97,15 @@ def hair_light():
             if not way: continue
             p, n = me.vertices[l.vertex_index].co, out[l.index]; d = Vector((p.x - mid.x, p.y - mid.y, (p.z - mid.z) * .68)).normalized()
             if way == "head": n = n.lerp(d, .88).normalized() if n.dot(d) > -.2 else n
+            elif way == "petal": n = Vector((-.55, -.60, .40)).normalized()
             elif n.z > .42: flat = Vector((n.x, n.y, 0)); flat = flat.normalized() if flat.length > .08 else Vector((d.x, d.y, 0)).normalized(); n = flat * .9075 + Vector((0, 0, .42))
             out[l.index] = n
+        for p in me.polygons:                            # the game draws its own straight band where a normal rises to .55; ours is painted, broken as on the sheet, so no face of the head crosses that height
+            if ways.get(p.vertices[0] - first) != "head": continue
+            high = sum(out[l].z for l in p.loop_indices) / p.loop_total > .55
+            for l in p.loop_indices:
+                n = out[l]; z = max(n.z, .655) if high else min(n.z, .445)
+                if z != n.z: k = math.sqrt((1 - z * z) / max(1e-6, n.x * n.x + n.y * n.y)); out[l] = Vector((n.x * k, n.y * k, z))
         me.normals_split_custom_set(out)
 def last_size():
     """The head in the size of the sheet, after every change of the face, which all count on HEADSIZE."""
