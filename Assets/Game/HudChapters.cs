@@ -140,7 +140,7 @@ public partial class Hud
     void ChapterPage()
     {
         Forget("chapter", ref chapterPage); if (chosen < 0 || chosen >= Chapters.Count || !StoryRun.Open(chosen)) return; var c = Chapters[chosen];
-        var all = Hall("Chapter", out chapterPage); Front(all, "chapter", chosen); if (Art(c) is { } art) { OnTap(Flat(At(all, 40, 180, 630 / Size, 700 / Size), Clear), () => ShowCard(c.hero, art)); CardWay(all, 40, PageH - 88 - EdgeB, "chaptercard", c.hero, art); } Deck(chapterPage, Court); Header(all, "chapterback", Said("fight.first", Numbered(chosen)), () => Open("chapters"), Art(c) != null);          // on the dark ground of the chapter list: the light frame lay over the hero and made her pale
+        var all = Hall("Chapter", out chapterPage); Front(all, "chapter", chosen); if (Art(c) is { } art) { OnTap(Flat(At(all, 40, 180, 630 / Size, 700 / Size), Clear), () => ShowCard(c.hero, art)); CardWay(all, 40, PageH - 88 - EdgeB, "chaptercard", c.hero, art); } Deck(chapterPage, Place_(chosen).file, null, Place_(chosen).file == Court ? null : new Color(.56f, .57f, .68f)); Header(all, "chapterback", Said("fight.first", Numbered(chosen)), () => Open("chapters"), Art(c) != null);          // on the dark ground of the chapter list: the light frame lay over the hero and made her pale
         // The text on one soft panel, its name above it.
         const float high = PageH - MainH - 150, bar = 70, left = 56; float wide = Mathf.Clamp(PageW - 1090, 1240, 1760), from = PageW - 40 - wide, column = wide - 2 * left; const float top = bar + 34, room = high - top - 34;
         var r = At(all, from, 40, wide, high); Slide(r, 50); var paper = Flat(At(r, 0, 0, wide, high), A(Color.white, .92f)).Round(CornerL);
