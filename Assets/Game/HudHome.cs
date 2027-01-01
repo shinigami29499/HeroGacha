@@ -124,7 +124,7 @@ public partial class Hud
         int row = 0;
         void Way(string sign, string name, string place, bool waits, Action act)
         {
-            bool chosen = row == 0; var box = At(ways, 0, row++ * step, Column, step - 2); places[place] = box; float mid = step / 2, ring = chosen ? RingChosen : Ring, centre = Column - Across / 2; int letters = chosen ? TextTitle : TextHead;
+            bool chosen = row == 0; var box = At(ways, 0, row++ * step, Column, step - .25f); places[place] = box; float mid = step / 2, ring = chosen ? RingChosen : Ring, centre = Column - Across / 2; int letters = chosen ? TextTitle : TextHead;
             if (chosen) Flat(At(box, centre - 72, mid - 72, 144, 144), A(Gold, .5f)).Capsule(72).Soft(50);
             Draw(At(box, centre - ring / 2, mid - ring / 2, ring, ring), Menu_(chosen ? "icon-ring-chosen" : "icon-ring"), new Rect(0, 0, 1, 1), Color.white);
             float inner = ring * .62f; Draw(At(box, centre - inner / 2, mid - inner / 2, inner, inner), Menu_("icon-" + sign), new Rect(0, 0, 1, 1), Color.white);
@@ -144,7 +144,7 @@ public partial class Hud
         var banner = Box(all, Vector2.zero, left, EdgeB, BannerW, BannerH, Vector2.zero); places["homebanner"] = banner; Draw(At(banner, 0, 0, BannerW, BannerH), Menu_("banner-hero"), new Rect(0, 0, 1, 1), Color.white);
         string head = chapter != null ? $"Chapter {Numbered(next)}" : "Story"; float half = BannerW * .46f;
         Word(At(banner, BannerW - half - Gap3, BannerH / 2 - 62, half, 56), head, Into(head, TextHead, half), Gold, TextAnchor.MiddleCenter, true);
-        if (chapter != null) Word(At(banner, BannerW - half - Gap3, BannerH / 2, half, 80), chapter.title, TextBody, White, TextAnchor.MiddleCenter, false, true, true);
+        if (chapter != null) Word(At(banner, BannerW - half - Gap3, BannerH / 2 - 4, half, 108), chapter.title, TextBody, White, TextAnchor.MiddleCenter, false, true, true);
         OnTap(Flat(At(banner, 0, 0, BannerW, BannerH), Clear), () => Open("chapters"));
 
         // Beside it: the menu away, to see the view alone.

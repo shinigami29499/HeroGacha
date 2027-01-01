@@ -67,7 +67,7 @@ public partial class Hud
     /// <summary>The faces of all heroes: a gold ring and a star on who is in the team, dark who finds no room.</summary>
     void TeamFaces()
     {
-        Clean(teamFaces); var every = Everybody(); const int Across = 4; float wide = teamFaces.sizeDelta.x, d = Mathf.Min(240, (wide - (Across - 1) * Gap3) / Across), row = d + 56 + Gap2;
+        Clean(teamFaces); var every = Everybody(); const int Across = 4; float wide = teamFaces.sizeDelta.x, d = Mathf.Min(240, (wide - 7 - (Across - 1) * Gap3) / Across), row = d + 56 + Gap2;
         float whole = (every.Count + Across - 1) / Across * row, seen = teamFaces.sizeDelta.y; var sheet = At(teamFaces, 0, 0, wide, Mathf.Max(seen, whole)); ScrollRect push = null;
         if (whole > seen) { var view = Flat(At(teamFaces, -8, -8, wide + 16, seen + 8), Clear); view.raycastTarget = true; view.transform.SetAsFirstSibling(); if (!teamFaces.TryGetComponent(out RectMask2D _)) teamFaces.gameObject.AddComponent<RectMask2D>(); push = teamFaces.TryGetComponent(out ScrollRect s) ? s : teamFaces.gameObject.AddComponent<ScrollRect>(); push.content = sheet; push.viewport = teamFaces; push.horizontal = false; push.scrollSensitivity = 40; }
         for (int i = 0; i < every.Count; i++)
