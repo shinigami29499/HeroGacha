@@ -193,7 +193,7 @@ HOLES = np.linspace(0, math.tau, 20 if LOW else 28, False); XS = np.r_[.055, .06
 for s in (1, -1):
     k = "L" if s > 0 else "R"; w = arm(s); fore = there(rigid(f"J_Bip_{k}_LowerArm"), "arm"); on_arm_ = lambda a, x, off=0, s=s: around_arm(s, x, a + math.pi / 2, off)
     surface([[around_arm(s, x, a) for a in HOLES] for x in XS], "skin", w, lambda i, j: .60 + .12 * math.sin(j * math.tau) - .14 * max(0, -math.sin(j * math.tau)) - .16 * g_(float(np.interp(i, np.linspace(0, 1, len(XS)), XS)), .310, .02) * max(0, -math.cos(j * math.tau)), "SKIN")
-    hoop(on_arm_, .1680, .2070, .0030, w, 24 if LOW else 34, .0015); hoop(on_arm_, .4500, .5030, .0040, fore, 24 if LOW else 34, .0015)
+    hoop(on_arm_, .1680, .2070, .0030, w, 24 if LOW else 34, .0015); hoop(on_arm_, .4390, .4900, .0060, fore, 24 if LOW else 34, .0015)
     # the sleeve: one closed ring of cloth out of the band. Where the arm lies behind it, it has the colour of skin through thin cloth (TIPS), because the shader of the game cannot draw cloth that is seen through.
     M_ = 99 if LOW else 144; RV = np.r_[0, .03, np.linspace(.10, 1, 11 if LOW else 18)]; ring_us = np.linspace(0, 1, M_, False); first = len(V); on_sleeve = lambda u, v: None
     def tie_sleeve(u, v):
