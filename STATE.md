@@ -12,21 +12,23 @@ Written by the main session only (the coordinator). Last change: 2 January 2027.
 
 Rules the owner gave "for now", "for this session", "for this run" or the like live only here and end at the next "wrap up", when the coordinator deletes this section (`Teams/rules/coordinator.md`, "wrap up").
 
-- **Models** (owner, 1 January 2027: "For now only use upto sonnet 5.6 high for all lead and agents to keep it efficiency"): every lead and every worker uses at most `claude-sonnet-5-6` at effort high, no Opus or Fable. Until wrap up this overrides the "Opus 5.6 high" allowance in `CLAUDE.md`.
+- **Agent launches** (owner, 2 January 2027: "For this session until wrapup. All lead and subagent spawn need to use copilot auto"): every new lead and worker launches through Copilot with model `auto`; do not force a model or effort. This supersedes the earlier fixed-model rule for new launches until wrap-up.
 - **Levelling lifted** (owner, 1 January 2027: "Lift leveling system for now. Hero stay at max level and star for now"): every hero at max level and star through one switch in code (Fight lead 155 names it in its log). At wrap-up the coordinator turns the switch off. Also asked, standing: fewer fight checks (only for complex changes) and more hero health so fights last longer.
 
 **All in Orca** (owner, 1 January 2027: "Move all to orca ... For orca only use this chat ... All lead now report to this chat"): the Claude Desktop sessions (coordinator, Model lead 152) are stopped and no longer listed. Orca chats, account Fpt Japan (`a5230469`): `Orca - HeroGacha - Coordinator` (`b86d1192`, the only coordinator; leads report to it), `... - Model lead` (`dabe0fb6`, brief `D:/AnimeArt/HeroGacha/work/briefs/lead-model-orca-2027-01-01.md`: Suyin, Celestia, Anselm, twins, Isveig), `... - Fight lead 155` (`65b9fc61`), `... - UI writer lead 155` (`77a16405`). Three old chats are renamed `CLOSE - HeroGacha - ...`; the CLI cannot delete chats, the owner closes them. Week on the old account 99%.
 **Coordinator resumed** (2 January 2027): Copilot Orca session `b86d1192-7577-4fd6-84d9-d7422caa7de6`. The main checkout is dirty with unrelated Unity changes and is 907 commits behind `origin/main`; leave it untouched. Coordinator notes use `.claude/worktrees/coord-continue-20270102`.
 
-**Account** (2 January 2027): plan 100. Claude weekly usage is 100%; Copilot Business usage is 0%. Recheck before starting a lead; do not switch accounts without the owner.
+**Account** (2 January 2027): plan 100. Claude weekly usage is 100%. Copilot Business cache for `HaND4_fsocppre` shows AIC 16%, Chat 0%, completions 0%; the owner authorized this account. `gh` remains signed in as `shinigami29499`; do not change or refresh it.
 
 **1.55 is out** (1 January 2027, build 61, `main` `15cfcbc3`, Release lead 155 stopped): Amarante, Solenne, Suyin and Celestia models, Fight 155b (heroes max level through `Amounts.MaxAll`, hero health x2, enemy health x2.2), words, Amarante's story text. Anselm has the plain body; his old-proportion model does not go into 1.56. Checked: compile, old saves, one demo fight, update. **After-release note:** the demo defeat is planned by `Autopilot.Run`, not a balance failure (`claude/fight-155b` `29d67167`; bug row corrected). The five 1.56 patch lines are ready on `claude/words-155` `6a6cc8c9`; not seen in Unity. Not checked: phone, Windows self-update. Notes and traps: top of `Teams/release.md`.
+
+**1.56 recommendation:** finish the four-column Fight request, close its range, later-wave entry, balance and Unity gaps, then ship it with accurate patch notes. Keep the proportion rebuild out until every human-like hero and enemy is ready to ship together; do not ship a partial model conversion. No story chapter changes.
 
 **Proportion rebuild** (owner, 1 January 2027; standard in `Design/MODEL_RULES.md`; plan in `Design/MODEL_REMODEL_PLAN.md`): every human-like hero and enemy is rebuilt, then all heroes ship together. No old-proportion model ships. Neck 8; torso 49 female / 52 male; same-size face, jaw/chin difference at most 1; camera and fight spacing stay unchanged. Wolves, Mor's wolf form, stone giants and Kiln Brute stay as they are. Anselm's old-proportion model does not go into 1.56. The unfinished Mor, Eva and Isveig WIP is not to ship.
 
 - **Step 1 READY:** base bodies and `Tools/proportions.py` pass at `claude/proportions-base` `8e97a966`. They are about 8% taller on screen than today's bodies. Details: `Teams/log/model-proportions.md`.
 - **Step 2 stopped:** Lin and Reinhart meet body measurements, but both face comparisons fail. Branch `claude/proportions-pair` `f3a41dec`; neither model is READY or installed. The saved log records widths of 25.93 cm and 23.74 cm, eye spacing of 12.84 cm and 9.05 cm, and topology mismatches. Weapons and Unity are unchecked. Task log: `Teams/log/model-proportions-pair.md`.
-- **Model lead handoff blocked:** the prior Model lead chat `dabe0fb6-d1cd-4b36-b343-c63325a7e051` is closed; Orca sent no handoff. Claude weekly usage is 100%, and Orca's Copilot usage cache identifies a different account from the GitHub CLI sign-in. The shared-face task is paused until the owner authorizes a lead account. The coordinator changed no face geometry; `Tools/show_form.py` gained an optional standard-build preview argument, tested with Lin. Details: `Teams/log/model-proportions-pair.md` on `claude/proportions-face-fix`.
+- **Model face task:** branch `claude/proportions-face-fix` at `9a413e13`; current base must be rebuilt before the Lin/Reinhart face comparison. The replacement lead session `f847dc87-f2fb-4a8b-926f-997419d79f89` was stopped before work when the owner set Copilot Auto for all new launches; it confirmed no files changed. Reassign on the same task branch. No model install before Build 3 support and Unity checks pass. Task log: `Teams/log/model-proportions-pair.md`.
 
 ## New request (2 January 2027)
 
@@ -44,7 +46,7 @@ Owner:
 > 1 row is knight
 > 1 row is knight
 
-**Fight task:** active under Copilot Orca Fight lead session `a271e829-88b3-4d29-bcdd-782a10646349`, branch `claude/fight-formation-range`; no READY reported yet. Brief: `Teams/briefs/fight-formation-range-2027-01-02.md`. Interpret the formation consistently and record the choice; no questions to the owner.
+**Fight task:** branch `claude/fight-formation-range` at `c9a89e6d` has implementation and compile/simulator checks. Its log says READY but leaves fixed-range skills, later-wave run-in, real Unity review and balance unchecked. The previous lead has no live Orca place; reassign to finish those gaps before release. Brief: `Teams/briefs/fight-formation-range-2027-01-02.md`.
 
 
 ## 1.47 is out (31 December, build 53)
