@@ -107,7 +107,7 @@ def spark(c, out, r, thick, colour, weight, n=8, turn_=0, inner=.42):
     global WHOLE
     c, out = U(c), U(out).normalized(); a = out.cross(U((0, 0, 1))).normalized(); b = a.cross(out).normalized(); m = 2 * n; at = lambda i: c + (a * math.sin(turn_ + math.tau * i / m) + b * math.cos(turn_ + math.tau * i / m)) * (r * (1 if i % 2 == 0 else inner) * (1 if i % 4 == 0 else .82 if i % 2 == 0 else 1))
     old, WHOLE = WHOLE, True; add([at(i) for i in range(m)] + [c + out * thick, c - out * thick], [(i, (i + 1) % m, m) for i in range(m)] + [((i + 1) % m, i, m + 1) for i in range(m)], colour, weight, smooth=False); WHOLE = old
-# chains, cut stones and what is tied to a chain of bones in any direction (Isveig, Severine)
+# chains, cut stones and what is tied to a chain of bones in any direction (Isveig, Amarante)
 def follow(name, pts):
     """Tied to a chain in any direction: every point follows the two nearest pieces."""
     q = np.array([tuple(p) for p in pts], float); d = q[1:] - q[:-1]; n = len(d)

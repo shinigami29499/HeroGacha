@@ -96,14 +96,14 @@ public class Arena : MonoBehaviour
     static Hero healer, assassin, frost, night, knight, guard, wanderer, common, sister, other;
     /// <summary>Only for checks: the plain model has its own body, not Lin's.</summary>
     public static bool Grey { get; private set; }
-    /// <summary>The body of this class: Celestia has her own, made by the setup (Setup.Healer), once Celeste.OwnBody is on, Lielle hers with LielleMoves.OwnBody, Isveig hers with Hero.FrostBody, Nashira hers with Hero.NightBody and Severine hers with Hero.KnightBody. The plain model of the playground has one too (Setup.Common); as long as that is not made, it is Lin's.</summary>
+    /// <summary>The body of this class: Celestia has her own, made by the setup (Setup.Healer), once Celeste.OwnBody is on, Lielle hers with LielleMoves.OwnBody, Isveig hers with Hero.FrostBody, Nashira hers with Hero.NightBody and Amarante hers with Hero.KnightBody. The plain model of the playground has one too (Setup.Common); as long as that is not made, it is Lin's.</summary>
     Hero Of(Job job, Hero.Half half)
     {
         Grey = false; if (Playground.On && Playground.Plain) { if (!common) common = Resources.Load<Hero>("Common"); Grey = common; return common ? common : hero; }
         if (job == Job.Assassin && LielleMoves.OwnBody) { if (!assassin) assassin = Resources.Load<Hero>("Lielle"); if (!assassin) Debug.LogError("The body of Lielle is missing: Game / Build Lielle"); return assassin ? assassin : hero; }
         if (job == Job.Frost && Hero.FrostBody) { if (!frost) frost = Resources.Load<Hero>("Isveig"); if (!frost) Debug.LogError("The body of Isveig is missing: Game / Build Isveig"); return frost ? frost : hero; }
         if (job == Job.Mage && Hero.NightBody) { if (!night) night = Resources.Load<Hero>("Nashira"); if (!night) Debug.LogError("The body of Nashira is missing: Game / Build Nashira"); return night ? night : hero; }
-        if (job == Job.Knight && half == Hero.Half.None && Hero.KnightBody) { if (!knight) knight = Resources.Load<Hero>("Severine"); if (!knight) Debug.LogError("The body of Severine is missing: Game / Build Severine"); return knight ? knight : hero; }
+        if (job == Job.Knight && half == Hero.Half.None && Hero.KnightBody) { if (!knight) knight = Resources.Load<Hero>("Amarante"); if (!knight) Debug.LogError("The body of Amarante is missing: Game / Build Amarante"); return knight ? knight : hero; }
         if (job == Job.Guard) { if (!guard) guard = Resources.Load<Hero>("Reinhart"); if (guard) return guard; if (!common) common = Resources.Load<Hero>("Common"); return common ? common : hero; }          // the plain body until Assets/Reinhart is built
         if (job == Job.Wanderer) { if (!wanderer) wanderer = Resources.Load<Hero>("Suyin"); if (wanderer) return wanderer; if (!common) common = Resources.Load<Hero>("Common"); return common ? common : hero; }          // the plain body until Assets/Suyin is built
         if (half != Hero.Half.None && Hero.OwnBodies)

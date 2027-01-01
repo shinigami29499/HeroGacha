@@ -16,7 +16,7 @@ public class Pose
     public Vector3 staff = new(.05f, 1, .02f); public float both, above, lying, hold;
     // Lielle only (LielleMoves.cs, RapierHand.cs): how much her blade points where "staff" says; 0: it follows her forearm.
     public float aim;
-    // Severine only (SeverineMoves.cs, RapierHand.cs), who also uses staff and aim, "both" for the left fist on the grip and "hold" for the left hand on the scabbard: how far the blade is in the scabbard; up to .3 it only finds the mouth, 1: to the guard.
+    // Amarante only (AmaranteMoves.cs, RapierHand.cs), who also uses staff and aim, "both" for the left fist on the grip and "hold" for the left hand on the scabbard: how far the blade is in the scabbard; up to .3 it only finds the mouth, 1: to the guard.
     public float sheath;
     // Evamor only (EvamorMoves.cs, SpiritHand.cs), who also uses staff and aim for her blade and the upper limb of her bow, and both and above for the hand at the string: where the open leading hand looks with its palm, and how much that counts.
     public Vector3 palm = new(1, 0, 0); public float ward;

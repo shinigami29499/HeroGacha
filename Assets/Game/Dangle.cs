@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>What hangs on Isveig and Severine and has weight of its own: the dragon tail (Drake_*), the chains behind the axes (Chain_L_*, Chain_R_*) and the crystal at the hip of Isveig (Charm_*); the chain with the cross at the end of the katana (Charm_* too) and the strap at the right thigh of Severine (Thigh_ribbon_*). Hair and cloth have Sway.cs and Cloth.cs.
+/// <summary>What hangs on Isveig and Amarante and has weight of its own: the dragon tail (Drake_*), the chains behind the axes (Chain_L_*, Chain_R_*) and the crystal at the hip of Isveig (Charm_*); the chain with the cross at the end of the katana (Charm_* too) and the strap at the right thigh of Amarante (Thigh_ribbon_*). Hair and cloth have Sway.cs and Cloth.cs.
 /// The tail is a limb and no rope: thick and slow, it holds up its own curve, trails a little behind every turn and swings past before it settles; it stays off her legs and above the floor and lies down when she lies. A chain only falls.</summary>
 [DefaultExecutionOrder(205)]          // after the pose, the axes and the hair, before the cloth
 public class Dangle : MonoBehaviour

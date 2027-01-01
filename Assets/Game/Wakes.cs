@@ -28,7 +28,7 @@ public sealed class Wake
         // Isveig: pale blue copies of ice that get thin evenly; small drops of frost fall from them.
         new() { name = "frost", whose = h => h.job == Job.Frost, old = C(.24f, .48f, .80f, .74f), young = C(.70f, .90f, 1, .90f), line = C(.08f, .18f, .40f, .85f), heart = C(.92f, .98f, 1), ends = Ends.Fade,
             bit = Bit.Drop, bits = 3, size = .04f, stays = .45f, wild = .40f, way = new(0, .2f, 0), weight = 3, dark = C(.40f, .66f, .95f), light = C(.90f, .97f, 1) },
-        // Severine: copies of ink that sink a little and get thin evenly; a few steel sparks.
+        // Amarante: copies of ink that sink a little and get thin evenly; a few steel sparks.
         new() { name = "ink", whose = h => h.job == Job.Knight && h.half == Hero.Half.None, old = C(.05f, .04f, .08f, .72f), young = C(.20f, .20f, .30f, .86f), line = C(.02f, .01f, .04f, .9f), heart = C(.80f, .84f, .94f), ends = Ends.Fade, swell = -.04f,
             bit = Bit.Spark, bits = 2, size = .03f, stays = .4f, wild = .45f, way = new(0, .5f, 0), weight = .5f, dark = C(.45f, .48f, .60f), light = C(.92f, .94f, 1) },
         // Nashira: violet copies of the night that rise and get thin, with small lights.

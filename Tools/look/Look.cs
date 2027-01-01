@@ -101,7 +101,7 @@ public static class Look
     {
         int m=Slashes.Step(dt,FollowCam.Near);w.Write(Slashes.Count);w.Write(m);for(int v=0;v<Slashes.Count;v++){var p=Slashes.Points[v];foreach(var x in new[]{p.at.x,p.at.y,p.at.z,p.a.x,p.a.y,p.a.z,p.a.w,p.b.x,p.b.y,p.b.z,p.b.w,0,0}){if(float.IsNaN(x)||float.IsInfinity(x))bad++;w.Write(x);}}for(int v=0;v<m;v++)w.Write(Slashes.Order[v]);
     }
-    // The effects of Isveig (ice), Severine (steel) and Nashira (night): Crafts.cs on the right, nothing on the left. One hero and the enemies stand as dark figures.
+    // The effects of Isveig (ice), Amarante (steel) and Nashira (night): Crafts.cs on the right, nothing on the left. One hero and the enemies stand as dark figures.
     // ice-swing, ice-hit (usual, then heavy), ice-haul, ice-ring (two turns and the crash), ice-break (a freeze, then the break); steel-swing (cuts and the drawn cut), steel-hit, steel-parry (parry and the cut back), steel-stance, steel-sever; night-stars, night-hit, night-dark, night-fall.
     static void Crafted(string file,string scene)
     {

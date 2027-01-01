@@ -6,7 +6,7 @@ public partial class Hero
 {
     public const int BlazeStacks = 2; public const float BlazeWide = Sizes.Small;          // Lin: burn stacks of the last blow of her chain, and metres around the one it lands on
     public const float FrostWide = Sizes.Small; public const int FrostSpread = 1;          // Isveig: the same for chill
-    public const float GuardShell = .05f, GuardShellTime = 3;          // Severine: the barrier of the last blow of her chain, part of her full health, and seconds
+    public const float GuardShell = .05f, GuardShellTime = 3;          // Amarante: the barrier of the last blow of her chain, part of her full health, and seconds
     public const int OpenMost = 3; public const float OpenTime = 4;          // Eva as a sister: defense stacks down, one for each hit, at most; seconds
     public const int QuellMost = 3; public const float QuellTime = 4;          // Mor as a sister: the same for attack
     public const int SweepStacks = 2; public const float SweepTime = 4;          // the angel with the spear: attack stacks down of the wide blow

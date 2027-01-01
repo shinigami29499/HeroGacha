@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>A blade in the closed right hand: the rapier of Lielle or the katana of Severine. The model brings the blade on a bone of that hand, across the open palm; here the fingers close round the grip, the blade turns in the fist and the wrist bends the rest, so that it points where the pose asks.
+/// <summary>A blade in the closed right hand: the rapier of Lielle or the katana of Amarante. The model brings the blade on a bone of that hand, across the open palm; here the fingers close round the grip, the blade turns in the fist and the wrist bends the rest, so that it points where the pose asks.
 /// It stays in the right hand whichever way she faces. Poser calls Lay after every pose, Fighter calls Keep when the whole body is done. A pose that says nothing about the blade (aim 0) lets it follow the forearm.
 /// The katana can do more: the left fist takes the end of the grip (both), the left hand rests on the scabbard (hold), and the blade slides into the scabbard (sheath).</summary>
 public class RapierHand
@@ -9,7 +9,7 @@ public class RapierHand
     public float Step = -1; float Dt => Step < 0 ? Time.deltaTime : Step;
     /// <summary>Metres from the middle of the fist to the point, on the body in the fight.</summary>
     public readonly float Blade;
-    /// <summary>It is the katana of Severine.</summary>
+    /// <summary>It is the katana of Amarante.</summary>
     public readonly bool Katana;
     /// <summary>It is the greatsword of Reinhart (ReinhartMoves.cs).</summary>
     public readonly bool Great;

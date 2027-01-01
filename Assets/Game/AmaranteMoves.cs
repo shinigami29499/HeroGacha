@@ -1,9 +1,9 @@
 using UnityEngine;
 
-/// <summary>Severine's own key poses: upright and sparing, a swordswoman who never winds up wide. The blade takes the shortest way, stops dead, and every move begins and ends in the same low guard.
+/// <summary>Amarante's own key poses: upright and sparing, a swordswoman who never winds up wide. The blade takes the shortest way, stops dead, and every move begins and ends in the same low guard.
 /// The katana stays in her right hand whichever way she faces, so every pose stands here twice. Facing left (west) that hand leads; facing right (east) it is the one nearer to us. Counted as in Poses.cs: x to the enemy, y up, z to the viewer; "staff" is where the blade points.
 /// both: the left fist holds the end of the grip; hold: the left hand rests on the scabbard; sheath: the blade is in it.</summary>
-public static class SeverineMoves
+public static class AmaranteMoves
 {
     static Vector2 H(float x, float y) => new(x, y);
     static Vector3 P(float x, float y, float z = 0) => new(x, y, z);
@@ -123,7 +123,7 @@ public static class SeverineMoves
     static Pose Airs(Pose p, Vector3 lead, Vector3 rear, float heel) { p.leadFoot = lead; p.rearFoot = rear; p.leadFree = p.rearFree = 1; p.leadHeel = heel; p.rearHeel = heel + 14; p.leadKnee = P(1, .3f, .2f); p.rearKnee = P(1, -.1f, .4f); return p; }
 
     /// <summary>Her own wind-up and follow-through (owner, 30 December 2026): she sinks into a long still draw, and after the cut the blade runs on to its end and stays there, low and straight-backed, before it comes home. The hit itself is as before.</summary>
-    static SeverineMoves()
+    static AmaranteMoves()
     {
         foreach (var right in new[] { false, true })
         {

@@ -1,4 +1,4 @@
-// The effects of Isveig, Severine and Nashira (Crafts.cs), all in one draw. uv and how: x the paint, y own number; the colour comes from the mesh.
+// The effects of Isveig, Amarante and Nashira (Crafts.cs), all in one draw. uv and how: x the paint, y own number; the colour comes from the mesh.
 // paints: 0 a face of a solid body (crisp, lit where it was laid), 1 a soft cloud, 2 light that adds, 3 a band with soft long edges, 4 a beam of light, 5 a small star of four soft rays, 6 the dark star, 7 a soft ring on the floor, 8 the night on the floor.
 // Only the bodies have a hard edge: light, frost, ink and night have no drawn outline.
 Shader "Game/Crafts"

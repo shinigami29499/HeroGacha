@@ -48,7 +48,7 @@ public partial class Hero
         free = To(free, -.56f, -.34f, -.36f * side, sweep); p.hip.y += .085f * up; p.chest += -6 * up + 11 * sweep; p.pelvis += 3 * sweep;
     }
 
-    /// <summary>Severine: very still; then she sinks, lifts the blade and snaps it down and aside, as if to shake it clean, and comes up slowly.</summary>
+    /// <summary>Amarante: very still; then she sinks, lifts the blade and snaps it down and aside, as if to shake it clean, and comes up slowly.</summary>
     void Flicks(Pose p, float c, float side, float w)
     {
         float lift = Act_(c, 0, .55f, .20f, .12f) * w, snap = Act_(c, .75f, .09f, .60f, .75f) * w, sink = Act_(c, 0, .60f, .85f, .80f) * w;
@@ -107,7 +107,7 @@ public partial class Hero
         hand = To(hand, .30f, .16f, -.06f * side, smell); elbow = To(elbow, 0, -1, -.6f * side, smell); p.chest += -3 * smell; p.hip.y += .020f * smell; p.leadHeel += 8 * smell; p.rearHeel += 8 * smell;
     }
 
-    /// <summary>Her stride: Lin short and quick on wide feet, Lielle long leaps on one line, Severine small smooth steps, Isveig slow wide stamps, Nashira slow floating steps, the sister with the blades quick, the one with the bow long and flat.</summary>
+    /// <summary>Her stride: Lin short and quick on wide feet, Lielle long leaps on one line, Amarante small smooth steps, Isveig slow wide stamps, Nashira slow floating steps, the sister with the blades quick, the one with the bow long and flat.</summary>
     protected override (float every, float lift, float wide) Strides => Fences ? (1.18f, 1.15f, .2f) : Slices ? (.80f, .45f, 1f) : Hews ? (1.14f, 1.2f, 2.6f) : Conjures ? (1.28f, .60f, .5f)
         : Armed ? Angelic ? (1, 1, 1) : Cutter ? (.82f, .75f, 1) : (1.08f, .70f, 1.4f) : job == Job.Warrior ? (.84f, 1.05f, 2f) : (1, 1, 1);
 

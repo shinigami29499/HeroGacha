@@ -1,5 +1,5 @@
 using System;using System.Collections.Generic;using System.Linq;using UnityEngine;
-// katana <severine.bin> [button,...] [loud]: Severine's katana, scabbard and left hand in the real game code, both ways, every button of the playground and what is done to her. Judged in every picture:
+// katana <amarante.bin> [button,...] [loud]: Amarante's katana, scabbard and left hand in the real game code, both ways, every button of the playground and what is done to her. Judged in every picture:
 // deep: how far the blade runs through her own trunk, head or legs (not while it is on its way into the scabbard or out of it); floor: how far its point is under the floor; fist: how far the right hand is from the grip; left: how far the left palm is from the end of the grip or from the scabbard when it should hold it; home: degrees between blade and scabbard while it is all the way in; turn: degrees the blade turns from one picture to the next, in a blow or a moment of hers (at most 75) and otherwise (at most 40, 70 while she is thrown about; not in the picture in which her body changes its side).
 public static partial class Sim{
  static void Katana_(string[] a){Component.Dressed=true;Doll.Wavy=true;bool loud=a.Contains("loud");var only=a.Skip(2).FirstOrDefault(x=>x!="loud")?.Split(',');int bad=0,runs=0;

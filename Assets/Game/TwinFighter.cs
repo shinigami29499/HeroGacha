@@ -29,7 +29,7 @@ public partial class Hero
     const float Changes = .22f; float angel, archer; int changedAt = -1;          // seconds from one way of standing to the other; how far she is on it
     /// <summary>How she guards herself with what she has in her hands.</summary>
     Pose Guards_ => Cutter ? EvamorMoves.EvaBlocks : Afar ? EvamorMoves.AngelShuns : Angelic ? EvamorMoves.AngelBlocks : EvamorMoves.MorBlocks;
-    /// <summary>The common shield of a knight is an arm in front; hers are blades of light or a shield of light, and Severine holds her katana before her.</summary>
+    /// <summary>The common shield of a knight is an arm in front; hers are blades of light or a shield of light, and Amarante holds her katana before her.</summary>
     protected override float Guarded => Armed || Slices ? 0 : base.Guarded;
     Pose Carries_(Pose run)
     {

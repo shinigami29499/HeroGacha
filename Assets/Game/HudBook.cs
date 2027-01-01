@@ -17,7 +17,7 @@ public partial class Hud
     void Late(string page, Slab s, Kit k, string name, Func<Pic> old, bool moving = true) { var l = new Large { page = page, on = s, file = k.art == null ? null : File(k, name), part = s.part, old = old }; larges.Add(l); if (name == "portrait") { var size = s.rectTransform.sizeDelta; l.window = size.x / size.y; if (moving) Film(l, k); } }
     // A tall, narrow card shows every hero alike: head to waist, the face the same size and at the same height (owner, 31 December 2026). The drawing is only cut, never drawn out.
     // Where the face is, in points of the 720 x 1008 card: between the eyes, and from there down to the chin (the numbers of "head" in Tools/cards.py; Evamor's between the two sisters, wide enough for both).
-    static readonly Dictionary<string, Vector3> Faces = new() { { "lin", new(358, 262, 68) }, { "evamor", new(393, 315, 46) }, { "severine", new(338, 260, 82) }, { "lielle", new(362, 262, 66) }, { "tansy", new(352, 262, 88) }, { "reinhart", new(359, 262, 66) }, { "suyin", new(358, 264, 90) }, { "nashira", new(360, 265, 66) }, { "isveig", new(360, 263, 57) } };
+    static readonly Dictionary<string, Vector3> Faces = new() { { "lin", new(358, 262, 68) }, { "evamor", new(393, 315, 46) }, { "amarante", new(360, 263, 56) }, { "lielle", new(362, 262, 66) }, { "tansy", new(352, 262, 88) }, { "reinhart", new(359, 262, 66) }, { "suyin", new(358, 264, 90) }, { "nashira", new(360, 265, 66) }, { "isveig", new(360, 263, 57) } };
     const float Narrow = .65f, ToWaist = 10.5f, EyesAt = .27f;          // below this width to height; the card shows this many times the way from eyes to chin, with the eyes this far down
     static Rect Waist(float shape, float own, Vector3 face)
     {
