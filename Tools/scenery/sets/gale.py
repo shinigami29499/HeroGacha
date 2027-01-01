@@ -38,8 +38,8 @@ def build(s, k):
 
     # ---------------------------------------------------------------- the woman: a long cloak, hair to the waist, the right hand held out open with the flame on it
     TONE = 'e2eef7'; h = 2.45
-    fl = k.join(k.lathe([(0, 0), (.050, .03), (.062, .085), (.040, .16), (.014, .24), (0, .30)], 'ffd07c', 9, 'paint'), k.lathe([(0, 0), (.03, .03), (.036, .07), (.018, .13), (0, .18)], 'ffdf9a', 7, 'paint').at(.045, .01, .0, 0, 0, -14)); fl.c[:, 3] = 0
-    s.add('court', t.lady(k, r, TONE, DEEP).at(WX, -.06, 5.22, 4, big=h / 2.30), fl.at(WX - .27, 1.49, 4.59, big=1.9)); s.lamp(WX - .30, 1.6, 4.45, .85)
+    fl = k.join(k.lathe([(0, 0), (.050, .03), (.062, .085), (.040, .16), (.014, .24), (0, .30)], 'ffab5c', 9, 'paint'), k.lathe([(0, 0), (.03, .03), (.036, .07), (.018, .13), (0, .18)], 'ffdf9a', 7, 'paint').at(.045, .01, .0, 0, 0, -14)); fl.c[:, 3] = 0
+    s.add('court', t.lady(k, r, TONE, DEEP).at(WX, -.06, 5.22, 4, big=h / 2.30), fl.at(WX - .27, 1.49, 4.59, big=1.35)); s.lamp(WX - .30, 1.6, 4.45, .85)
 
     # ---------------------------------------------------------------- the guard, asleep at her post, and the hem of the cloak drawn over her
     gx, gz = WX + 1.62, 4.98; G = mix(TONE, ICE, .35)
@@ -97,4 +97,4 @@ def build(s, k):
         s.add('back', k.tube([(x, -5.6, z), (x, -3.5, z)], .05, .04, WOOD, 6, steps=1))
     for i in range(30):
         z = R(25, 38); x = R(-20, 30); g = R(1.5, 2.8) * (z / 25); q = white(k.rock(1, mix('a9b8ca', 'cbd8e5', R(0, 1)), r, 1.0, 16, 3), .42); q.p[:, [0, 2]] *= (1.05 - .6 * np.clip(q.p[:, 1:2], 0, 1)); s.add('back', q.at(x, -3.6, z, R(0, 360), big=g, squash=R(1.1, 1.7)))
-    s.lamp(3.9, -4.6, 11.9, .6); s.lamp(8.2, -4.6, 11.5, .6)
+    s.lamp(3.9, -4.6, 11.9, .3); s.lamp(8.2, -4.6, 11.5, .3)

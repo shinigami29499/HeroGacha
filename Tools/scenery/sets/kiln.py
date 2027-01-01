@@ -90,12 +90,20 @@ def build(s, k):
             a = a0 + i / (n * 2) * (a1 - a0); x, z = CX + math.sin(a) * (rad + .03), CZ + math.cos(a) * (rad + .03) * .86
             if i % 4 == 0 and math.cos(a) > -.25 and y + .9 > 8.7 - (z + 6.85) * .72:
                 s.add('back', k.box(.12, .98, .12, mix(BRICK, LIGHT, .25), 'clay', .015).at(x, y, z, math.degrees(a)))
+        for g in (-1, 1):          # a pillar of bricks holds the end of every board
+            a = g * a1; s.add('back', k.box(1.5, y + 9.2, 1.5, mix(BRICK, '5a4038', .45 + far), 'clay', .06, 2).at(CX + math.sin(a) * (rad + .5), -8., CZ + math.cos(a) * (rad + .5) * .86, g * 20))
+    s.add('back', k.box(44, .1, 30, '3f2e2a', 'clay', 0).at(0, -8.1, 20.6))
     # the bottom: cold ash, the heap of broken moulds, the iron hoop on top of it
     s.add('back', k.lathe([(6.6, 0), (4, .12), (0, .2)], 'a59c94', 40, 'clay').at(CX, -6.85, CZ))
     for i in range(90):
-        a = R(0, 6.28); q = math.sqrt(r.random()) * 2.7; y = -6.7 + 2.5 * (1 - q / 2.7); s.add('back', k.box(R(.3, .7), R(.14, .32), R(.3, .6), mix(tone(), ASH, .35), 'clay', .04, 2, foot=False).at(CX + math.cos(a) * q, y, CZ - 2.2 + math.sin(a) * q * .8, R(0, 360), R(-35, 35), R(-35, 35)))
-    b = np.linspace(0, math.tau, 29); s.add('back', k.tube(np.stack([np.cos(b) * .58, 0 * b, np.sin(b) * .58], 1), .055, .055, '8b919b', 6, 'metal', steps=1).at(CX, -4.02, CZ - 2.3, 0, -24, 8))
-    dark = k.lathe([(17.5, -12), (17.5, 9)], '4a342e', 40, 'clay').at(CX, 0, CZ); dark.n *= -1; dark.o *= -1; s.add('back', dark.shaded((.5, .5, .55), (1, 1, 1), -8, 2))
+        a = R(0, 6.28); q = math.sqrt(r.random()) * 2.7; y = -6.7 + 2.5 * (1 - q / 2.7); s.add('back', k.box(R(.3, .7), R(.14, .32), R(.3, .6), mix(tone(), ASH, .35), 'clay', .04, 2, foot=False).at(CX + math.cos(a) * q, y, CZ + .3 + math.sin(a) * q * .8, R(0, 360), R(-35, 35), R(-35, 35)))
+    b = np.linspace(0, math.tau, 29); s.add('back', k.tube(np.stack([np.cos(b) * .58, 0 * b, np.sin(b) * .58], 1), .055, .055, '8b919b', 6, 'metal', steps=1).at(CX, -4.02, CZ + .2, 0, -24, 8))
+    def rock(u, v):          # the wall of the cavern behind it, only at the back and the sides
+        a = (u - .5) * math.radians(240); return CX + np.sin(a) * 17.5, -12 + 21 * v, CZ + np.cos(a) * 17.5
+    dark = k.sheet(rock, 40, 3, '4a342e', 'clay')
+    if (dark.n * (dark.p - [CX, 0, CZ])).sum(1).mean() > 0:
+        dark.n *= -1; dark.o *= -1
+    s.add('back', dark.shaded((.5, .5, .55), (1, 1, 1), -8, 2))
 
     # ---------------------------------------------------------------- near us: low shelves with the ones that were nearly right
     def shelf(x, z, w, yaw, who):
