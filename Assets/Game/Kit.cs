@@ -63,7 +63,7 @@ public class Kit
     public float might = 1, pace = 5.6f, interval = .85f, rest = 9, charge = 46, impact, mend;       // might: strength of the class's own skills, not of its plain attack; charge: seconds until the ultimate is full; impact: so hard a plain shot counts against a defence, this many / 9 usual blows; mend: part of the full health that comes back every second, before the healing of the class
     // The base stats of the class, out of its row (Stats).
     public Stats Stat => Stats.Of(Class);
-    public float health => life > 0 ? life : Stat.health; public float life, strike = 1, more, far;          // of one body of Evamor: its own health; its plain attack times this; block on top of the class; metres its attack reaches
+    public float health => (life > 0 ? life : Stat.health) * Amounts.HeroLife; public float life, strike = 1, more, far;          // of one body of Evamor: its own health; its plain attack times this; block on top of the class; metres its attack reaches
     public float defense => Stat.defense; public float pierce => Stat.pierce; public float healing => Stat.healing; public float attack => Stat.attack * strike;
     /// <summary>The part of a hit that comes through the defense of the class.</summary>
     public float soak => Stats.Passes(defense, 0);

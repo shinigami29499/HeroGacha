@@ -55,6 +55,8 @@ public static class Amounts
     public static bool FreeUpgrades = true;
     /// <summary>EVERY HERO A PLAYER HAS IS AT THE TOP LEVEL AND TOP STAR, whatever the save says (owner, 1 January 2027; only until the owner's next wrap up). Levelling and star-up then give nothing (the top is reached). ONE switch: set it to false and the saved levels and stars count again; no levelling code is deleted, and the save is never changed. Not readonly: ProgressCheck.cs and the simulator's level option turn it off.</summary>
     public static bool MaxAll = true;
+    /// <summary>Every hero's health is the class's health (or the hero's own) times this (owner, 1 January 2027: "Give heroes better health so a fight lasts longer"; a standing balance change, not temporary). Enemy health is untouched. One number: Kit.health reads it, so every page, barrier and share that counts in health follows.</summary>
+    public const float HeroLife = 2f;
 
     // Draws, in parts of a hundred (Design/RECRUIT.md). Great: a hero, or GreatShards of hers if the player has her already; Rare: RareShards of a hero the player has; the rest: goods. Together they are 100.
     public const int Great = 5, Rare = 35, GreatShards = 40, RareShards = 10;
