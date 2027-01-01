@@ -123,6 +123,8 @@ Before this: 1.44 (braid, Tansy's idle and nature effects, Reinhart's guard, ski
 
 **Hero art framing** (1 January, passed on by another session calling itself "Coordinator"; the owner's words as it gave them, with a phone screenshot of Lin's art view: "Each char should shown in this portion on hero art. Instead of diff ratio or zoom lv"; `D:/AnimeArt/HeroGacha/work/owner-feedback-2027-01-01/hero-art-framing.jpg`): every hero's full art framed like Lin's (eyes about 26 % from the top, chin 36 %, cut at the upper thigh, centred), by scaling and cropping only; a card that cannot reach it is named to the owner. Interface work: card proposed.
 
+**Amarante's model is READY** (1 January): `claude/model-152-amarante-in` `a39d545f`, 90.05 %, filmed (before 1.54 was merged in), hero page and phone not checked. Goes out only with: her skills and the swap from Severine in saves (Fight lead 155, card `task_358e9d3e`), her UI lines (also the Severine lines in `playground.txt`, `notes.txt`, `screens.txt`), and `claude/story-154-4a4490` (`eaf7b4de` removes Severine's text). Model lead goes on with Solenne and Suyin.
+
 **Wrap up after 1.50** (owner, 1 January 2027: "wrap all up after done release 150"): Model lead 151 releases 1.50 with what is finished and stops. Then the coordinator ends the leads and runs the house chore. Still waiting after it: Tansy (model, skills), Lin, Solenne with the story branch `claude/happy-shannon-cfe49e` (not merged yet), Suyin, Celestia; their art folders are named above.
 
 **1.50 is out; Model lead 151 stopped** (1 January). Left, with art under `D:/AnimeArt/HeroGacha/work/`, and `Design/MODEL_RULES.md` for every model (score each against its sheet; Lielle's in 1.50 was not scored against these rules):
