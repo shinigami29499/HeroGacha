@@ -133,7 +133,7 @@ for s in (1, -1):
     for i, w in enumerate(np.linspace(-.012, 1.012, K_)):
         w_ = min(1, max(0, w)); c, o, along_, big = hem_frame(w_); end = math.sqrt(max(.18, 1 - max(0, abs(2 * w_ - 1) - .93) / .075)); big *= end; c = c + along_ * (w - w_) * .8; r = []; tt = []; k_t, f_t, tip_, low_h, up_h = tuft(i); in_field = ((k_t % 12 + f_t) if k_t % 12 < 6 else 12 - k_t % 12 - f_t) / 6
         for k in range(M_):
-            g_a = math.tau * k / M_; out_, down = math.cos(g_a), math.sin(g_a); tooth = (.0250 * tip_ - .0060) * max(low_h * step(.42, .95, down), .45 * up_h * step(.42, .95, -down)) * end; r.append(G(*(c + o * out_ * (big * .70 + tooth * .6) + np.array((0, 0, -1)) * down * (big + tooth) + along_ * tooth * (.25 if down > 0 else -.2)))); at_.append(spot_in("fur", k / M_, in_field)); tt.append(min(.98, .74 + .14 * out_ - .28 * max(0, down) * (1 - .6 * out_) + random.uniform(-.08, .06)))
+            g_a = math.tau * k / M_; out_, down = math.cos(g_a), math.sin(g_a); tooth = (.0300 * tip_ - .0060) * max(low_h * step(.42, .95, down), .60 * up_h * step(.42, .95, -down)) * max(.85, end); r.append(G(*(c + o * out_ * (big * .70 + tooth * .6) + np.array((0, 0, -1)) * down * (big + tooth) + along_ * tooth * (.15 + .45 * math.sin(k_t * 2.4))))); at_.append(spot_in("fur", k / M_, in_field)); tt.append(min(.98, .74 + .14 * out_ - .28 * max(0, down) * (1 - .6 * out_) + random.uniform(-.08, .06)))
         rings.append(r); tints.append(tt); ties_ += [tie_coat(s, w_, 1, None)] * M_
     it = iter(ties_ + [ties_[0], ties_[-1]]); tie = lambda p: next(it); tie.region = small_skirt; first = len(V); loft(rings, "fur", tie); spotted(first, at_ + [at_[0], at_[-1]]); tone(first, [M_] * K_, lambda i, u: tints[i][int(u * M_ + .5) % M_])
 def tie_apron(u, v, p):
@@ -202,8 +202,8 @@ for s, k in ((1, "L"), (-1, "R")):
     grid = [[sp(low2(u, v)) for u in (PU if s > 0 else PU[::-1])] for v in (0, .5, 1)]; surface(grid, "gold", pw, lambda i, j: .44 + .34 * g_(j, .5, .06) + .16 * i, thick=.0050)
     WHOLE = True; surface([[sp(tuple(np.array(low2(u, t)) + np.array((.0045, -.0035, 0)))) for u in ((-.66, -.52) if s > 0 else (-.52, -.66))] for t in (.05, .6, 1.25)], "gold", pw, lambda i, j: .74 - .3 * i, thick=.0050); q_ = [np.array(low2(u, t)) + np.array((.0050, -.0045, 0)) for u, t in ((-.72, 1.0), (-.46, 1.0), (-.46, 1.62), (-.72, 1.62))]; line([sp(tuple(q)) for q in q_], .0022, "gold", pw, 5, True); WHOLE = False          # the small buckle that hangs at its front
     grid = [[sp(plate(u, v)) for u in (PU if s > 0 else PU[::-1])] for v in PV]; rings_on(grid, [[spot_in("plate", (u + 1) / 2, 1 - v) for u in (PU if s > 0 else PU[::-1])] for v in PV], "gold", pw, thick=.0060)
-    rim = [(-1, v) for v in np.linspace(.05, .9, 8)] + [(u, 1.0) for u in np.linspace(-1, 1, 15)] + [(1, v) for v in np.linspace(.9, .05, 8)]
-    first = len(V); line([sp(plate(u, v, .0010)) for u, v in rim], .0034, "gold", pw, 5); TONE.update({i: .74 if (i - first) % 5 in (0, 1) else .46 for i in range(first, len(V))})
+    rim = [(-1, v) for v in np.linspace(.0, .9, 9)] + [(u, 1.0) for u in np.linspace(-1, 1, 15)] + [(1, v) for v in np.linspace(.9, .0, 9)]
+    first = len(V); tube([sp(plate(u, v, .0010)) for u, v in rim], lambda t: .0034 * max(.22, min(1, min(t, 1 - t) / .16)), "gold", pw, sides=5); TONE.update({i: .74 if (i - first) % 5 in (0, 1) else .46 for i in range(first, len(V))})
     # at both its ends a scroll
     for u in (-1, 1):
         WHOLE = True; c = np.array(plate(u * .99, .42, .0045)); turn_ = lambda t: 2.2 + math.tau * 1.55 * t; roll_ = [sp(tuple(c + np.array((math.cos(turn_(t)) * (.0145 - .0100 * t), u * (.0010 + .0050 * t), math.sin(turn_(t)) * (.0150 - .0104 * t))))) for t in np.linspace(0, 1, 16 if LOW else 24)]; tube(roll_, lambda t: .0042 - .0012 * t, "gold", pw, sides=6); ball(U(sp(tuple(c + np.array((0, u * .0060, 0))))), (.0044, .0042, .0044), "gold", pw, n=8, m=6); WHOLE = False
