@@ -18,7 +18,7 @@
   - Checked in Unity (`run15`, phone size): all six load with their own light, the lightest and the highest level, rain, snow and night; 20 chapters get the right place or the court; no shader errors. Speed on the lightest level with 32 enemies (PC): kiln 46.7, pale-shore 47.9, court 46.9 pictures a second.
   - Not checked: a real phone; the rest of the big check.
   - Triangles: kiln 236k (above the aim of 200k, no slower than the court), shore 208k, valley 202k, glade 140k, vault 111k, pass 98k.
-  - The depth part of the haze in `Stage.hlsl` now follows `thick` when it is above 26; the seven older places have 26 or less and stay as they were.
+  - The depth part of the haze in `Stage.hlsl` now follows `thick` when it is above 34; the older places have 34 or less and stay as they were.
   - Known: the weather is the player's choice, so it can rain in the vault and in the Kiln.
   - A release has to do nothing by hand: everything loads from `Resources/Scenery`.
 - **Next step:** wait for the coordinator: places with three chapters or fewer are still on the court.

@@ -10,7 +10,7 @@ half3 Paved(half3 map) { return _GroundTone.a > .0 ? lerp(dot(map, half3(.3, .59
 half3 Air(half3 c, float3 w)
 {
     float3 d = (w - _HotAt.xyz) / (_HotAt.w * 1.5 + .01);
-    float far = saturate((w.z - 5) / 62) + .04 * smoothstep(7, 9, w.z); half3 low = half3(.62, .25, .20), high = half3(.30, .15, .25); if (_AirLow.a > .5) { low = _AirLow.rgb; high = _AirHigh.rgb; far = saturate((w.z - 4.5) / _AirHigh.a) * .8 + saturate(-w.y / 7) * .25 * saturate(26 / _AirHigh.a); }
+    float far = saturate((w.z - 5) / 62) + .04 * smoothstep(7, 9, w.z); half3 low = half3(.62, .25, .20), high = half3(.30, .15, .25); if (_AirLow.a > .5) { low = _AirLow.rgb; high = _AirHigh.rgb; far = saturate((w.z - 4.5) / _AirHigh.a) * .8 + saturate(-w.y / 7) * .25 * saturate(34 / _AirHigh.a); }
     c = lerp(c, lerp(low, high, saturate(w.y / 11)) * _HazeTone.rgb, min(.58, 1 - (1 - far) * (1 - far)));     // evening haze: gold below, violet above
     half own = step(.5, _AirLow.a); c = lerp(c, dot(c, half3(.3, .59, .11)), .22 - .16 * own); c = lerp(c, lerp(half3(.115, .15, .19) * (_SkyTone.rgb * .9 + _SunTone.rgb * .5), _AirLow.rgb * .8, own), (.24 + .10 * smoothstep(-1, 5, w.z)) * (1 - .55 * own));          // cool mist over everything: dark lines turn grey, the stage steps back behind the fighters
     half3 day = c;
