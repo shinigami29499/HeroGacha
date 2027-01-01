@@ -336,8 +336,8 @@ public partial class Cloth : MonoBehaviour
         {
             for (int i = 0; i < n; i++)
             {
-                if (i % s.rows == 0 || s.open && i + s.rows >= n) continue;
-                int k = (i + s.rows) % n; var d = s.now[k] - s.now[i]; float far = d.magnitude, want = Mathf.Clamp(far, s.side[i] * .75f, s.side[i] * 1.2f);
+                bool edge = s.open && i + s.rows >= n; if (i % s.rows == 0 || edge && !(s.drapes && i % s.rows < 3)) continue;          // the opening of Solenne's skirt stays nearly shut down to the band on her thigh: a bent leg spread it up to her hip
+                int k = (i + s.rows) % n; var d = s.now[k] - s.now[i]; float far = d.magnitude, want = Mathf.Clamp(far, edge ? 0 : s.side[i] * .75f, s.side[i] * (!edge ? 1.2f : i % s.rows == 1 ? .6f : .5f));
                 if (far > 1e-5f && want != far) { d *= (far - want) / far * .5f; s.now[i] += d; s.now[k] -= d; }
             }
             for (int i = 0; i < n; i++)

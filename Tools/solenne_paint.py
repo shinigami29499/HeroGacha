@@ -114,8 +114,9 @@ def paint_crown():
         for i in range(n - 1): d = q[i + 1] - q[i]; t = np.clip(((P_ - q[i]) @ d) / (d @ d), 0, 1); r = np.linalg.norm(P_ - q[i] - d * t[..., None], axis=-1); on = r < far; far = np.where(on, r, far); w_ = np.where(on, wide * np.sin(math.pi * np.clip((i + t) / (n - 1) * .90 + .06, 0, 1)) ** .7, w_)
         return st(1.15, .55, far / np.maximum(w_, 1e-6))
     for s in (1, -1):                                    # a few broad strands of unequal width leave the parting and curve back towards the crown braid, only a little darker than the rest
-        for y0, (azm, elm), (az1, el1), w, much in ((-.020, (78, 56), (112, 0), .0105, .36), (.000, (104, 57), (133, -14), .0034, .42), (.022, (136, 58), (157, -22), .0072, .30)):
+        for y0, (azm, elm), (az1, el1), w, much in ((-.020, (78, 56), (112, 0), .0105, .56), (.000, (104, 57), (133, -14), .0040, .52), (.022, (136, 58), (157, -22), .0072, .50)):
             a0, am, a1 = on_crown(s * .003, y0), crown(s * azm, elm), crown(s * az1, el1); broad = np.maximum(broad, much * along_way(a0, a1, w, through=am))
+    for axis, far in ((1, x.shape[1] // 110), (0, x.shape[0] // 45)) * 2: broad = sum(np.roll(broad, k, axis) for k in range(-far, far + 1)) / (2 * far + 1)          # soft edges; the steps of the grid showed in them as hatching
     dark = np.maximum(dark, 1.15 * st(.0024, .0010, np.abs(x)) * st(.046, .030, y) * st(1.487, 1.496, z)); broad = np.maximum(broad, .30 * st(.012, .003, np.abs(x)) * st(.050, .020, y) * st(1.487, 1.500, z))          # the parting
     across_ = az * np.cos(np.radians(el)) * .00195; return inks("hair", .54 + .46 * glint(x, y, z) + fine_hair(across_) * .8 * st(62, 40, el) - .16 * st(1.430, 1.375, z) - .46 * broad - .60 * dark)
 def piece_grid(i, n, m):

@@ -17,7 +17,53 @@ The owner's sheet and card: `D:/AnimeArt/HeroGacha/work/mage-owner-2027-01-01/`.
 - The builds i to q followed the lead's second list. Each side of the face now has one surface of hair that ends in three pointed locks, the cheek is free from the side, and single slim locks lie over the fringe. The two front braids come forward over the collarbones. Broad strands reach out beyond the upper arms. The hem is wider and waves, and the painted folds are long wedges that begin as a point and reach the hem. The edge of the sleeves runs in waves.
 - In the run the simulator showed her bare hip up to the belt when the skirt swung back. The short white cloth under the skirt therefore now covers both hips and leaves free only the place where the sheet shows skin in the opening.
 - Build q was refused, because the game camera looked into the neckline. The builds r to v followed.
-- Build v is installed in `Assets/Solenne/`. The `.meta` files are still missing, because Unity has to write them.
+- Build v was installed first. The lead asked for one more round on hair and face, and the builds w to za followed.
+- Build za is installed in `Assets/Solenne/`. The `.meta` files are still missing, because Unity has to write them.
+
+## What changed from build v to build za
+
+- **Crown.** The even lines and the two dark smudges beside the parting are gone. The parting is clear, and on each side three broad strands of unequal width curve from it towards the braid, only a little darker than the rest.
+- **Fringe and side locks.** Two soft bows run from the parting over the fringe. The side lock ends in three points of clearly different length, the longest at the jaw, and the cheek stays free.
+- **Long hair.** From the side the main body grows narrower towards the waist, and separate curls leave it and end at different heights. From behind there are 14 strands in the place of 18, and those in the middle are broader. The thin strands from the crown braid bend smoothly, the small hook on her left side is gone, and flicked ends stand out beside the arms.
+- **Eyes.** The whites are narrower and the line of the upper lashes is lighter.
+- **Choker.** It is higher and carries the engraving of the belt.
+- **Opening of the skirt (not asked for).** In idle and in the attacks the bent front leg spread the opening up to her hip, in build v as well. In `Assets/Game/Cloth.cs`, `Swing` now draws the two front edges together in the two upper rows. It asks for `drapes`, so it counts for Solenne's skirt alone. Her hip is covered now.
+- `Tools/sim/run.sh` does not build by itself. After a change in `Assets/Game` it needs `run.sh build` first, or it shows the old code.
+
+## Scores of build za, by eye against the sheet
+
+| Piece | Score | What is still different |
+|---|---|---|
+| Face, eyes, smile | 88 | In profile the lashes stand as two small dark tufts, and the nose is flatter than drawn. |
+| Fringe and side locks | 89 | The outlines between the locks are thicker than drawn, and the outer pieces are rounder. |
+| Crown, crown braid, knot | 90 | The strands are fainter than on the sheet. |
+| Front braids | 88 | They lie before the shoulder from the left side too, where the sheet shows none. |
+| Long hair from behind | 88 | The strands begin lower than on the sheet, and the pink is darker in the shade. |
+| Long hair from the side | 87 | The curls are separate, but the lowest third is still crowded, because the thick outline of the game darkens the gaps. |
+| Long hair from the front | 86 | It is still a little thinner beside the upper arms, and less pink can be seen there. |
+| Flower | 91 | From the front it turns further to the side. |
+| Choker, straps, pendant, rosettes | 87 | The engraving is faint, and the pendant is simpler. |
+| Top of the dress | 87 | The V ends higher than on the sheet, on purpose. |
+| Belt | 92 | The engraving is simpler. |
+| Skirt | 87 | The top of the opening is closed, on purpose. The turned-over corner at the hem is only painted. |
+| Sleeves | 86 | They are not transparent, because the shader cannot draw that. |
+| Bands on arms, wrists and thigh | 90 | No clear difference. |
+| Sandals | 86 | Not touched in this round: from the front the crossings are rounder than drawn. |
+| Legs and feet | 90 | No clear difference. |
+
+The average is 88.3. Build v had 87.6, and the goal of 90 is not reached.
+
+Numbers of build za: 153,512 triangles grown, 83,972 in the fight, no open edges, 511 bones. The outlines cover each other by .90 from the front, .88 from the left, .88 from the right and .91 from behind.
+
+## Checks with build za, without Unity, with the moves of Nashira
+
+- Simulated pictures from the camera of the game: idle, run, both attacks and both falls, to both sides (`za-proof.png`, `za-idlerun.png`). In idle and run no single strand stands up like a horn. In Attack 2 the pink ends fly up behind her for a moment.
+- The opening of the skirt before and after: `za-open.png` (upper row build v) and `za-open4.png`.
+- `coat`: 7 of 12 runs are within the limits, as with build v. In Attack 2 to the right the skirt no longer sinks into the leg (2.4 cm before). For the closed opening the cloth stretches more for a moment: up to 50 % in Attack 2 and up to 79 % in "thrown up", where it was about 25 %.
+- `night` was run with build z, which differs from za only in the painting of the crown: 23 of 54 runs wrong with `BUILD=2` and 43 without it, as before. `attacks 4`: the one known line is wrong. Both ran before the change in `Cloth.cs`, which does not touch hands or attacks.
+- `Tools/compile.sh` reports no error.
+- While she gets up after "thrown away", ends of the long hair pass through her chest for a moment.
+- Not checked: the game itself, her colours in the light of the game, and the grown model in the menus.
 
 ## What changed from build q to build v
 
@@ -28,7 +74,7 @@ The owner's sheet and card: `D:/AnimeArt/HeroGacha/work/mage-owner-2027-01-01/`.
 - **`Assets/Game/Cloth.cs`.** A sheet of cloth now has the mark `drapes`. Only Solenne gets it: her skirt has 22 chains and her sleeves have nine chains of five pieces, and the FBX files of the other heroes contain neither. Her sleeves hang down from a raised arm. In a fall `WrapLegs` lays the skirt round both legs in the place of `FitFallenRobe`.
 - **`Tools/sim/Draw.cs`.** There is a new view `above` (68 degrees), and the option `keep` writes the positions of all points, so that Blender can draw a simulated pose with the look of the game.
 
-## Scores of build v, by eye against the sheet
+## Older: scores of build v, by eye against the sheet
 
 | Piece | Score | What is still different |
 |---|---|---|
@@ -51,7 +97,7 @@ The owner's sheet and card: `D:/AnimeArt/HeroGacha/work/mage-owner-2027-01-01/`.
 
 Numbers of build v: 156,228 triangles grown, 85,728 in the fight, no open edges, 511 bones. The outlines of the builds r to u cover each other by .90 from the front, .88 from the left, .88 from the right and .91 from behind.
 
-## Checks with build v, without Unity, with the moves of Nashira
+## Older: checks with build v, without Unity, with the moves of Nashira
 
 - The neckline was looked at in 18 simulated pictures from 44 and 68 degrees: idle, both attacks, run and both falls, to both sides (`v-proofchest.png` in the work folder). Below the edge only cloth can be seen in all of them. Whole figures are in `v-proofwhole.png`, and the opening of the skirt before and after is in `v-slit.png`.
 - `coat`: 7 of 12 runs are within the limits, with build q it was 9. In the falls and in "thrown up" the skirt now stretches by 25 % in the place of 90 %, but it sinks up to 8.3 cm into the thick leg shapes of the check. The left or right sleeve sinks up to 9.2 cm into the trunk for a moment in a knock-down (6.7 cm with build q). Attack 2 to the right is as before: 2.4 cm.
