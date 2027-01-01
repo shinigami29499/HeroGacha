@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>What hangs on Isveig and Amarante and has weight of its own: the dragon tail (Drake_*), the chains behind the axes (Chain_L_*, Chain_R_*) and the crystal at the hip of Isveig (Charm_*); the chain with the cross at the end of the katana (Charm_* too) and the strap at the right thigh of Amarante (Thigh_ribbon_*). The braided cords at the belt of Suyin (Cord_*) lie on her long panels, and her gourd (Gourd_*) is heavy and swings little. Hair and cloth have Sway.cs and Cloth.cs.
+/// <summary>What hangs on Isveig and Amarante and has weight of its own: the dragon tail (Drake_*), the chains behind the axes (Chain_L_*, Chain_R_*) and the crystal at the hip of Isveig (Charm_*); the chain with the cross at the end of the katana (Charm_* too) and the strap at the right thigh of Amarante (Thigh_ribbon_*). The braided cords at the belt of Suyin (Cord_*) lie on her long panels, and her gourd (Gourd_*) is heavy and swings little; her hat (Hat) is tipped back. Hair and cloth have Sway.cs and Cloth.cs.
 /// The tail is a limb and no rope: thick and slow, it holds up its own curve, trails a little behind every turn and swings past before it settles; it stays off her legs and above the floor and lies down when she lies. A chain only falls.</summary>
 [DefaultExecutionOrder(205)]          // after the pose, the axes and the hair, before the cloth
 public class Dangle : MonoBehaviour
@@ -15,6 +15,9 @@ public class Dangle : MonoBehaviour
         public Transform[] bone; public Quaternion[] rest; public Vector3[] axis; public float[] length, hold, thick; public Vector3[] now, last;          // hold: how strongly a piece goes back to its shape, per second
         public float drag, bend, falls, goes;          // bend: most a piece may turn away from the one before it, radians; falls: metres a second squared; goes: how much of the way of the body it goes along at once
     }
+    /// <summary>How far the straw hat of Suyin is tipped back in the fight, degrees (bone Hat, which stands at the rear edge of the opening for her knot of hair; at rest the hat sits as on her sheet). From the camera of the game, 44 degrees above her, the brim hid her whole face; the card of the owner shows the hat tipped back. 17 degrees are the least that show both eyes while she stands half turned to the camera, 25 while she runs, when she looks further away from it.</summary>
+    public const float HatTip = 25;
+    public static float Tip = HatTip;          // only the simulator changes it, for pictures of other tips
     readonly List<Strand> all = new(); Transform hips, neck; readonly Transform[,] leg = new Transform[2, 3]; Fighter fighter; AxeHands axes; (Vector3 at, Quaternion turn) before, trunk; float lies; bool begun; Vector3 flown, faced;
     static readonly float[] Thick = { .060f, .064f, .062f, .056f, .046f, .036f, .028f, .020f, .014f };          // half the width of the tail at each bone, metres
 
@@ -27,6 +30,7 @@ public class Dangle : MonoBehaviour
         for (int i = 0; i < 2; i++) { leg[i, 0] = body.GetBoneTransform(i == 0 ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg); leg[i, 1] = body.GetBoneTransform(i == 0 ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg); leg[i, 2] = body.GetBoneTransform(i == 0 ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot); }
         var by = new Dictionary<string, Transform>(); foreach (var t in bones) by[t.name] = t;
         bool sword = by.ContainsKey("Katana"); Grow("Drake", 9); Grow("Chain_L", 6); Grow("Chain_R", 6); Grow("Charm", sword ? 4 : 2); if (sword) { Grow("Charm_left", 5); Grow("Charm_right", 6); } Grow("Thigh_ribbon", 3); Grow("Thigh_band", 3); Grow("Cord_front0", 6); Grow("Cord_front1", 6); Grow("Cord_back", 5); Grow("Gourd", 2);          // left, right, band: the two silk ribbons on the blade of Amarante and the knot on her other thigh
+        if (by.TryGetValue("Hat", out var hat)) hat.localRotation = Quaternion.AngleAxis(-Tip, Vector3.right) * hat.localRotation;          // once: no pose turns this bone
         before = Stands(transform); trunk = Stands(hips); faced = Facing;
         void Grow(string name, int n)
         {

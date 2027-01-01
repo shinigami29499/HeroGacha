@@ -2,7 +2,7 @@
 blender -b --factory-startup -P Tools/make_suyin.py -- hero.vrm <out folder> [folder for pictures or -]
 Her look is the owner's four-view sheet of 1 January 2027 (work/suyin-owner-2027-01-01/sheet.webp); the card beside it helps where the sheet is unclear. Measures: suyin_shape.py, painted picture: suyin_paint.py, body, dress, hat, cords, sword and hair: suyin_parts.py.
 Metres, Z up, she looks to -Y, her left is +X. All places are written as those of the fight body, the arms straight to the side; T, L, A, H, G, SV and bound() give the places of the grown one.
-Bones: Cloth_Apron_0..6_0..8 the front panel, Cloth_Train_0..6_0..8 the rear one, from her right edge to her left; Cloth_SleeveL/R_0..7_0..5 the hanging cloth of a sleeve, from the free edge of its front half round her side to that of its rear half; Ribbon_hatL/R the blue bands of the hat; Hair_lock_* fringe and single strands; Cord_front0, Cord_front1, Cord_back the braided cords with tassels, Gourd the gourd, Thigh_ribbon and Thigh_band the tassels at her right thigh (all Dangle.cs); Rapier the sword in her right hand, under the name the weapon of this class has in the game."""
+Bones: Cloth_Apron_0..6_0..8 the front panel, Cloth_Train_0..6_0..8 the rear one, from her right edge to her left; Cloth_SleeveL/R_0..7_0..5 the hanging cloth of a sleeve, from the free edge of its front half round her side to that of its rear half; Hat the straw hat with the knot of hair and the pin in its opening, turned by Dangle.cs; Ribbon_hatL/R its blue bands, which hang from it; Hair_lock_* fringe and single strands; Cord_front0, Cord_front1, Cord_back the braided cords with tassels, Gourd the gourd, Thigh_ribbon and Thigh_band the tassels at her right thigh (all Dangle.cs); Rapier the sword in her right hand, under the name the weapon of this class has in the game."""
 import os, sys
 here = os.path.dirname(os.path.abspath(__file__)); MARK = "Assassin"; ASSETS = "Suyin"; FORM = 2          # MARK: her materials keep their name, Assets/Editor/Vrm.cs knows her by it
 if sys.argv[sys.argv.index("--") + 3:][:1] == ["-"]: sys.argv[sys.argv.index("--") + 3] = ""
@@ -67,7 +67,8 @@ def grow():
         for name, f in (("Apron", front_panel), ("Train", back_panel)): chain_at(f"Cloth_{name}_{c}", "J_Bip_C_Hips", [G(*f(u, (r + .15) / PROWS)) for r in range(PROWS)])
     for s, k in ((1, "L"), (-1, "R")):
         for c, u in enumerate(SU): chain_at(f"Cloth_Sleeve{k}_{c}", f"J_Bip_{k}_UpperArm", [SV(s, drape(s, u, (r + .15) / SROWS)) for r in range(SROWS)])
-    for name, points in CHAINS_.items(): chain(name, "J_Bip_C_Head", [H(*p) for p in points])
+    single("Hat", "J_Bip_C_Head", H(*HATP), (0, -.1, 0))
+    for name, points in CHAINS_.items(): chain(name, "Hat" if name.startswith("Ribbon_hat") else "J_Bip_C_Head", [H(*p) for p in points])
     for name, (bone, points) in DROP.items(): to = bound("J_Bip_C_Hips" if "Cloth" in bone else bone); chain(name, bone, [to(p) for p in points])
     single("Rapier", "J_Bip_R_Hand", GRIP, (0, -.1, 0))
 skeleton(grow)
@@ -88,7 +89,7 @@ def paint(one, at):
 
 JAW_LINE = ((0, .04, .085, .185, .285, .36, .435, .535, .635, .835, .92), (.0060, .0115, .0178, .0305, .0418, .0498, .0565, .0650, .0712, .0805, .0850))          # the edge of her face on the sheet: narrow, with a small pointed chin; heights from the chin (0) to the eyes (1)
 slim(.045, .060); large_eyes(1.10, .0012, 1.08, 1.06)
-LIGHTS = {}; parts("suyin_parts.py"); HANDFROM = _ax(.516)
+LIGHTS = {}; OWN_KINDS = ("WHITE_CLOTH", "VEIL_CLOTH"); parts("suyin_parts.py"); HANDFROM = _ax(.516)          # her white cloth, and the sheer sleeves with the small gold on her chest: both have a shade colour of their own in Assets/Editor/Vrm.cs, the second one a thin outline as well
 def kept(c, name):
     """Of the old body only the hands stay; trunk, neck, arms, legs, feet and hair are made in suyin_parts.py."""
     if "Body_00_SKIN" in name and abs(c.x) > HANDFROM: return "SKIN", "skin"
@@ -118,10 +119,12 @@ def brows_off(far=.0014):
     for i in ids:
         for k in keys: k.data[i].co = back @ (m @ k.data[i].co + Vector((0, -far, 0)))
         face.data.vertices[i].co = keys[0].data[i].co
-def calm_mouth(much=.20):
-    """The angry mouth, which she shows all through a fight, keeps only a little of its bend: on the sheet and the card she is calm."""
+def calm_mouth(much=.20, eyes=.12):
+    """The angry mouth, brows and lids, which she shows all through a fight, keep only a little of their bend: on the sheet and the card she is calm."""
     keys = face.data.shape_keys.key_blocks; base = keys[0].data
     for k in keys:
+        if k.name.endswith(("BRW_Angry", "EYE_Angry")):
+            for q, p in zip(k.data, base): q.co = p.co + (q.co - p.co) * eyes
         if k.name.endswith(("MTH_Angry", "MTH_I")):
             for q, p in zip(k.data, base): q.co = p.co + (q.co - p.co) * (much if k.name.endswith("Angry") else .65)
 def mole():
@@ -130,7 +133,7 @@ def mole():
     for name, dx, dz in (("lower", 1.0, -13.5), ("upper", 2.3, -8.0)):
         want = (ex + dx * S_, ez + dz * S_); near = sorted((abs((m @ me.vertices[me.loops[l].vertex_index].co).x - want[0]) + abs((m @ me.vertices[me.loops[l].vertex_index].co).z - want[1]), l) for p in me.polygons if "_Face_00_SKIN" in me.materials[p.material_index].name and p.center.y < 0 for l in p.loop_indices)[:12]
         print("MOLE", name, [tuple(round(c, 4) for c in (1024 * uv[l].uv.x, 1024 * (1 - uv[l].uv.y), d)) for d, l in near[:4]])
-LAST = lambda: (card_face(open_=.66, wide=.92, iris_=.92, brow=.0010, thick=.70, tilt=.12, stern=.06, near=.0020), calm_mouth(), brows_off(), ears_back(), close_needles(), mole(), last_size(), hair_light())          # calm grey eyes under thin brows, a small pale mouth, as on the sheet
+LAST = lambda: (card_face(open_=.60, wide=.94, iris_=.92, brow=-.0010, thick=.62, tilt=.07, stern=-.04, near=.0020), calm_mouth(), brows_off(), ears_back(), close_needles(), mole(), last_size(), hair_light())          # calm grey eyes under thin brows, a small pale mouth, as on the sheet
 save(lambda g: np.clip(np.where(g < .5, np.array([.44, .41, .50]) * (.35 + .65 * g / .5), np.array([.44, .41, .50]) + (g - .5) / .5 * np.array([.44, .44, .40])), 0, 1))          # grey; Tools/paint_eyes.py Assets/Suyin suyin paints her own
 own_face()
 show()
