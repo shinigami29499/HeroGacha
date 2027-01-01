@@ -59,6 +59,7 @@ def paint_skirt():
     up = (.90 - .46 * crease * st(.16, .55, v) - 1.25 * dark - light)
     up -= .30 * st(.060, .008, v) + .50 * (.5 + .5 * np.cos(math.tau * (23 * u + .35 * np.sin(math.tau * 5 * u)) + 1)) ** 5 * st(.045, .015, v)          # gathered under the belt
     up -= .16 * st(.86, 1.0, np.abs(x) / wide)          # the sides turn away from the light
+    up -= .26 * st(.915, .990, u) * st(.06, .22, v) * st(.80, .55, v)          # the front edge over her bent left thigh turns away too: all in the light it stood out like a barrel
     q = np.interp(z, *ROLL); on = (u > .9) & (z < .47); up += on * (.20 * st(q - .001, q + .003, x) - .50 * st(q - .026, q - .003, x) * (x < q))
     up -= .60 * (u > .75) * (z < .24) * st(.0008, -.0008, z - np.interp(x, [c[0] for c in CURL], [c[1] for c in CURL])) * (x < CURL[-1][0] + .001)          # under the turned corner one looks at the inner side
     warm = .22 * bell(365 + x / .000625, 265, 75) * bell(down, 640, 190) * (lead > 0) + .16 * bell(x, -.115, .035) * bell(down, 640, 200) * (lead < 0)          # the legs shine a little through the thin cloth
@@ -69,7 +70,7 @@ def paint_top(s):
     """One piece of the top, column 0 at the neck opening."""
     global T
     a, b = across("topL"); us, hs = np.linspace(0, 1, 49), np.linspace(0, 1, 65); at = lambda t: float(np.interp(t, np.linspace(0, 1, len(TOPZ)), TOPZ)); kept_, T = T, lambda x, y, z: Vector((x, y, z)); g = np.array([[tuple(bodice(s, u, at(t))) for u in us] for t in hs]); T = kept_
-    x, z = larger(g[..., 0], a, b), larger(g[..., 2], a, b); dark, light = strokes(rounder(GATHERS[s]), 618 + x / .0001875, (1.1655 - z) / .0001875, soft=.55); under = 1.090 + .010 * ((np.abs(x) - .058) / .045) ** 2
+    x, z = larger(g[..., 0], a, b), larger(g[..., 2], a, b); dark, light = strokes(rounder([([(p[0], p[1], p[2] * 1.3) for p in way], m * 1.1) for way, m in GATHERS[s]]), 618 + x / .0001875, (1.1655 - z) / .0001875, soft=.55); under = 1.090 + .010 * ((np.abs(x) - .058) / .045) ** 2
     edge = np.maximum(st(.022, .012, a), st(.978, .988, a)); return drawn_over(inks("white", .92 - .22 * st(under + .003, under - .003, z) - .22 * st(.84, 1, a) - .12 * bell(z, 1.034, .008) - 1.15 * dark - light), .85 * edge, "7a6f7c")
 SLEEVEFOLDS = [([(x0, 30, 3), (x1, 260, w), (x2, 590, 2.2 * w)], m) for x0, x1, x2, w, m in ((905, 890, 868, 9, .50), (830, 800, 770, 10, .52), (968, 962, 950, 7, .40), (120, 135, 150, 9, .46), (230, 250, 262, 10, .50), (330, 352, 372, 11, .50), (440, 470, 500, 12, .50), (590, 585, 578, 11, .46), (700, 690, 672, 10, .46))]          # round the arm in thousandths, from the band (0) to the edge (600)
 def paint_sleeve():
