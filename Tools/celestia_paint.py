@@ -1,7 +1,7 @@
 """celestia_paint.py: Celestia's picture (palette.png, 2048 wide). The lower left corner holds the plain fields of all colours; the rest is painted: skirt, streamers, cape, top with its narrow V, sleeves, all engraved gold, lace, crown and hair. So folds, ornament and strands stay sharp however few corners the mesh has, and no thin tubes are needed, which the outline of the game would turn into black bars.
 Run by make_celestia.py after celestia_shape.py. Row 0 of every field is its lower edge in the picture. The way of painting comes from solenne_paint.py."""
 WIDE_ = 2048; CELL = 64          # one plain field
-FIELD = dict(skirt=(0, 1408, 2048, 640), skirtin=(0, 1248, 2048, 160), tiara=(0, 1152, 256, 96), medal=(256, 1152, 96, 96), rosette=(352, 1152, 96, 96), plate=(448, 1152, 192, 96), lace=(640, 1152, 896, 96), stream=(0, 1024, 1024, 128), sleeve=(1024, 896, 512, 256), bow=(1536, 896, 512, 256),
+FIELD = dict(skirt=(0, 1408, 2048, 640), skirtin=(0, 1248, 2048, 160), tiara=(0, 1152, 256, 96), medal=(256, 1152, 96, 96), rosette=(352, 1152, 96, 96), streamin=(1536, 1152, 512, 96), plate=(448, 1152, 192, 96), lace=(640, 1152, 896, 96), stream=(0, 1024, 1024, 128), sleeve=(1024, 896, 512, 256), bow=(1536, 896, 512, 256),
              corset=(0, 768, 1024, 256), cape=(1024, 512, 1024, 384), crown=(0, 512, 1024, 256), guard=(0, 384, 256, 128), collar=(0, 256, 256, 128), swoop=(256, 0, 256, 512), wall=(512, 0, 1024, 512), top=(1536, 0, 512, 512))          # left, lower edge, width, height
 ROUNDS = dict(sleeve=.03, crown=.03, corset=.03, guard=.03, collar=.03, lace=.03)          # these run once round her: how much of the beginning is painted again behind the end
 def spot_in(field, a, b):
@@ -97,12 +97,15 @@ def paint_lining():
 
 # ---------------------------------------------------------------- streamers and bow ends: a runs down the cloth, b from its outer edge (1) to its inner one (0)
 def on_stream(t, v): return spot_in("stream", v, 1 - t)
-def paint_stream():
-    a, b = across("stream"); v, t = a, 1 - b; ts, vs = np.linspace(0, 1, 17), np.linspace(0, 1, 121); g = np.array([[stream(1, p, q) for q in vs] for p in ts[::-1]]); wide = np.linalg.norm(g[0] - g[-1], axis=-1); w = np.interp(v, vs, wide); end = (1 - v) * SLEN * 1.05; z = 1.205 - SLEN * v; x = larger(g[..., 0], a, b)
+def on_streamin(t, v): return spot_in("streamin", v, 1 - t)
+def paint_streamin(): return paint_stream("streamin")
+def paint_stream(field="stream"):
+    """Both sides of a streamer. Inside it is the warm grey of the lining, only its end is white with the ornament, as in the front view."""
+    a, b = across(field); v, t = a, 1 - b; ts, vs = np.linspace(0, 1, 17), np.linspace(0, 1, 121); g = np.array([[stream(1, p, q) for q in vs] for p in ts[::-1]]); wide = np.linalg.norm(g[0] - g[-1], axis=-1); w = np.interp(v, vs, wide); end = (1 - v) * SLEN * 1.05; z = 1.205 - SLEN * v; x = larger(g[..., 0], a, b)
     dark = strokes(rounder([([(p0, .2, .0), (p1, .5, w0), (p2, .8, .02)], m) for p0, p1, p2, w0, m in ((.05, .25, .45, .10, .5), (.30, .48, .62, .12, .42), (.55, .66, .76, .10, .30))]), v, t); up = .92 - .95 * dark - .34 * st(.20, .0, v) - .12 * np.cos(math.tau * (1.3 * t + .2)) * st(.15, .4, v)
     inner, outer = (1 - t) * w, t * w; slant = np.minimum(end * .42, 9); d = np.where(z < .93, inner, 9); d = np.minimum(d, np.where(z < .70, outer, 9)); d = np.minimum(d, slant)
     X, Y = 972.5 - x / PX, 731 - z / PX; vine = [[(828, 462), (824, 478), (830, 492), (840, 502), (846, 520)], [(833, 480), (822, 486), (812, 498)], [(833, 480), (836, 500), (832, 524), (836, 540)], curl(820, 492, 5, 1, 1), curl(827, 500, 6, 3, -1), curl(821, 508, 5.5, 5, 1), curl(829, 513, 5, 1, -1), curl(824, 478, 4, 2, 1), curl(829, 468, 3, 2, -1), curl(834, 527, 3.5, 4, 1), [(826, 520), (832, 519), (840, 514)], [(828, 530), (832, 538), (833, 530)], [(846, 500), (839, 508), (838, 520)]]
-    out = drawn_over(inks("white", up), .95 * threads(vine, .85, X, Y) * (d > .010), THREAD); gold, m, line_ = border(d, wide=.0085); return drawn_over(mixed(out, gold, m), line_ * (1 - m), "7c6a60")
+    base = inks("white", up) if field == "stream" else mixed(inks("lining", up - .18), inks("white", up), st(.66, .76, v)); out = drawn_over(base, .95 * threads(vine, .85, X, Y) * (d > .010), THREAD); gold, m, line_ = border(d, wide=.0085); return drawn_over(mixed(out, gold, m), line_ * (1 - m), "7c6a60")
 def on_bow(t, v): return spot_in("bow", v, 1 - t)
 def paint_bow():
     a, b = across("bow"); v, t = a, 1 - b; X = np.zeros(a.shape); g = np.array([[bow_end(1, p, q) for q in np.linspace(0, 1, 41)] for p in np.linspace(1, 0, 9)]); x, z = larger(g[..., 0], a, b), larger(g[..., 2], a, b); X, Y = 972.5 - x / PX, 731 - z / PX
@@ -117,7 +120,7 @@ def paint_cape():
     e = np.linalg.norm(g[:, :, None] - rim[None, None], axis=-1); d, s = larger(e.min(2), a, b), larger(way[e.argmin(2)], a, b); corner = way[499]
     dark = strokes(rounder([([(.02, .15, .01), (.14, .45, .03), (.30, .62, .035), (.42, .58, .01)], .50), ([(.0, .5, .01), (.10, .72, .025), (.24, .80, .02)], .40), ([(.46, .05, .01), (.50, .5, .025), (.53, 1, .035)], .42), ([(.62, .15, .005), (.64, .6, .02), (.67, 1, .03)], .46), ([(.76, .10, .005), (.79, .5, .018), (.83, 1, .03)], .40), ([(.86, .05, .03), (.95, .22, .04), (1.0, .30, .03)], .42), ([(.84, .16, .02), (.93, .40, .02), (1.0, .46, .02)], .22)]), u, v)
     up = .93 - dark - .28 * st(.14, .0, v) - .05 * np.cos(math.tau * 9 * u) * v; ways = []
-    for q, k in ((corner - .022, .0115), (corner - .068, .0078), (.10, .0070), (.155, .0070), (.215, .0078), (.265, .0070)): ways += sprig(q, .018, k, 1)
+    for q, k in ((corner - .024, .0140), (corner - .074, .0095), (.10, .0070), (.155, .0070), (.215, .0078), (.265, .0070)): ways += sprig(q, .018, k, 1)
     for q in (corner + .022, corner + .052, corner + .080): ways += sprig(q, .016, .0060, -1)
     for q in np.arange(.06, corner - .04, .018): ways += [curl(q, .0215, .0034, 1, 1 if int(q * 1000 / 18) % 2 else -1, 1.0, 10)]
     lines = np.maximum(bell(d, .0125, .0010), .75 * bell(d, .0160, .0007)) * st(.03, .07, s); thread = np.maximum(threads(ways, .00115, s, d), lines)
@@ -220,6 +223,6 @@ def paint_wall():
 
 def drawing():
     """The whole picture without the plain fields, row 0 at the bottom."""
-    out = np.ones((WIDE_, WIDE_, 3)) * .8; made = dict(skirt=paint_skirt, skirtin=paint_lining, tiara=paint_tiara, medal=paint_medal, rosette=paint_rosette, plate=paint_plate, lace=paint_lace, stream=paint_stream, sleeve=paint_sleeve, bow=paint_bow, corset=paint_corset, cape=paint_cape, crown=paint_crown, guard=paint_guard, collar=paint_collar, swoop=paint_swoop, wall=paint_wall, top=paint_top)
+    out = np.ones((WIDE_, WIDE_, 3)) * .8; made = dict(skirt=paint_skirt, skirtin=paint_lining, tiara=paint_tiara, medal=paint_medal, rosette=paint_rosette, plate=paint_plate, lace=paint_lace, stream=paint_stream, streamin=paint_streamin, sleeve=paint_sleeve, bow=paint_bow, corset=paint_corset, cape=paint_cape, crown=paint_crown, guard=paint_guard, collar=paint_collar, swoop=paint_swoop, wall=paint_wall, top=paint_top)
     for n, f in made.items(): x, y, w, h = FIELD[n]; out[y:y + h, x:x + w] = f()
     return np.clip(out, 0, 1)

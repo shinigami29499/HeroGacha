@@ -6,7 +6,7 @@ def Xb(px): return (972.5 - px) * PX          # back view
 def Yl(px): return (px - 464.5) * PX          # left view: behind her is positive
 def Zy(px): return (731 - px) * PX
 # ---------------------------------------------------------------- colours: plain, shade, light. The light of the game makes pale colours brighter, so white and hair are a step darker than on the sheet.
-SHADED = dict(skin=("fde0d2", "e8b7a8", "fff0e5"), white=("e4e0df", "b2aab4", "f5f2ef"), lining=("cbc3bf", "aca29f", "dad4cf"), veil=("e6e0e0", "b9b0ba", "f3efee"), gold=("b98d52", "754f2c", "f7dca6"), carve=("8a6234", "5a3c20", "b08650"), pale=("a9d3c4", "6fa293", "e4f5ec"),
+SHADED = dict(skin=("fde0d2", "e8b7a8", "fff0e5"), white=("e4e0df", "b2aab4", "f5f2ef"), lining=("d6cab9", "b8ab98", "e4dacb"), veil=("e6e0e0", "b9b0ba", "f3efee"), gold=("b98d52", "754f2c", "f7dca6"), carve=("8a6234", "5a3c20", "b08650"), pale=("a9d3c4", "6fa293", "e4f5ec"),
               hair=("e7c78b", "bd8c54", "fae9bb"), mid=("d9b278", "a97a48", "eecf98"), deep=("c2945c", "8c6138", "d6ae76"), line=("75686c", "564a50", "988a90"), turq=("2fa0ae", "17606f", "9fe4e2"), tassel=("2c7ea0", "1a4f6c", "62b4cc"), sole=("a67c48", "6a4a2a", "c99d64"), amber=("e8701c", "a52c0c", "ffd24a"), pearl=("eae4da", "b7ab9f", "fbf7ee"), feather=("c0935a", "7c5531", "ecd0a0"))
 TIPS = dict(veil=("f3dcd2", "d4b6b0", "f9e9e2"), hair=("e0b67c", "b88550", "f0d09a"))          # what a field runs into: the sleeve where the arm shows through, the hair at its ends
 COLOURS = {n: c[0] for n, c in SHADED.items()}; NAMES = list(COLOURS); SPOT, LENGTH = {}, {}

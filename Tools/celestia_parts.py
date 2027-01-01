@@ -1,6 +1,10 @@
 """celestia_parts.py: body, dress, gold, sandals, hair and staff of Celestia after the owner's four-view sheet of 1 January 2027 (work/celestia-owner-2027-01-01). Run by make_celestia.py, twice: LOW = False for the grown body, LOW = True for the one of the fight. The common makers come from solenne_parts.py.
 Places are those of the fight body, measured on the sheet; the shapes of trunk, skirt, cape, streamers, sleeves and hair stand in celestia_shape.py."""
-U = Vector; SPOT.clear(); LENGTH.clear()
+U = Vector; SPOT.clear(); LENGTH.clear(); FINE = None
+if "plain_add" not in globals(): plain_add = add
+def add(verts, faces, colour, weight, kind="CLOTH", smooth=True):
+    """While FINE is set, small gold, stones and tassels go into that material: with the outline of the cloth they drowned in brown."""
+    plain_add(verts, faces, colour, weight, FINE if FINE and kind == "CLOTH" and colour in ("gold", "carve", "turq", "pale", "pearl", "tassel") else kind, smooth)
 exec(compile(open(os.path.join(here, "hero_dress.py"), encoding="utf-8").read(), "hero_dress.py", "exec"))
 def whole(f):
     """Also the small things, in both bodies."""
@@ -98,12 +102,15 @@ ZV = np.r_[np.arange(.945, 1.245, .0125 if LOW else .008), 1.248, 1.258, 1.268, 
 def dress_end(z): a1 = angle_y(side_y(z), z); return a1 if z < 1.150 else min(a1, angle(top_edge(min(z, 1.2159)), z)) if z < 1.216 else 0
 def skin_at(z, a): return around(z, a, -.0060 * step(.010, .05, dress_end(z) - abs(turned(a))) * step(1.222, 1.212, z))
 surface([[skin_at(z, a) for a in ANGLES] for z in ZV], "skin", trunk, lambda i, j: (lambda z, a: .55 - .30 * step(1.244, 1.256, z) - step(.3, 0, math.cos(a)) * (.26 * g_(abs(a), math.pi, .10) * step(1.22, 1.17, z) + .12 * g_(abs(a), 2.35, .22) * g_(z, 1.165, .03)))(float(np.interp(i, np.linspace(0, 1, len(ZV)), ZV)), turned(j * math.tau)), "SKIN")
-hips_ = there(pelvis, "trunk"); ZH = np.r_[np.arange(.965, .765, -.014 if LOW else -.009), .757, .750]
+hips_ = there(pelvis, "trunk"); ZH = np.r_[np.arange(.965, .765, -.014 if LOW else -.009), .780, .772]
 surface([[around(z, a) for a in ANGLES] for z in ZH], "skin", hips_, lambda i, j: .58 - .25 * g_(abs(math.sin(j * math.tau)), 0, .16) * step(.5, .9, i), "SKIN")
 # plain closed white shorts under the skirt, just so short that they never show while she stands
 def brief_low(a): d = math.degrees(turned(a)) % 360; d = d if d >= 38 else d + 360; return max(.752, min(.812, _hem(d) + .006)) if d < 60 or d > 380 else .752
 LOW_A = [max(brief_low(a + k) for k in (-.05, 0, .05)) for a in ANGLES]
-surface([[around(.955 + (LOW_A[j] - .955) * t, a, o) for j, a in enumerate(ANGLES)] for t, o in ((0, -.003), (0, .0022), (.17, .0026), (.34, .0030), (.5, .0032), (.67, .0032), (.84, .0032), (.98, .0028), (1, -.003))], "white", hips_, lambda i, j: .46)
+def gusset(k, down):
+    """The closed lower side of the shorts between her legs, a little round."""
+    q = [Vector(around(LOW_A[j], a, .0028)) for j, a in enumerate(ANGLES)]; m = sum(q, Vector()) / len(q); low = min(p.z for p in q); return [Vector((m.x + (p.x - m.x) * k, m.y + (p.y - m.y) * k, p.z + (low - down - p.z) * (1 - k) ** .5)) for p in q]
+surface([[around(.955 + (LOW_A[j] - .955) * t, a, o) for j, a in enumerate(ANGLES)] for t, o in ((0, -.003), (0, .0022), (.17, .0026), (.34, .0030), (.5, .0032), (.67, .0032), (.84, .0032), (1, .0028))] + [gusset(k, d) for k, d in ((.90, .004), (.70, .010), (.40, .014), (.05, .016))], "white", hips_, lambda i, j: .46)
 
 # ---------------------------------------------------------------- the top: one closed cloth from side to side; its neckline is painted
 TS = np.linspace(-1, 1, 39 if LOW else 65); zs = np.interp(np.linspace(1, 0, 19 if LOW else 32), np.linspace(0, 1, len(TOPZ)), TOPZ)
@@ -118,6 +125,7 @@ AN = np.linspace(-math.pi, math.pi, 28 if LOW else 44, False); NT = ((0, -.005),
 surface([[T(*collar_xyz(a, t, o)) for a in AN] for t, o in NT], "gold", trunk, lambda i, j: .5); spots(first, [on_collar(a, t) for t, _ in NT for a in AN] + [on_collar(0, .5)] * 2)
 for t in (.03, .97): line([T(*collar_xyz(a, t, .0008)) for a in AN], .0015, "gold", trunk, closed=True)
 # ---------------------------------------------------------------- necklace: strings of gold beads, a large stone in the middle, one on each shoulder where the cape is held
+FINE = "GOLD_CLOTH"
 on_front = lambda x, y, off=0: front(x, y, off); FW = (0, -.86, .50); k0 = len(V); beads = lambda n: (lambda t: .46 + .46 * math.cos(math.tau * n * t))
 for s in (1, -1):
     ribbon(on_front, smooth([(s * .0560, 1.2560), (s * .0530, 1.2450), (s * .0440, 1.2310), (s * .0330, 1.2215), (s * .0190, 1.2180)], 5), .0034, "gold", trunk, up=.0062, thick=.0080, light=beads(5))
@@ -128,7 +136,9 @@ disc(front(0, 1.2165, .0040), FW, .0250, .0225, trunk, "rosette", .0060, n=24, e
 gem(front(0, 1.1840, .0040), FW, .0088, .0190, trunk, "gold", .0060, drop=-.2)
 for s in (1, -1): w_ = fixed({"J_Bip_C_UpperChest": 1}); c = UC(s * .1120, -.0235, 1.1835); o = (s * .35, -.90, .15); disc(c, o, .0125, .0125, w_, "rosette", .0040, far=.008); gem(c + U(o).normalized() * .0040, o, .0086, .0086, w_, deep=.0055)
 
+FINE = None
 # ---------------------------------------------------------------- legs and feet
+FINE = "GOLD_CLOTH"
 DY = lambda z: -.0105 * step(.74, .56, z) * (1 - .25 * step(.12, .03, z))          # her legs stand a little further forwards than Solenne's (left view)
 LEG = [(.066, .0550, .0275, -.012, .0620), (.085, .0550, .0265, -.012, .0595), (.100, .0550, .0245, -.0085, .0550), (.115, .0553, .0240, -.0045, .0530), (.130, .0555, .0248, -.0010, .0525), (.150, .0570, .0232, .0, .0525), (.170, .0585, .0226, .0002, .0530), (.200, .0610, .0240, .0004, .0570), (.230, .0630, .0275, -.0005, .0625), (.260, .0665, .0315, -.0030, .0675), (.290, .0690, .0360, -.0060, .0720), (.320, .0692, .0400, -.0085, .0755),
        (.350, .0692, .0428, -.0110, .0770), (.380, .0697, .0435, -.0145, .0755), (.405, .0705, .0425, -.0190, .0700), (.425, .0705, .0418, -.0235, .0630), (.445, .0690, .0412, -.0300, .0560), (.465, .0655, .0408, -.0375, .0500), (.485, .0635, .0408, -.0410, .0465), (.505, .0632, .0415, -.0422, .0455), (.530, .0650, .0440, -.0450, .0470), (.560, .0685, .0480, -.0500, .0500), (.600, .0735, .0530, -.0590, .0550), (.640, .0765, .0555, -.0680, .0600), (.680, .0770, .0578, -.0745, .0650), (.720, .0765, .0592, -.0790, .0700), (.760, .0740, .0605, -.0815, .0760), (.790, .0700, .0600, -.0825, .0800)]
@@ -147,6 +157,9 @@ def sole_edge(s, d): r = float(np.interp(-d, YF + [.097, .110, .118], [q[1] for 
 for s in (1, -1):
     k = "L" if s > 0 else "R"; w = leg(s); shin = rigid(f"J_Bip_{k}_LowerLeg"); ZL = np.r_[np.linspace(.785, .54, 11 if LOW else 17), np.linspace(.522, .39, 9 if LOW else 14), np.linspace(.365, .070, 13 if LOW else 22)]
     surface([[limb(s, z, a, -.012 * step(.750, .785, z) - .007 * step(.104, .090, z) * step(.9, 1.6, abs(a))) for a in AL] for z in ZL], "skin", w, lambda i, j: (lambda z, a: .58 - .22 * g_(z, .447, .014) * g_(a, 0, .60) + .05 * g_(z, .475, .016) * g_(a, 0, .5) - .12 * g_(z, .470, .035) * g_(abs(a), .95, .20) - .17 * step(-.2, -.8, math.cos(a)) - .11 * step(.45, .95, -math.sin(a)) - .10 * step(.70, .76, z))(float(np.interp(i, np.linspace(0, 1, len(ZL)), ZL)), turned(j * math.tau - math.pi)), "SKIN")
+    # the legs of the shorts: white cloth on the upper thighs, so that under a lifted skirt nothing but white is seen; its edge stays just under the hem of the sheet
+    edge_s = (lambda a: float(np.interp(a, (-math.pi, -1.9, -1.45, -.95, -.50, -.10, .95, 1.25, 1.55, 1.9, math.pi), (.708, .708, .716, .738, .760, .788, .788, .770, .742, .715, .708)))) if s > 0 else (lambda a: .700)
+    surface([[limb(s, .792 + (edge_s(a) - .792) * t, a, -.006 + (o + .006) * step(.006, .024, .792 - edge_s(a))) for a in AL] for t, o in ((0, -.004), (.04, .0030), (.3, .0036), (.6, .0038), (.94, .0034), (1, .0024), (1, -.004))], "white", w, lambda i, j: .52 - .22 * (i > .8))
     fw = there(lambda p, k=k: (lambda t: {f"J_Bip_{k}_Foot": 1 - t, f"J_Bip_{k}_ToeBase": t})(step(-.040, -.085, p[1])), "leg")
     DS = [q[0] for q in FOOT] if LOW else list(np.interp(np.linspace(0, 1, 22), np.linspace(0, 1, len(FOOT)), [q[0] for q in FOOT]))
     surface([[foot(s, d, a, -.006 * step(.004, .018, d) * step(.5, 1.2, abs(a))) for a in AF] for d in DS], "skin", fw, lambda i, j: .58 - .15 * max(0, -math.cos(turned(j * math.tau - math.pi))) - .17 * step(.24, .04, i), "SKIN")
@@ -156,7 +169,7 @@ for s in (1, -1):
         WHOLE = True; surface(q, "skin", fw, lambda i, j: .58 - .58 * abs(math.cos(math.tau * j)) ** 2 - .22 * max(0, -math.sin(math.tau * j)), "SKIN"); WHOLE = False
     # ---- the sandal: a sole of one piece, thin in front, with a low block under the heel
     def sole(ds, z0, z1, k0=.95):
-        way = [(e * sole_edge(s, d), d) for e, q in ((1, ds), (-1, ds[::-1])) for d in q]; surface([[L(s * (.0550 + x * k_), d + (.002 * (1 - t) if d < -.10 else 0), z0(d) + (z1(d) - z0(d)) * t) for x, d in way] for t, k_ in ((0, k0), (.3, 1), (.86, 1), (1, .97))], "sole", fw, lambda i, j: .26 + .50 * step(.2, .7, i) + .16 * math.cos(math.tau * 2 * j))
+        way = [(e * sole_edge(s, d), d) for e, q in ((1, ds), (-1, ds[::-1])) for d in q]; surface([[L(s * (.0550 + x * k_), d + (.002 * (1 - t) if d < -.10 else 0), z0(d) + (z1(d) - z0(d)) * t) for x, d in way] for t, k_ in ((0, .02), (0, k0), (.3, 1), (.86, 1), (1, .97))], "sole", fw, lambda i, j: .26 + .50 * step(.2, .7, i) + .16 * math.cos(math.tau * 2 * j))
     top_ = lambda d: float(np.interp(-d, (-.058, -.03, .0, .02, .045, .070, .118), (.0390, .0345, .0290, .0240, .0165, .0122, .0098)))
     sole([-.120, -.116, -.108, -.096, -.082, -.066, -.050, -.034, -.018, -.004, .010, .024, .038, .050, .0565], lambda d: float(np.interp(-d, (-.058, .0, .02, .045, .092, .120), (.0300, .0215, .0150, .0065, .0034, .0058))), top_)
     sole([.0060, .0090, .020, .032, .044, .052, .0565], lambda d: .0034, lambda d: .0330, .90)
@@ -192,6 +205,7 @@ for s in (1, -1):
         a = h * 2.05; z = .0350 + (top_h(h) - .0350) * t; wd = float(np.interp(z, (.035, .055, .075, .098), (.0275, .0285, .0262, .0215))) + off; y0 = .0180; deep_ = float(np.interp(z, (.035, .050, .065, .080, .098), (.0410, .0440, .0410, .0345, .0285))) + off; return L(s * (.0550 + math.sin(a) * wd), y0 + math.cos(a) * deep_, z)
     surface([[cap(h, t) for h in BH] for t in (0, .25, .5, .75, 1)], "white", heel_, lambda i, j: .72 - .42 * g_(j, .5, .03) - .26 * step(.35, .0, .5 - abs(j - .5)) - .2 * (1 - i), thick=.0040)
     first = len(V); line([cap(h, 1, .0066) for h in BH], .0021, "gold", heel_); sunk_on(first, [(Vector(cap(h, 1)), (s * math.sin(h * 2.05), math.cos(h * 2.05), .2)) for h in BH])
+FINE = None
 # the gold lace round her left thigh, painted on her skin
 LT = ((0, 0), (.02, .0016), (.25, .0024), (.5, .0026), (.75, .0024), (.98, .0016), (1, 0)); LA = np.linspace(-math.pi, math.pi, N_ + 8, False); first = len(V); surface([[limb(1, .6280 + .0700 * t, a, o) for a in LA] for t, o in LT], "gold", leg(1), lambda i, j: .5, "SKIN"); spots(first, [on_lace(a, t) for t, _ in LT for a in LA] + [on_lace(0, .5)] * 2)
 
@@ -208,7 +222,7 @@ def tie_skirt(u, v, p):
 vs_ = np.r_[0, .03, .07, .11, .15, .20, .26, np.linspace(.33, 1, 13 if LOW else 24)]
 _k = len(V); cloth(lambda u, v: G(*skirt(u * OVERLAP, z_(u * OVERLAP, v))), vs_, 120 if LOW else 190, .0046, lambda u, v, p: tie_skirt(u * OVERLAP, v, p), "white", "lining", small_skirt, .0060, "white", tuple(G(0, .01, .60)), light=lambda u, v: .7, uv_out=lambda u, v: on_skirt(u * OVERLAP, v), uv_in=lambda u, v: on_lining(u * OVERLAP, v))
 _n = (len(V) - _k) // 2
-for i in range(_k + _n, len(V)): q = Vector(G(0, .01, .60)) - Vector(V[i]); q.z = 0; SMOOTHED[i] = (q.normalized() + Vector((0, 0, -.25))).normalized()          # the lining has one calm light, without streaks
+for i in range(_k + _n, len(V)): q = Vector(G(0, .01, .60)) - Vector(V[i]); q.z = 0; SMOOTHED[i] = (q.normalized() * .78 + Vector((0, 0, -.62))).normalized()          # the lining has one calm light, without streaks
 # what lies on the skirt follows it: its weights are found from the place
 def skirt_uv(p):
     x, y, z = small_skirt(p); w, f, b = _wide(z), _fore(z), _behind(z); d = math.degrees(math.atan2(x / w, -(y - (f + b) / 2) / ((b - f) / 2))) % 360; u = over(d); return u, max(0, (CTOP - z) / (CTOP - hem(u)))
@@ -222,6 +236,7 @@ SA = np.linspace(22, 338, 45 if LOW else 75); low_s = lambda d: float(np.interp(
 def sash(d, t): z = 1.012 + (low_s(d) - 1.012) * t; q = min(d, 360 - d); f = math.cos(math.tau * (1.9 * t + q / 62)); off = .0042 + .0030 * f * step(22, 45, q) * step(.1, .3, t) + .0030 * step(.7, 1, t); k = step(.972, .996, z); return G(*(np.array(skirt(over(d), min(z, .975), off)[:2] + (z,)) * (1 - k) + waist(z, math.radians(d), .0016) * k))
 surface([[sash(d, t) for d in SA] for t in ST_], "white", skirt_tie, lambda i, j: (lambda q: .74 - .44 * step(.25, 1, math.cos(math.tau * (1.9 * i + q / 62) + 2.2)) - .12 * i)(min(22 + 316 * j, 338 - 316 * j)), thick=.0042)
 # ---------------------------------------------------------------- the belt of gold: strings of blossoms, four round plates, six tassels and a small sun
+FINE = "GOLD_CLOTH"
 def d_of(x, z, behind=False): ds = np.linspace(90, 270, 361) if behind else np.linspace(-90, 90, 361); return float(ds[np.argmin([abs(skirt(over(d), z)[0] - x) for d in ds])])
 WAYF = [(201, 346), (193, 343), (186, 339), (179, 331), (174, 322)]; WAYS = [(162, 350), (157, 357), (150, 363), (143, 367)]
 def string(pts, n): ribbon(lambda x, y, off: on_hip(x / .0022, y, off), smooth([(d * .0022, z) for d, z in pts], 4), .0046, "gold", skirt_tie, up=.0095, thick=.0080, light=beads(n))
@@ -237,6 +252,7 @@ for s in (1, -1):
 bloom(0, Zy(351), .0110)
 string([(168, .922), (174, .912), (180, .904), (186, .912), (192, .922)], 7)
 tie = follow("Hang_sun", [G(*p) for p in HANGS["Hang_sun"][1]]); c = G(*on_skirt_at(0, Zy(373), .0095)); o = (0, -1, .12); first = len(V); string([(0, Zy(354)), (0, Zy(359)), (0, Zy(365))], 3); first = len(V); spark(c, o, .0240, .0052, "gold", tie, n=8, inner=.46); sunk(first, (0, -.99, .12)); TONE.update({first + i: .95 if i % 2 else .55 for i in range(len(V) - first)}); gem(c + U(o) * .0050, o, .0092, .0092, tie, deep=.0045); first = len(V); WHOLE = True; tube([c + U((0, .001, .038)), c + U((0, .001, .024))], .0022, "gold", tie, sides=5); WHOLE = False; sunk(first)
+FINE = None
 # ---------------------------------------------------------------- the large bow behind her: knot, two loops that hang, two long ends
 for s, k in ((1, "L"), (-1, "R")):
     BT, BV = np.linspace(0, 1, 5 if LOW else 7), np.r_[np.linspace(0, .80, 10 if LOW else 18), .86, .92, .96, 1]; w_ = hang(f"Bow{k}", [.1, .9], BROWS); ws = [{b: x * step(.02, .12, v) for b, x in w_(t, v).items()} | {"J_Bip_C_Hips": 1 - step(.02, .12, v)} for v in BV for t in BT]; first = len(V); surface([[G(*bow_end(s, t, v)) for t in BT] for v in BV], "white", told(ws), lambda i, j: .7, thick=.0036); o = len(BT) * len(BV); spots(first, [on_bow(t, v) for v in BV for t in BT] * 2)
@@ -255,7 +271,7 @@ for s, k in ((1, "L"), (-1, "R")):
     def tie_cape(u, v, p, w_=w_): own = step(.02, .22, v); return best4({b: x * own for b, x in w_(u, v).items()} | {"J_Bip_C_UpperChest": 1 - own})
     cloth(lambda u, v, s=s: UC(*cape(s, u, v)), np.r_[0, .08, np.linspace(.18, 1, 9 if LOW else 15)], 40 if LOW else 64, .0042, tie_cape, "white", "lining", None, .0030, "white", tuple(UC(s * .06, .03, 1.10)), light=lambda u, v: .7, uv_out=on_cape, under=lambda u, v: .40 - .2 * math.cos(math.tau * 5 * u))
     TT, TV = np.linspace(0, 1, 6 if LOW else 9), np.r_[np.linspace(0, .84, 20 if LOW else 34), .88, .92, .95, .975, 1]; w_ = hang(f"Stream{k}", [.04, .5, .96], SROWS); ws = [{b: x * step(.0, .07, v) for b, x in w_(t, v).items()} | {"J_Bip_C_UpperChest": 1 - step(.0, .07, v)} for v in TV for t in TT]; first = len(V)
-    surface([[UC(*stream(s, t, v)) for t in TT] for v in TV], "white", told(ws), lambda i, j: .7, thick=.0036); spots(first, [on_stream(t, v) for v in TV for t in TT] * 2)
+    surface([[UC(*stream(s, t, v)) for t in TT] for v in TV], "white", told(ws), lambda i, j: .7, thick=.0036); n_ = len(TV) * len(TT); inside = sum(V[first + i][1] for i in range(n_)) < sum(V[first + n_ + i][1] for i in range(n_)); spots(first, [f(t, v) for f in ((on_streamin, on_stream) if inside else (on_stream, on_streamin)) for v in TV for t in TT])
     p = U(stream(s, .5, 1)); tie = fixed({f"Cloth_Stream{k}_1_{SROWS - 1}": 1}); tassel([tuple(UC(*(p + U(q)))) for q in ((0, 0, -.006), (s * .002, .003, -.028), (s * .006, .008, -.070))], .0150, tie, "gold", knob=.34)
 p = U(skirt(u_of(240.5), hem(u_of(240.5)))); i = int(round(u_of(240.5) * CHAINS)) % CHAINS; tassel([tuple(G(*(p + U(q)))) for q in ((0, 0, -.004), (-.002, .002, -.030), (-.008, .006, -.072))], .0165, fixed({f"Cloth_Skirt_{i}_{ROWS - 1}": 1}), "gold", knob=.34)          # the gold tassel at the long point of the skirt
 # ---------------------------------------------------------------- the epaulettes: a slanting engraved plate, pleated gold hangs from its edge
@@ -391,6 +407,7 @@ def leaf(s, d, side_, long_, wide, lift):
     for t in np.linspace(0, 1, n):
         h = wide * (math.sin(math.pi * min(1, .10 + .62 * t ** .8)) ** .9 if t < .45 else max(0, 1 - ((t - .45) / .55) ** 1.5)) + .0003; c = root + way * long_ * t + out * (.0030 * math.sin(math.pi * t) - .0016 * t); g.append([H(*q) for q in (c - a * h - out * h * .22, c - a * h * .5 + out * h * .05, c + out * .0012, c + a * h * .5 + out * h * .05, c + a * h - out * h * .22)])
     first = len(V); up_ = (a.z > 0) == (side_ > 0); surface(g, "gold", HEADW, lambda i, j: .66 + .32 * ((j > .5) == up_) * (j != .5) - .34 * g_(j, .5, .10) - .44 * step(.25, 0, i) - .08 * ((j < .5) == up_), thick=.0036 / BIG); sunk(first, tuple(out))
+FINE = "GOLD_CLOTH"
 LEAVES = 14
 for s in (1, -1):
     ds = np.linspace(8, 176, 40 if LOW else 70); first = len(V); WHOLE = True; tube([H(*wreath(s * d, .0045)) for d in ds], lambda t: .0042 / BIG, "gold", HEADW, sides=6); WHOLE = False
@@ -413,6 +430,7 @@ gem(on_brow(0, Zy(132.5), .0036), (0, -1, .05), .0036 / BIG, .0080 / BIG, HEADW,
 for s, k in ((1, "L"), (-1, "R")):
     pts = HANGS[f"Hang_drop{k}"][1]; tie = follow(f"Hang_drop{k}", [H(*p) for p in pts]); x, y_ = pts[1][:2]; o = U((s * .55, -.83, 0)).normalized(); c = U((x, y_, Zy(179.5))); gem(H(*(c + o * .002)), o, .0078 / BIG, .0165 / BIG, tie, deep=.0055 / BIG, slim=.8); gem(H(*(c - o * .001)), -o, .0078 / BIG, .0165 / BIG, tie, deep=.0045 / BIG, slim=.8); WHOLE = True; first = len(V); tube([H(x, y_, 1.3470), H(x, y_, Zy(173))], lambda t: .0022 / BIG, "gold", tie, sides=5); WHOLE = False; sunk(first)
 
+FINE = None
 # ---------------------------------------------------------------- the staff, in the file ahead of her right hand: pixels of the sheet to either side of its middle, rows from its head to its foot
 KS = fixed({"Staff": 1}); SP = lambda px, row, deep=0: ST(Sz(row), px * PX, deep); K8 = 1 / .80
 def turn_light(g): return .46 + .46 * g_(turned(g - math.pi / 2), .35, .42) + .46 * g_(turned(g + math.pi / 2), .35, .42) - .30 * abs(math.cos(g)) ** 3
