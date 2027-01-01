@@ -32,7 +32,7 @@ Colours of the four places (from the owner's lore of 1 January, `Design/story/OW
 
 | Workflow | For | Size | In the game |
 |---|---|---|---|
-| 1 Story background | a place in the story | 2048 x 944 | `Assets/UI/Resources/Places/*.png` |
+| 1 Story background | a place in the story | 2048 x 944 | `Assets/UI/Resources/Places/<place>.jpg`; which chapter shows which: `Views` in `Assets/Game/HudScene.cs` |
 | 2 Theme art | a picture of the world | 2560 x 1440 | no slot yet |
 | 3 Menu screen background | behind a menu; the left stays empty | 2592 x 1080 | `Assets/Art/menu/menu-bg.png` |
 | 4 Battle ground, seen from above | the floor of the fight, 20 x 14 m, left edge meets right edge | 2560 x 1792 | `Assets/Stage/ground.png` |

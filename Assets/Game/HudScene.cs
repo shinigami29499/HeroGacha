@@ -44,12 +44,14 @@ public partial class Hud
     const float SaidW = 1500, SaidH = 124;                               // the place of the words: two rows
     /// <summary>Who may speak: the folder of the drawings, what stands before the mood in the name of the file, the moods in the sheet "faces" from left to right; one face may do for two, and the colour (Blocks_).</summary>
     static readonly Dictionary<string, (string art, string own, string[] sheet, int tone)> Cast = new() { ["Lin"] = ("lin", "", new[] { "angry", "calm", "soft" }, 0), ["Lielle"] = ("lielle", "", new[] { "glad", "sly calm" }, 1), ["Tansy"] = ("tansy", "", new[] { "glad", "calm", "worried" }, 2), ["Eva"] = ("evamor", "eva-", new[] { "calm" }, 3), ["Mor"] = ("evamor", "mor-", new[] { "", "", "calm" }, 3) };
-    static readonly Color Day_ = new(.8f, .8f, .84f), Night_ = new(.34f, .37f, .52f), Alone_ = new(.42f, .43f, .5f), Dusk_ = new(.5f, .52f, .62f);          // how bright the court is, by day and in the first night; the place and the hero after a lost fight
+    static readonly Color Day_ = new(.8f, .8f, .84f), Alone_ = new(.42f, .43f, .5f), Dusk_ = new(.5f, .52f, .62f);          // how bright a place is by day; the place and the hero after a lost fight
     static readonly (Color, Color)[] Blocks_ = { (new(.94f, .63f, .56f), new(.87f, .45f, .40f)), (new(.68f, .80f, .94f), new(.44f, .62f, .84f)), (new(.80f, .91f, .64f), new(.55f, .74f, .34f)), (new(.82f, .79f, .92f), new(.62f, .57f, .78f)) };
 
-    const string Village = "Places/village"; const int NightFight = 0;          // the first fight is the night of the ember: a village street with a burning house. Until its picture is there the court lies in the dark.
+    // The views of the first twelve chapters, by the fight's number (Design/backgrounds/PLACES.md; drawn with Tools/comfy-style/backgrounds.py); later chapters have the court until theirs are drawn.
+    static readonly string[] Views = { "lin-village", "mountain-yard", "ford", "mountain-yard", "valley-road", "elm-cross", "herb-village", "dawn-road", "dawn-road", "evening-road", "sheepfold-fork", "dawn-road" };
+    static readonly Color Lit_ = new(.96f, .95f, .95f);          // a view that is dark by itself: a night or an evening
     /// <summary>The place of a chapter and how bright it is.</summary>
-    static (string file, Color tone) Place_(int chapter) => chapter != NightFight ? (Court, Day_) : Resources.Load<Texture>(Village) ? (Village, new Color(.96f, .95f, .95f)) : (Court, Night_);
+    static (string file, Color tone) Place_(int chapter) => chapter < 0 || chapter >= Views.Length ? (Court, Day_) : ("Places/" + Views[chapter], Views[chapter] is "lin-village" or "elm-cross" or "herb-village" or "evening-road" ? Lit_ : Day_);
     Color sceneTone;
 
     int sceneOf, beat; bool sceneAfter, sceneOver, sceneMoves; float typed, spare, shift, quiet_;          // spare: how far the place reaches past the glass at each side; shift: where it stands, -1 to 1; quiet_: how far the words of nobody have come
