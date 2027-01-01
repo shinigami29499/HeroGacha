@@ -35,7 +35,7 @@ public static class Glossary
         E("cleanse", "Cleanse", "bless", Heal, "Remove [burn:burn], [bleed:bleed], [stun:stun], [silence:silence], [atkdown:attack down] and [defdown:defense down]."),
         E("chill", "Chill", "pace", Event, "Move slower for each chill stack: [n:-@chillslow%] movement speed. At [n:@chillmost] stacks, [freeze:freeze]. A new stack restarts the time of all."),
         E("freeze", "Freeze", "lock", Stun, "Trapped in ice under a [stun:stun]. It uses up all [chill:chill] stacks."),
-        E("nightstar", "Night star", "cracked", Event, "Each one counts as [n:-1] [defdown:defense stack]. A new one restarts the time of all."),
+        E("scorch", "Scorch", "cracked", Event, "Each one counts as [n:-1] [defdown:defense stack]. A new one restarts the time of all."),
         // what keeps damage away
         E("block", "Block", "guard", Event, "Stop a hit and take no damage."),
         E("barrier", "Barrier", "dome", Event, "A shield that takes damage until it runs out."),
@@ -147,7 +147,7 @@ public static class Glossary
             "stab" => Mathf.Round(Blow("Stab") * k.might * k.times), "execute" => Mathf.Round(Blow("Execute") * k.might), "executecrit" => Mathf.Round(Blow("Execute") * k.might * k.times), "piercebleed" => Hero.PierceBleed, "fallbleed" => Hero.FallBleed, "piercefar" => Hero.PierceFar,
             "bleedhurts" => Fighter.BleedHurts, "bleedlasts" => Fighter.BleedLasts, "bleedmost" => Fighter.BleedMost, "silencelasts" => Fighter.SilenceLasts, "breaklasts" => Fighter.BreakLasts, "breakcut" => Fighter.BreakStacks,
             // the mage (HeroNight.cs)
-            "studyedge" => Fighter.StudyEdge * 100, "sweepdamage" => Mathf.Round(k.shot * Hero.SweepPart), "fallwide" => Hero.StarWide_, "nighthit" => Hero.NightHit, "nightlasts" => Fighter.NightLasts, "nightmost" => Fighter.NightMost_, "darkfar" => Hero.DarkFar, "darkdraws" => Hero.DarkDraws, "darktime" => Hero.DarkTime, "darkwide" => Hero.DarkWide, "darkstars" => Hero.DarkStars, "darkdamage" => Mathf.Round(Blow("Dark_") * k.might), "peacewide" => Hero.PeaceWide, "peaceafter" => Hero.PeaceAfter, "peacestacks" => Hero.PeaceStacks, "nightadds" => Hero.NightAdds, "nightwide" => Hero.NightWide, "nightdamage" => Mathf.Round(Blow("Nightfall_") * k.might),
+            "studyedge" => Fighter.StudyEdge * 100, "sweepdamage" => Mathf.Round(k.shot * Hero.SweepPart), "fallwide" => Hero.StarWide_, "nighthit" => Hero.NightHit, "nightlasts" => Fighter.NightLasts, "nightmost" => Fighter.NightMost_, "darkfar" => Hero.DarkFar, "darkdraws" => Hero.DarkDraws, "darktime" => Hero.DarkTime, "darkwide" => Hero.DarkWide, "darkstars" => Hero.DarkStars, "darkdamage" => Mathf.Round(Blow("Dark_") * k.might), "peacewide" => Hero.PeaceWide, "peaceafter" => Hero.PeaceAfter, "peacestacks" => Hero.PeaceStacks, "nightadds" => Hero.NightAdds, "nightwide" => Hero.NightWide, "nightdamage" => Mathf.Round(Blow("Nightfall_") * k.might), "darkburn" => Hero.DarkBurn, "nightburn" => Hero.NightBurn,
             "sharp" => Rule("Sharp"), "sharptimes" => Rule("SharpTimes"), "fans" => Rule("Fans"), "fan" => Rule("Fan"),
             "songtime" => Rule("SongTime"), "songhaste" => (Rule("SongHaste") - 1) * 100, "inner" => (Rule("InnerFire") - 1) * 100, "blesstime" => Rule("BlessTime"), "blesshaste" => (Rule("BlessHaste") - 1) * 100, "blessmight" => Rule("BlessStacks"),
             // Evamor (HeroTwins.cs, HeroForms.cs)
