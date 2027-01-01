@@ -54,9 +54,9 @@ _c = lambda z, zs, xs: float(np.interp(z, zs, xs))
 def coat(s, w, z, off=0):
     """s: side, w from the front edge (0) to the back edge (1), z: height."""
     W = _c(z, (.46, .55, .60, .65, .70, .75, .80, .85, .88, .909, .945), (.226, .225, .237, .221, .203, .183, .168, .152, .140, .121, .108)); xf = _c(z, (.47, .909, .945), (.157, .074, .068)); xb = _c(z, (.47, .909, .945), (.149, .074, .068))
-    F = _c(z, (.46, .70, .909, .945), (.085, .105, .121, .1215)); back_ = _c(z, (.46, .53, .56, .60, .65, .70, .75, .80, .85, .909, .945), (.150, .156, .155, .148, .131, .115, .105, .095, .083, .062, .050))
+    F = _c(z, (.46, .70, .909, .945), (.085, .105, .121, .1215)); back_ = _c(z, (.46, .53, .56, .60, .65, .70, .75, .80, .85, .909, .945), (.110, .125, .132, .135, .126, .114, .105, .095, .083, .062, .050))
     a0, a1 = math.asin(xf / W), math.pi - math.asin(xb / W); a = a0 + (a1 - a0) * w; B_ = back_ / -math.cos(a0 + (a1 - a0) * (1 - .16 * step(.70, .55, z))); deep = max(0, min(1, (COATTOP - z) / .42)); wave_ = off + .0075 * min(1, deep * 1.5) * math.cos(3.5 * math.tau * w + .4)
-    x, y = math.sin(a) * (W + wave_), -math.cos(a) * ((F if a < math.pi / 2 else B_) + wave_); y -= .024 * (max(0, w - .70) / .30) ** 1.7 * step(.70, .55, z)          # the rear piece reaches gently further back up to its inner edge: turned in there it showed a hook and its lining from the side
+    x, y = math.sin(a) * (W + wave_), -math.cos(a) * ((F if a < math.pi / 2 else B_) + wave_); y -= .024 * (max(0, w - .70) / .30) ** 1.7 * step(.70, .55, z)          # the rear piece bends forward towards its inner edge, gently: bent more it shows a hook from the side
     if z > .69:                                          # never inside the hips
         f, b, w_ = trunk_at(z); mid, d, o = (f + b) / 2, (b - f) / 2, .0095 - .0050 * step(.900, .925, z) + off; h = (abs(x) / (w_ + o)) ** (2 / ROUNDED) + (abs(y - mid) / (d + o)) ** (2 / ROUNDED)
         if 0 < h < 1: k = h ** (-ROUNDED / 2); x, y = x * k, mid + (y - mid) * k
@@ -67,7 +67,7 @@ WS = np.linspace(.02, .98, SIDECHAINS)
 def chain_no(s, i): return i if s > 0 else 2 * SIDECHAINS - 1 - i          # from the front edge at her left round the back to the front edge at her right
 # an ornament with a tassel on both front pieces and on the back piece at her left. It hangs from the cloth it lies on.
 CHARMS = {}
-for i, (s, w, c) in enumerate(((1, .125, 1), (-1, .125, 1), (1, .86, 3))): CHARMS[f"Ribbon_charm_{i}"] = (f"Cloth_Skirt_{chain_no(s, c)}_0", s, w, [coat(s, w + d, z, .012) for d, z in ((0, .904), (.004, .858), (.008, .815), (.012, .772))])
+for i, (s, w, c) in enumerate(((1, .140, 1), (-1, .140, 1), (1, .86, 3))): CHARMS[f"Ribbon_charm_{i}"] = (f"Cloth_Skirt_{chain_no(s, c)}_0", s, w, [coat(s, w + d, z, .012) for d, z in ((0, .904), (.004, .858), (.008, .815), (.012, .772))])
 
 # ---------------------------------------------------------------- hair: names, pieces, points, half width, colour. Each hangs on bones of its own, so it swings (Assets/Game/Sway.cs)
 SPOT, LENGTH = {}, {}                                   # hero_dress.py asks for them; she has no painted fields
@@ -88,14 +88,14 @@ for s, k in ((1, "L"), (-1, "R")):
               (f"Hair_lock_frontflick{k}", 4, [(s * .087, -.064, 1.425), (s * .090, -.064, 1.392), (s * .088, -.064, 1.366), (s * .080, -.068, 1.344)], .0075, "hair"),
               (f"Hair_lock_underside{k}", 5, [(s * .087, -.022, 1.420), (s * .088, -.020, 1.365), (s * .082, -.018, 1.315), (s * .072, -.022, 1.272)], .0085, "deep"),
               (f"Hair_lock_fly{k}", 4, [(s * .052, .078, 1.446), (s * .066, .108, 1.402), (s * .064, .126, 1.358), (s * .046, .108, 1.316)], .0045, "mid")]
-LOOSE += [("Hair_lock_bun0", 4, [(-.030, .050, 1.520), (-.050, .034, 1.533), (-.054, .026, 1.551), (-.042, .040, 1.570)], .0050, "hair"),
-          ("Hair_lock_bun1", 3, [(-.006, .080, 1.478), (-.008, .106, 1.464), (-.012, .124, 1.468)], .0050, "hair")]
+LOOSE += [("Hair_lock_bun0", 4, [(-.030, .052, 1.516), (-.049, .034, 1.534), (-.052, .028, 1.553), (-.035, .050, 1.573)], .0038, "hair"),
+          ("Hair_lock_bun1", 3, [(-.006, .080, 1.480), (-.008, .106, 1.462), (-.012, .125, 1.472)], .0038, "hair")]
 # the hair under the crown braid, combed to the neck where the long braid begins: held at the head, it gives only a little
 for s, k in ((1, "L"), (-1, "R")):
-    LOOSE += [(f"Hair_lock_nape{k}0", 3, [(s * .080, .016, 1.440), (s * .086, .025, 1.390), (s * .073, .038, 1.346), (s * .051, .062, 1.310), (s * .033, .078, 1.280)], .0175, "hair"),
-              (f"Hair_lock_nape{k}1", 3, [(s * .074, .038, 1.458), (s * .085, .054, 1.396), (s * .073, .064, 1.350), (s * .047, .084, 1.312), (s * .027, .093, 1.280)], .0200, "mid"),
-              (f"Hair_lock_nape{k}2", 3, [(s * .054, .060, 1.474), (s * .067, .080, 1.402), (s * .056, .090, 1.354), (s * .036, .101, 1.314), (s * .018, .105, 1.280)], .0200, "hair"),
-              (f"Hair_lock_nape{k}3", 3, [(s * .020, .074, 1.484), (s * .024, .096, 1.408), (s * .021, .103, 1.358), (s * .014, .110, 1.316), (s * .006, .113, 1.280)], .0180, "mid")]
+    LOOSE += [(f"Hair_lock_nape{k}0", 3, [(s * .080, .016, 1.440), (s * .086, .025, 1.390), (s * .073, .038, 1.346), (s * .051, .062, 1.310), (s * .033, .078, 1.280)], .0195, "hair"),
+              (f"Hair_lock_nape{k}1", 3, [(s * .074, .038, 1.458), (s * .085, .054, 1.396), (s * .073, .064, 1.350), (s * .047, .084, 1.312), (s * .027, .093, 1.280)], .0235, "mid"),
+              (f"Hair_lock_nape{k}2", 3, [(s * .054, .060, 1.474), (s * .067, .080, 1.402), (s * .056, .090, 1.354), (s * .036, .101, 1.314), (s * .018, .105, 1.280)], .0240, "hair"),
+              (f"Hair_lock_nape{k}3", 3, [(s * .020, .074, 1.484), (s * .024, .096, 1.408), (s * .021, .103, 1.358), (s * .014, .110, 1.316), (s * .006, .113, 1.280)], .0200, "mid")]
 # the strands of the fringe do not all begin in one point: they lie side by side under the smooth strands of the crown (red_parts.py)
 LOOSE = [(n, i, [(PART[0] + (p[1][0] - PART[0]) * .42, PART[1] + .010, PART[2] - .002)] + p[1:] if p[0] == PART else p, w, c) for n, i, p, w, c in LOOSE]
 LOOSE = [(n, i, [H(*q) for q in p], w / BIG, c) for n, i, p, w, c in LOOSE]
