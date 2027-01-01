@@ -27,6 +27,12 @@ public partial class Hero
         get
         {
             if (Cleaves && Alive && Act == "counter" && Time.time - ActedAt < .45f) { if (momentAt != ActedAt) { momentAt = ActedAt; momentFrom = Pose.Mix(Posed, Posed, 0); } return ReinhartMoves.Counters(momentFrom, Right, Time.time - ActedAt); }
+            if (Cleaves && Alive && Act is "stand" or "wall")          // his skill and his ultimate; a step or a blow of his ends the picture early
+            {
+                bool wall = Act == "wall"; float age = Time.time - ActedAt; if (age > ActFor + (wall ? .45f : .22f) + ReinhartMoves.Rises || age > ActFor && Going.sqrMagnitude > .04f) return null;
+                if (momentAt != ActedAt) { momentAt = ActedAt; momentFrom = Pose.Mix(Posed, Posed, 0); }
+                return ReinhartMoves.Casts(momentFrom, Right, age, ActFor, wall);
+            }
             if (!Slices || !Alive || Act is not ("parry" or "riposte" or "stance" or "sheathe" or "sever")) return null; float t = Time.time - ActedAt; if (t > ActFor + .60f) return null;
             if (Act is "sheathe" or "sever" && !casting) return null;          // broken off
             if (momentAt != ActedAt) { momentAt = ActedAt; momentFrom = Pose.Mix(Posed, Posed, 0); }

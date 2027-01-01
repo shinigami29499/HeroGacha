@@ -2,7 +2,7 @@
 blender -b --factory-startup -P Tools/make_reinhart.py -- hero.vrm <out folder> <folder for pictures or ->
 His look is the owner's drawing of 1 January 2027 (work/reinhart-owner-2027-01-01: card.webp, sheet.webp): red hair over shaved sides, light steel over a cream coat with a red hem, dark trousers, steel on the right leg, an ice-blue greatsword, a round steel shield.
 Common parts: hero_base.py, hero_face.py, hero_dress.py; armour, clothes, hair, sword and shield: reinhart_parts.py; pictures: hero_view.py, show_form.py.
-Bones: Cloth_Skirt_0..17_0..4 the coat, Hair_lock_* the locks, Pouch_R the satchel, Pouch_L the small bag, Pouch_B the knife, Greatsword in the right fist, Shield in the left.
+Bones: Cloth_Skirt_0..17_0..5 the coat, Hair_lock_* the locks, Pouch_R the satchel, Pouch_L the small bag, Pouch_B the knife, Greatsword in the right fist, Shield in the left.
 Metres, Z up, he looks to -Y, his left is +X."""
 import os, sys
 here = os.path.dirname(os.path.abspath(__file__)); MARK = "Reinhart"; FORM = 2
@@ -12,8 +12,8 @@ if len(args) < 3 or not args[2]: review = None
 exec(compile(open(os.path.join(here, "hero_face.py"), encoding="utf-8").read(), "hero_face.py", "exec"))
 
 # ---------------------------------------------------------------- colours: plain, shade, light
-SHADED = dict(skin=("f8d3b4", "d99f7f", "ffe6d0"), hair=("d63b3c", "8c1b2a", "f76f5e"), under=("6b4a43", "4a302d", "8a645a"), steel=("b8c0cd", "777f95", "f2f6fa"), iron=("5f667c", "3a3e50", "8d96ac"),
-              cream=("ecdcc9", "b9a493", "fcf4e9"), lining=("cdbfbd", "94858c", "e4d8d3"), red=("cc3b40", "87222f", "e8655c"), leather=("7a4f3b", "482b20", "a87558"), dleather=("4a352f", "2b1e1d", "6c5046"),
+SHADED = dict(skin=("f8d3b4", "d99f7f", "ffe6d0"), hair=("cb3038", "7e1626", "f2645a"), under=("6b4a43", "4a302d", "8a645a"), steel=("98a4b6", "4f5a74", "f2f7fd"), iron=("4c546c", "2c3043", "7a849d"),
+              cream=("e0cdb2", "9a7f69", "fdf3e2"), lining=("cdbfbd", "94858c", "e4d8d3"), red=("cc3b40", "87222f", "e8655c"), leather=("6d4330", "3e2419", "a06a4c"), dleather=("4a352f", "2b1e1d", "6c5046"),
               trouser=("463834", "2a2022", "685650"), dark=("3a2f2e", "211a1c", "584844"), blade=("d3e3f6", "93a9d8", "ffffff"), glow=("4ab4ea", "2b7fcb", "b8f6ff"), grip=("29323f", "161b26", "4b586b"), silver=("9fa3b0", "62667a", "dfe3ea"))
 COLOURS = {n: c[0] for n, c in SHADED.items()}; NAMES = list(COLOURS)
 rgb = lambda c: np.array([int(c[k:k + 2], 16) / 255 for k in (0, 2, 4)])
@@ -35,7 +35,7 @@ _narrow = on_arm
 def on_arm(p): q = _narrow(p); return q + Vector((math.copysign(WIDER, p.x), 0, 0))
 
 # ---------------------------------------------------------------- the coat, drawn in the fight body: eighteen chains round the hips from one front edge to the other
-CHAINS, ROWS, CTOP = 18, 5, .905
+CHAINS, ROWS, CTOP = 18, 6, .905
 def small_coat(p): return Vector((p.x * .97, .012 + (p.y - .012) * .96, CTOP + (p.z - 1.008) * .9))
 def coat_grown(q): return Vector((q.x / .97, .012 + (q.y - .012) / .96, 1.008 + (q.z - CTOP) / .9))
 coat_small = small_coat
@@ -92,7 +92,7 @@ tuft("thin_fall", [(.006, -.094, 1.474), (.018, -.105, 1.485), (.031, -.114, 1.4
 
 def grow():
     wrist = {k: m @ bones[f"J_Bip_{k}_Hand"].head for k in "LR"}
-    HELD["grip"] = wrist["R"] + Vector((-.052, -.008, -.014)); HELD["shield"] = wrist["L"] + Vector((-.020, -.006, .070)); HELD["fist"] = wrist["L"] + Vector((.052, -.008, -.014))
+    HELD["grip"] = wrist["R"] + Vector((-.052, -.008, -.014)); HELD["shield"] = wrist["L"] + Vector((.052, -.008, .070)); HELD["fist"] = wrist["L"] + Vector((.052, -.008, -.014))
     for c in range(CHAINS): chain_at(f"Cloth_Skirt_{c}", "J_Bip_C_Hips", [coat_grown(coat(strand(c, (r + .15) / ROWS), (r + .15) / ROWS)) for r in range(ROWS)])
     for name, (pts, w) in TUFTS.items(): chain(f"Hair_lock_{name}", "J_Bip_C_Head", [Vector(p) for p in eased(pts, 5)])
     for name, at, up in (("Pouch_R", SATCHEL, .12), ("Pouch_L", SMALLPOUCH, .075), ("Pouch_B", KNIFEAT, .0)): single(name, "J_Bip_C_Hips", coat_grown(Vector(at) + Vector((0, 0, up))), (0, 0, -.06))
