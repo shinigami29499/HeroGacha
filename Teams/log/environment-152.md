@@ -2,7 +2,7 @@
 
 - **Task:** owner: "can build another flow which allow image input, and keeping story line consistent and new battle ground base on chapter story. now start build. I think need a normal bg art can let design lead do. but model background need another lead". Modelled battle scenery that follows the chapter's place, seen from the game's slanted camera.
 - **Held by:** Claude Environment lead 152, branch `claude/environment-152-491b25`, since 1 January 2027.
-- **Status:** READY for seven sets, 1 January 2027 (the quay: `run11/`). Pictures of the first six: `D:/AnimeArt/HeroGacha/work/environment-152/run4/` (`all.jpg`, `all2.jpg`, `more.jpg`).
+- **Status:** READY for seven sets with their own floors, 1 January 2027: pictures in `run13/`. Older ones, with the shared stones: `D:/AnimeArt/HeroGacha/work/environment-152/run4/` (`all.jpg`, `all2.jpg`, `more.jpg`).
 - **Plan:**
   1. [x] Sets built in Blender: village, yard, lake, avenue, fortress, hidden (`Design/SCENERY.md`)
   2. [x] Loading from code, switched by chapter, own light and air for each place (`Scenery.cs`)
@@ -11,10 +11,9 @@
   5. [ ] The Design lead's own ground pictures (asked: lin-village, lamp-road, silver-city, red-fortress, hidden-village, then mountain-yard); until then the shared stones in the place's colour
 - 1.51 is out and joined into this branch. Seventh place: **vellamar-quay** (`quay`), chapters 51, 52, 54 to 60, seen in real fights (`run8/quay.jpg`).
 - **Own grounds** (Design lead, 1 January 2027): all seven places have one. `strength` and `colour` in `Scenery.cs` show a ground darker or calmer than it was painted; the pictures themselves are not changed. Seen in rain (`run12`): floors fit, heroes stand out, the painted water and grass at the edges stay out of the fight.
+- All seven looked at in their own light too (`run13/a.jpg`, `b.jpg`), all 17 place checks ok: READY. The check sets dry weather itself now, because the menu's weather is kept on the computer.
 - **Next step:**
-  1. Look at them in the light of each place (`run13`: `turn.sh <folder> size:phone places` through `heavy.py`), correct `strength` and `colour`, commit the new `.meta` of the yard's ground, then READY.
-  2. The check now sets dry weather itself: the menu's weather is kept on the computer and was left at rain by another run.
-  3. Further sets, ids and look words from `Design/backgrounds/PLACES.md`: far-glade (7 chapters), then pale-shore, ice-valley, gale-pass, white-vault, kiln (4 each).
+  1. Further sets, ids and look words from `Design/backgrounds/PLACES.md`: far-glade (7 chapters), then pale-shore, ice-valley, gale-pass, white-vault, kiln (4 each).
 
 ## What it costs (editor, RTX 3070, 1920 x 1080, 32 enemies, mean GPU time of a picture)
 
