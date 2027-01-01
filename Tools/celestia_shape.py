@@ -6,8 +6,8 @@ def Xb(px): return (972.5 - px) * PX          # back view
 def Yl(px): return (px - 464.5) * PX          # left view: behind her is positive
 def Zy(px): return (731 - px) * PX
 # ---------------------------------------------------------------- colours: plain, shade, light. The light of the game makes pale colours brighter, so white and hair are a step darker than on the sheet.
-SHADED = dict(skin=("fde0d2", "e8b7a8", "fff0e5"), white=("e4e0df", "b2aab4", "f5f2ef"), lining=("beb8c3", "968f9f", "cfcad4"), veil=("e6e0e0", "b9b0ba", "f3efee"), gold=("b0854c", "6c4828", "f4d79e"), carve=("7c562c", "50351c", "a47a46"),
-              hair=("ecd09a", "c69a62", "fbeabf"), mid=("dfbb82", "b18250", "f3d9a4"), deep=("c89c65", "94683d", "dcb67f"), line=("75686c", "564a50", "988a90"), turq=("2fa0ae", "17606f", "9fe4e2"), tassel=("2c7ea0", "1a4f6c", "62b4cc"), sole=("a67c48", "6a4a2a", "c99d64"), amber=("e8701c", "a52c0c", "ffd24a"), pearl=("eae4da", "b7ab9f", "fbf7ee"), feather=("c0935a", "7c5531", "ecd0a0"))
+SHADED = dict(skin=("fde0d2", "e8b7a8", "fff0e5"), white=("e4e0df", "b2aab4", "f5f2ef"), lining=("cbc3bf", "aca29f", "dad4cf"), veil=("e6e0e0", "b9b0ba", "f3efee"), gold=("b98d52", "754f2c", "f7dca6"), carve=("8a6234", "5a3c20", "b08650"), pale=("a9d3c4", "6fa293", "e4f5ec"),
+              hair=("e7c78b", "bd8c54", "fae9bb"), mid=("d9b278", "a97a48", "eecf98"), deep=("c2945c", "8c6138", "d6ae76"), line=("75686c", "564a50", "988a90"), turq=("2fa0ae", "17606f", "9fe4e2"), tassel=("2c7ea0", "1a4f6c", "62b4cc"), sole=("a67c48", "6a4a2a", "c99d64"), amber=("e8701c", "a52c0c", "ffd24a"), pearl=("eae4da", "b7ab9f", "fbf7ee"), feather=("c0935a", "7c5531", "ecd0a0"))
 TIPS = dict(veil=("f3dcd2", "d4b6b0", "f9e9e2"), hair=("e0b67c", "b88550", "f0d09a"))          # what a field runs into: the sleeve where the arm shows through, the hair at its ends
 COLOURS = {n: c[0] for n, c in SHADED.items()}; NAMES = list(COLOURS); SPOT, LENGTH = {}, {}
 rgb = lambda c: np.array([int(c[k:k + 2], 16) / 255 for k in (0, 2, 4)])
@@ -45,7 +45,7 @@ CTOP, ROWS, CHAINS = .978, 6, 20
 TURN = (38, 58, 78, 98, 117, 136, 154, 171, 187, 202, 216, 228.5, 240.5, 250, 265, 284, 305, 327, 349, 374, 398, 418)          # degrees round her (0 in front, 90 at her left, 180 behind), one chain each; the last two are the first again: there the front edge lies over the rear one
 OVERLAP = 1.045                                          # so far the front edge reaches past the rear one, in chains of twenty
 HEMA = (38, 46, 58, 74, 92, 108, 124, 142, 160, 176, 186, 194, 203, 214, 223, 230, 236, 240.5, 244, 247.5, 252, 264, 280, 298, 316, 334, 350, 364, 376, 387, 398, 408, 419)
-HEMZ_ = (.800, .775, .738, .705, .684, .668, .646, .618, .586, .560, .532, .492, .462, .412, .358, .300, .235, .182, .330, .470, .512, .552, .580, .603, .624, .645, .672, .706, .748, .790, .822, .850, .872)
+HEMZ_ = (.800, .775, .738, .705, .684, .668, .646, .618, .586, .560, .530, .482, .440, .378, .322, .270, .220, .182, .330, .470, .512, .552, .580, .603, .624, .645, .672, .706, .748, .790, .822, .850, .872)
 _hem = even(HEMA, HEMZ_); _turn = even(np.arange(len(TURN)) / CHAINS, TURN); turn_of = lambda u: _turn(u)
 def hem(u): return _hem(turn_of(u))
 OZ = (.17, .25, .30, .35, .41, .50, .552, .624, .68, .74, .80, .87, .91, .946, .968, .980)
@@ -136,20 +136,20 @@ MANES = 9; MU = np.linspace(-.96, .96, MANES); MPZ = (1.385, 1.345, 1.305, 1.265
 CHAINS_ = {f"Hair_mane{i}": [mane(u, z) for z in MPZ] for i, u in enumerate(MU)}
 def brow_y(x, z): return -.094 - .175 * min(.045, max(0, z - 1.380)) + 5.15 * x * x          # the forehead, measured on the finished face
 # The large lock of each side: from the parting over the temple and the upper part of the ear backwards, one broad surface between two edges (front view and left view of the sheet).
-SWEEP_LOW = [(.0015, -.0880, 1.4900), (.0100, -.0985, 1.4790), (.0230, -.1010, 1.4630), (.0330, -.1000, 1.4430), (.0430, -.0960, 1.4210), (.0540, -.0880, 1.4000), (.0660, -.0760, 1.3830), (.0790, -.0560, 1.3690), (.0910, -.0300, 1.3610), (.1000, -.0020, 1.3580), (.1060, .0240, 1.3600), (.1090, .0440, 1.3640)]
+SWEEP_LOW = [(.0015, -.0880, 1.4900), (.0100, -.0985, 1.4790), (.0230, -.1010, 1.4630), (.0345, -.0995, 1.4430), (.0470, -.0945, 1.4210), (.0615, -.0840, 1.4010), (.0750, -.0690, 1.3850), (.0860, -.0490, 1.3710), (.0940, -.0270, 1.3620), (.1000, -.0020, 1.3580), (.1060, .0240, 1.3600), (.1090, .0440, 1.3640)]
 SWEEP_HIGH = [(.0020, -.0560, 1.5140), (.0180, -.0620, 1.5090), (.0400, -.0620, 1.4960), (.0600, -.0560, 1.4760), (.0760, -.0460, 1.4520), (.0880, -.0320, 1.4280), (.0960, -.0160, 1.4080), (.1010, .0020, 1.3930), (.1050, .0200, 1.3820), (.1080, .0360, 1.3760), (.1100, .0480, 1.3710), (.1095, .0560, 1.3680)]
 def swoop(s, n, m):
     """Rows from the parting to the end, each from its lower to its upper edge."""
     f, b = flow(SWEEP_LOW, n), flow(SWEEP_HIGH, n); out = []
     for i in range(n):
         (a0, k0, z0), (a1, k1, z1) = round_head(f[i]), round_head(b[i]); row = []; u = i / (n - 1)
-        for t in np.linspace(0, 1, m): k = k0 + (k1 - k0) * t + (.030 + .050 * math.sin(math.pi * t) * (1 - .5 * u)) * step(0, .12, u) - .050 * step(.08, 0, u); q = off_head(a0 + (a1 - a0) * t, k, z0 + (z1 - z0) * t); row.append((s * q[0], q[1], q[2]))
+        for t in np.linspace(0, 1, m): k = k0 + (k1 - k0) * t + (.030 + .050 * math.sin(math.pi * t) * (1 - .5 * u)) * step(0, .12, u) - .050 * step(.08, 0, u) - .085 * step(.80, 1, u); q = off_head(a0 + (a1 - a0) * t, k, z0 + (z1 - z0) * t); row.append((s * q[0], q[1], q[2]))
         out.append(row)
     return out
 # Longer locks. name, pieces, way (places at her left), half width, colour, how round it is. Read on the sheet: the curl before her right shoulder is the longest, the one at her left is shorter.
-FRONTR = [(.0980, .0180, 1.3740), (.1020, .0290, 1.3420), (.1050, .0350, 1.3120), (.0980, .0250, 1.2860), (.0780, .0030, 1.2630), (.0540, -.0270, 1.2410), (.0440, -.0480, 1.2180), (.0540, -.0620, 1.1990), (.0720, -.0660, 1.1920), (.0760, -.0670, 1.2000)]
-FRONTR2 = [(.0900, .0160, 1.3640), (.0960, .0220, 1.3340), (.0940, .0220, 1.3060), (.0800, .0080, 1.2810), (.0580, -.0160, 1.2580), (.0440, -.0360, 1.2340), (.0420, -.0500, 1.2080), (.0520, -.0620, 1.1840), (.0580, -.0680, 1.1760)]
-FRONTL = [(.0980, .0180, 1.3740), (.1030, .0320, 1.3460), (.1050, .0400, 1.3200), (.0990, .0350, 1.2940), (.0830, .0110, 1.2750), (.0650, -.0210, 1.2620), (.0580, -.0440, 1.2470), (.0660, -.0560, 1.2350), (.0800, -.0600, 1.2350), (.0850, -.0600, 1.2420)]
+FRONTR = [(.0980, .0150, 1.3740), (.1020, .0190, 1.3420), (.1040, .0080, 1.3120), (.0970, -.0200, 1.2860), (.0780, -.0460, 1.2630), (.0560, -.0680, 1.2410), (.0470, -.0820, 1.2180), (.0560, -.0900, 1.1990), (.0720, -.0960, 1.1940), (.0770, -.1000, 1.2030)]
+FRONTR2 = [(.0900, .0130, 1.3640), (.0960, .0140, 1.3340), (.0940, .0020, 1.3060), (.0800, -.0220, 1.2810), (.0600, -.0440, 1.2580), (.0470, -.0600, 1.2340), (.0450, -.0740, 1.2080), (.0530, -.0840, 1.1840), (.0580, -.0890, 1.1760)]
+FRONTL = [(.0980, .0180, 1.3740), (.1030, .0320, 1.3460), (.1050, .0400, 1.3200), (.0990, .0270, 1.2940), (.0840, .0000, 1.2750), (.0660, -.0320, 1.2620), (.0590, -.0540, 1.2470), (.0670, -.0650, 1.2350), (.0800, -.0690, 1.2350), (.0850, -.0690, 1.2420)]
 FRONTL2 = [(.0900, .0170, 1.3620), (.0960, .0250, 1.3360), (.0950, .0280, 1.3100), (.0840, .0200, 1.2870), (.0680, .0000, 1.2680), (.0580, -.0200, 1.2540), (.0620, -.0340, 1.2400)]
 OUTR = [(.0930, .0040, 1.3880), (.1030, .0060, 1.3620), (.1200, .0060, 1.3380), (.1380, .0020, 1.3150), (.1440, .0000, 1.2950), (.1350, -.0020, 1.2800), (.1250, -.0030, 1.2850)]          # the thin outer loop at her right
 OUTL = [(.0930, .0040, 1.3880), (.1040, .0060, 1.3600), (.1220, .0060, 1.3380), (.1400, .0020, 1.3250), (.1580, .0000, 1.3210), (.1720, -.0020, 1.3280), (.1760, -.0030, 1.3400)]          # and the flick at her left
@@ -157,15 +157,16 @@ CURLR = [(.1020, .0140, 1.3600), (.1240, .0140, 1.3200), (.1410, .0100, 1.2900),
 LOOSE = []
 for s, k, sets in ((1, "L", (FRONTL, FRONTL2, OUTL, CURLL)), (-1, "R", (FRONTR, FRONTR2, OUTR, CURLR))):
     m_ = lambda q, s=s: [(s * x, y, z) for x, y, z in q]
-    LOOSE += [(f"Hair_front{k}", 6, m_(sets[0]), .0190, "hair", .46), (f"Hair_inner{k}", 5, m_(sets[1]), .0150, "mid", .46), (f"Hair_wisp{k}", 4, m_(sets[2]), .0062, "hair", .7), (f"Hair_curl{k}", 4, m_(sets[3]), .0155, "mid", .5)]
+    LOOSE += [(f"Hair_front{k}", 6, m_(sets[0]), .0225, "hair", .46), (f"Hair_inner{k}", 5, m_(sets[1]), .0190, "mid", .46), (f"Hair_wisp{k}", 4, m_(sets[2]), .0068, "hair", .7), (f"Hair_curl{k}", 4, m_(sets[3]), .0185, "hair", .5)]
 for n, pieces, pts, *_ in LOOSE: CHAINS_[n] = [tuple(p) for p in flow(pts, pieces + 1)]
 for s, k in ((1, "L"), (-1, "R")): CHAINS_[f"Hair_lock_temple{k}"] = [tuple(p) for p in flow([tuple(np.mean([(s * a[0], a[1], a[2]), (s * b[0], b[1], b[2])], 0)) for a, b in zip(flow(SWEEP_LOW, 9), flow(SWEEP_HIGH, 9))][3:], 4)]
 # strands behind her over the smooth mass: where they begin and end across (u) and how deep they hang, half width, which way the tip turns
 BACK = [(-0.97, -1.0, 1.236, 0.0155, -1, "hair"), (-0.84, -0.81, 1.222, 0.0185, 1, "hair"), (-0.71, -0.74, 1.214, 0.0175, -1, "hair"), (-0.57, -0.6, 1.226, 0.0190, -1, "mid"), (-0.44, -0.41, 1.206, 0.0180, 1, "hair"), (-0.31, -0.28, 1.219, 0.0155, 1, "hair"), (-0.18, -0.21, 1.204, 0.0185, -1, "hair"), (-0.05, -0.02, 1.226, 0.0175, 1, "hair"), (0.07, 0.04, 1.198, 0.0190, -1, "hair"), (0.19, 0.16, 1.222, 0.0180, -1, "hair"), (0.32, 0.35, 1.209, 0.0155, 1, "mid"), (0.45, 0.42, 1.226, 0.0185, -1, "hair"), (0.58, 0.61, 1.206, 0.0175, 1, "hair"), (0.71, 0.74, 1.22, 0.0190, 1, "hair"), (0.84, 0.87, 1.216, 0.0180, 1, "hair"), (0.97, 1.0, 1.236, 0.0155, 1, "hair"), (-.38, -.36, 1.238, .0150, 1, "deep"), (.14, .12, 1.236, .0150, -1, "deep"), (-.64, -.66, 1.240, .0150, -1, "deep"), (.65, .67, 1.240, .0150, 1, "deep")]
 def back_way(u0, u1, low, turn_):
     """A strand from under the wreath, in a soft S outwards and in again, its tip turned aside and a little away from her."""
+    # each lock leaves the mass in a bow of its own and ends in a hook that stands away from her shoulders, like the wavy ends of the sheet
     zs = np.array([1.394, 1.360, 1.325, 1.295, 1.268, 1.245, 1.228, 1.215]); zs = 1.394 + (zs - 1.394) * (1.394 - low) / .179; out = []
-    for i, z in enumerate(zs): t = i / 7; u = u0 + (u1 - u0) * step(0, .8, t) + .050 * math.sin(math.tau * (t * .95 + .05)) * turn_ * step(.1, .5, t) + .120 * turn_ * step(.74, 1, t); p = mane(max(-1.05, min(1.05, u)), z, -.0060 + .0115 * step(0, .30, t) + .004 * math.sin(math.pi * t) + .014 * step(.72, 1, t)); out.append(p)
+    for i, z in enumerate(zs): t = i / 7; u = u0 + (u1 - u0) * step(0, .8, t) + .085 * math.sin(math.tau * (t * 1.05 + .02)) * turn_ * step(.08, .5, t) + .075 * turn_ * step(.74, 1, t); p = mane(max(-1.08, min(1.08, u)), z, -.0060 + .0125 * step(0, .30, t) + .010 * math.sin(math.pi * min(1, t * 1.25)) ** 2 - .006 * step(.60, .80, t) + .018 * step(.78, 1, t)); out.append(p)
     return out
 
 # ---------------------------------------------------------------- the belt of chain and what hangs from it: (degrees round her, height). It lies on the skirt.

@@ -50,7 +50,7 @@ def sprig(cx, cy, k, m=1):
     out = [curl(cx - m * 1.5 * k, cy + .45 * k, .55 * k, 3.6, m), curl(cx - m * .45 * k, cy + .55 * k, .62 * k, 2.6, -m), curl(cx + m * .65 * k, cy + .45 * k, .58 * k, .6, m), curl(cx - m * .25 * k, cy + 1.45 * k, .50 * k, 4.2, m), curl(cx + m * .55 * k, cy + 1.35 * k, .42 * k, 1.0, -m), [(cx + m * .1 * k, cy + 1.7 * k), (cx + m * .25 * k, cy + 2.3 * k), (cx + m * .55 * k, cy + 2.6 * k)]]
     return out + [[(cx + m * 1.1 * k, cy + .15 * k), (cx + m * 1.8 * k, cy + .55 * k), (cx + m * 2.3 * k, cy + .30 * k), (cx + m * 2.1 * k, cy + .05 * k)], curl(cx - m * 2.5 * k, cy + .25 * k, .34 * k, 2.2, -m)]
 def threads(ways, wide, x, y, much=1): return strokes([(tapered(w, wide, max(8, len(w))), much) for w in ways], x, y, soft=.75)
-THREAD = "c39f62"
+THREAD = "b88c46"
 def border(d, along=None, wide=.0095):
     """A gold band of one width along an edge; d: metres from the edge. Returns colour, mask and the thin dark line beside it."""
     q = d / wide; tone = .50 + .46 * bell(q, .42, .17) - .30 * st(.72, .95, q) - .24 * st(.20, .0, q); return inks("gold", tone), st(wide + .0006, wide - .0004, d), bell(d, wide + .0006, .0009) * .55
@@ -82,13 +82,14 @@ def paint_skirt():
     warm = .55 * bell(x, -.115, .030) * bell(z, .70, .075) * st(.1, .4, c) + .45 * bell(x, -.060, .018) * bell(z, .75, .06) * st(.1, .4, c) + .35 * bell(np.abs(x), .10, .03) * bell(z, .72, .08) * st(.1, .4, -c)          # the sheet lets the legs shine through a little; here it is only a warmer white, the cloth is solid
     out = inks("white", up); out = out * (1 - .30 * warm[..., None]) + rgb("f6d9cc") * (.30 * warm[..., None]) * np.clip(up + .25, 0, 1)[..., None]
     h = d - .0105; ways = []; total = way[-1]; free = lambda q: q > .05 and q < total - .11
-    spots = [(q, k) for q, k in ((.10, .0060), (.20, .0085), (.315, .0080), (.43, .0095), (.545, .0080), (.66, .0095), (.78, .0085), (1.06, .0), (1.13, .0), (1.245, .0085), (1.36, .0095), (1.485, .0100), (1.60, .0085), (1.69, .0060)) if k and free(q)]
+    spots = [(q, k) for q, k in ((.10, .0075), (.20, .0110), (.315, .0105), (.43, .0125), (.545, .0105), (.66, .0125), (.78, .0110), (1.245, .0110), (1.36, .0125), (1.485, .0130), (1.60, .0110), (1.69, .0075)) if k and free(q)]
     for q, k in spots: ways += sprig(q, .001, k, 1 if q < .95 else -1)
     for q in np.arange(.06, total - .10, .030):
         if all(abs(q - p) > 2.6 * k for p, k in spots): ways += [curl(q, .0042, .0036, 1.5, 1 if int(q * 100) % 2 else -1, 1.0, 10)]
-    thread = threads(ways, .00085, s, h); tip_ = ((x + .245) ** 2 + (y - .165) ** 2 + (z - .315) ** 2) ** .5          # the spray in the long point, as from her right side
+    thread = threads(ways, .00115, s, h); tip_ = ((x + .245) ** 2 + (y - .165) ** 2 + (z - .315) ** 2) ** .5          # the spray in the long point, as from her right side
     X, Y = 704.5 - y / PX, 731 - z / PX; spray = [[(630, 568), (634, 585), (644, 604), (650, 620)], curl(631, 575, 5, 1, 1), curl(637, 584, 5.5, 4, -1), curl(633, 592, 4.5, 2, 1), curl(642, 596, 6, 5, 1), curl(648, 604, 5, 1, -1), curl(638, 605, 5, 3, 1), curl(645, 613, 5, 0, -1), [(636, 590), (630, 598), (632, 606)], [(642, 600), (650, 598), (653, 592)]]
-    thread = np.maximum(thread, threads(spray, .55, X, Y) * (n < -.3) * (z < .46) * (d > .012)); out = drawn_over(out, .80 * thread, THREAD)
+    thread = np.maximum(thread, threads(spray, .85, X, Y) * (n < -.3) * (z < .46) * (d > .012)); out = drawn_over(out, .95 * thread, THREAD)
+    lean = np.interp(z, [.800, .840, .900, .940, .978], [404, 403, 399, 397, 396]); beside = np.radians(lean - turn) * .158 * ((z > .828) & (turn > 350)) + 9. * ((z <= .828) | (turn <= 350)); under = (beside < 0); d = np.where(under, 9., np.minimum(d, beside)); out = out * (1 - (.16 * st(-.0005, -.0010, beside) + .22 * st(-.016, -.001, beside) * under)[..., None])          # right of that edge lies the under layer of the wrap
     gold, m, line_ = border(d); return drawn_over(mixed(out, gold, m), line_ * (1 - m), "7c6a60")
 def paint_lining():
     a, b = across("skirtin"); u, v = a * OVERLAP, 1 - b; g, d, s, way = skirt_edge(); d = larger(d, a, b); fold = .5 + .5 * np.cos(math.tau * (9 * u + .3 * np.sin(7 * u)))
@@ -101,13 +102,13 @@ def paint_stream():
     dark = strokes(rounder([([(p0, .2, .0), (p1, .5, w0), (p2, .8, .02)], m) for p0, p1, p2, w0, m in ((.05, .25, .45, .10, .5), (.30, .48, .62, .12, .42), (.55, .66, .76, .10, .30))]), v, t); up = .92 - .95 * dark - .34 * st(.20, .0, v) - .12 * np.cos(math.tau * (1.3 * t + .2)) * st(.15, .4, v)
     inner, outer = (1 - t) * w, t * w; slant = np.minimum(end * .42, 9); d = np.where(z < .93, inner, 9); d = np.minimum(d, np.where(z < .70, outer, 9)); d = np.minimum(d, slant)
     X, Y = 972.5 - x / PX, 731 - z / PX; vine = [[(828, 462), (824, 478), (830, 492), (840, 502), (846, 520)], [(833, 480), (822, 486), (812, 498)], [(833, 480), (836, 500), (832, 524), (836, 540)], curl(820, 492, 5, 1, 1), curl(827, 500, 6, 3, -1), curl(821, 508, 5.5, 5, 1), curl(829, 513, 5, 1, -1), curl(824, 478, 4, 2, 1), curl(829, 468, 3, 2, -1), curl(834, 527, 3.5, 4, 1), [(826, 520), (832, 519), (840, 514)], [(828, 530), (832, 538), (833, 530)], [(846, 500), (839, 508), (838, 520)]]
-    out = drawn_over(inks("white", up), .78 * threads(vine, .55, X, Y) * (d > .010), THREAD); gold, m, line_ = border(d, wide=.0085); return drawn_over(mixed(out, gold, m), line_ * (1 - m), "7c6a60")
+    out = drawn_over(inks("white", up), .95 * threads(vine, .85, X, Y) * (d > .010), THREAD); gold, m, line_ = border(d, wide=.0085); return drawn_over(mixed(out, gold, m), line_ * (1 - m), "7c6a60")
 def on_bow(t, v): return spot_in("bow", v, 1 - t)
 def paint_bow():
     a, b = across("bow"); v, t = a, 1 - b; X = np.zeros(a.shape); g = np.array([[bow_end(1, p, q) for q in np.linspace(0, 1, 41)] for p in np.linspace(1, 0, 9)]); x, z = larger(g[..., 0], a, b), larger(g[..., 2], a, b); X, Y = 972.5 - x / PX, 731 - z / PX
     dark = strokes(rounder([([(.0, .3, .05), (.3, .45, .09), (.7, .55, .03)], .5), ([(.0, .75, .05), (.35, .78, .07), (.6, .7, .02)], .4), ([(.25, .15, .01), (.5, .22, .05), (.8, .30, .02)], .25)]), v, t); up = .92 - dark - .35 * st(.12, 0, v)
     lace = [curl(936, 410, 3, 1, 1), curl(939, 416, 3.4, 3, -1), curl(937, 422, 3, 2, 1), curl(943, 421, 3.6, 5, 1), curl(942, 428, 3.2, 1, -1), curl(947, 428, 3.2, 4, 1), curl(946, 434, 3, 2, 1), curl(950, 433, 2.6, 0, -1), curl(951, 421, 2, 2, 1), [(934, 424), (940, 430), (946, 436), (951, 439)], [(936, 406), (942, 416), (949, 424)]]
-    return drawn_over(inks("white", up), .85 * threads(lace, .50, X, Y), THREAD)
+    return drawn_over(inks("white", up), .95 * threads(lace, .75, X, Y), THREAD)
 
 # ---------------------------------------------------------------- the short cape: a from the stone in front to the slit behind her, b from the hem up
 def on_cape(u, v): return spot_in("cape", u, 1 - v)
@@ -116,11 +117,11 @@ def paint_cape():
     e = np.linalg.norm(g[:, :, None] - rim[None, None], axis=-1); d, s = larger(e.min(2), a, b), larger(way[e.argmin(2)], a, b); corner = way[499]
     dark = strokes(rounder([([(.02, .15, .01), (.14, .45, .03), (.30, .62, .035), (.42, .58, .01)], .50), ([(.0, .5, .01), (.10, .72, .025), (.24, .80, .02)], .40), ([(.46, .05, .01), (.50, .5, .025), (.53, 1, .035)], .42), ([(.62, .15, .005), (.64, .6, .02), (.67, 1, .03)], .46), ([(.76, .10, .005), (.79, .5, .018), (.83, 1, .03)], .40), ([(.86, .05, .03), (.95, .22, .04), (1.0, .30, .03)], .42), ([(.84, .16, .02), (.93, .40, .02), (1.0, .46, .02)], .22)]), u, v)
     up = .93 - dark - .28 * st(.14, .0, v) - .05 * np.cos(math.tau * 9 * u) * v; ways = []
-    for q, k in ((corner - .020, .0095), (corner - .065, .0060), (.10, .0055), (.155, .0055), (.215, .0060), (.265, .0055)): ways += sprig(q, .018, k, 1)
+    for q, k in ((corner - .022, .0115), (corner - .068, .0078), (.10, .0070), (.155, .0070), (.215, .0078), (.265, .0070)): ways += sprig(q, .018, k, 1)
     for q in (corner + .022, corner + .052, corner + .080): ways += sprig(q, .016, .0060, -1)
     for q in np.arange(.06, corner - .04, .018): ways += [curl(q, .0215, .0034, 1, 1 if int(q * 1000 / 18) % 2 else -1, 1.0, 10)]
-    lines = np.maximum(bell(d, .0125, .0010), .75 * bell(d, .0160, .0007)) * st(.03, .07, s); thread = np.maximum(threads(ways, .00085, s, d), lines)
-    return drawn_over(drawn_over(inks("white", up), .80 * thread * st(.012, .035, s), THREAD), .45 * st(.0016, .0, d), "857780")
+    lines = np.maximum(bell(d, .0125, .0010), .75 * bell(d, .0160, .0007)) * st(.03, .07, s); thread = np.maximum(threads(ways, .00115, s, d), lines)
+    return drawn_over(drawn_over(inks("white", up), .95 * thread * st(.012, .035, s), THREAD), .45 * st(.0016, .0, d), "857780")
 
 # ---------------------------------------------------------------- the top: gathered from the necklace down and up from the belt; the neckline a narrow V, flat, closed
 def on_top(t, z): return spot_in("top", (t + 1) / 2, float(np.interp(z, TOPZ, np.linspace(0, 1, len(TOPZ)))))
@@ -176,7 +177,7 @@ def paint_medal():
     a, b = across("medal"); x, y = 2 * a - 1, 2 * b - 1; r = np.hypot(x, y); q = np.arctan2(y, x); tone = .56 + .34 * bell(np.hypot(x + .28, y - .34), 0, .34) - .30 * bell(np.hypot(x - .40, y + .46), 0, .40) + .14 * np.sin(13 * x + 3 * np.sin(5 * y)) * np.sin(11 * y + 2 * np.sin(7 * x)) * st(.74, .60, r)
     return inks("gold", tone - .62 * bell(r, .76, .045) + .30 * bell(r, .87, .05) - .5 * st(.95, 1.05, r) - .30 * bell(r, .30, .04) * st(-.2, .4, np.cos(5 * q)))
 def paint_rosette():
-    a, b = across("rosette"); x, y = 2 * a - 1, 2 * b - 1; r = np.hypot(x, y); q = np.arctan2(y, x); petal = np.cos(6 * q); k = .5 + .5 * petal; tone = .30 + .50 * k * bell(r, .62, .24) + .55 * bell(np.hypot(x + .08, y - .10), 0, .22) - .45 * bell(r, .32, .06) - .45 * (1 - k) ** 2 * st(.35, .6, r) + .16 * bell(y, .5, .3); return inks("gold", tone)
+    a, b = across("rosette"); x, y = 2 * a - 1, 2 * b - 1; r = np.hypot(x, y); q = np.arctan2(y, x); petal = np.cos(6 * q); k = .5 + .5 * petal; tone = .44 + .46 * k * bell(r, .62, .24) + .55 * bell(np.hypot(x + .08, y - .10), 0, .22) - .45 * bell(r, .32, .06) - .45 * (1 - k) ** 2 * st(.35, .6, r) + .16 * bell(y, .5, .3); return inks("gold", tone)
 def paint_plate():
     """The upper side of an epaulette, a from her neck outwards."""
     a, b = across("plate"); x, y = a * .090, (b - .5) * .076; d = np.minimum(np.minimum(x, .090 - x), .038 - np.abs(y)); cut = [(curl(.022 + k * .022, 0, .0090, k, 1 if k % 2 else -1, 1.4, 22), .0007) for k in range(3)] + [([(.012, s * .022), (.045, s * .027), (.080, s * .022)], .0007) for s in (1, -1)]
@@ -189,7 +190,7 @@ def paint_lace():
     for y0, shift, r0 in ((.022, 0, .0115), (.049, .5, .0115), (.035, .5, .0050), (.035, 0, .0050), (.0095, .5, .0045), (.0610, 0, .0045)):
         xx = ((X / cell + shift) % 1 - .5) * cell; r = np.hypot(xx, Y - y0) / r0; w = np.arctan2(Y - y0, xx); petal = .78 + .22 * np.cos(6 * w); body_ = st(petal + .06, petal - .06, r); tone = np.where(r < 1.05, .46 + .42 * bell(r, .55, .2) * (.5 + .5 * np.cos(6 * w)) - .38 * bell(r, .30, .07) + .30 * st(.22, .1, r), tone); lace = np.maximum(lace, body_)
     net = np.maximum(bell((X + Y) % .0066, .0033, .0009), bell((X - Y) % .0066, .0033, .0009)); lace = np.maximum(lace, .80 * net); rim = bell(inside, .0016, .0012); lace = np.maximum(lace, rim) * st(-.0004, .0006, inside); tone = tone + .25 * rim; light = .10 * np.cos(q - 3.1)
-    return mixed(inks("skin", np.full(a.shape, .54)), inks("gold", tone + light), np.clip(lace * 1.05, 0, 1))
+    ground = st(-.0004, .0006, inside); return mixed(inks("skin", np.full(a.shape, .54)), mixed(inks("gold", .30 + light), inks("gold", tone + .26 + light), np.clip(lace * 1.05, 0, 1)), ground)
 def on_tiara(x, z): return spot_in("tiara", .5 + x / .116, (z - 1.494) / .068)
 def paint_tiara():
     """Openwork: bright gold threads over the hair that shows behind them."""
@@ -198,7 +199,7 @@ def paint_tiara():
     t = strokes([([(px, py, 1.0) for px, py in flow2(w, 14)], 1) for w in way], X, Y, soft=.5); lit = strokes([([(px - .3, py - .4, .45) for px, py in flow2(w, 14)], 1) for w in way], X, Y, soft=.8); return mixed(inks("carve", .40 + 0 * a), inks("gold", .62 + .5 * lit), np.clip(t, 0, 1))
 
 # ---------------------------------------------------------------- hair: pale gold, few thin drawn lines, light in broken patches and warm shade towards the ends
-def fine_hair(x): return .030 * np.sin(x / .0013) + .040 * np.sin(x / .0031 + 1) + .03 * np.sin(x / .0072 + 2)          # x in metres across the strands
+def fine_hair(x): return .030 * np.sin(x / .0013) + .050 * np.sin(x / .0031 + 1) + .060 * np.sin(x / .0072 + 2) + .070 * np.sin(x / .0125 + .5)          # x in metres across the strands
 def on_crown_(az, el): lo = low_edge(az); return spot_in("crown", (az + 180) / 360, (el - lo) / (90 - lo))
 def low_edge(az): return float(np.interp(abs(az), (0, 24, 40, 56, 74, 88, 100, 125, 180), (30, 28, 20, 8, -6, -16, -26, -36, -40)))          # the hair line: high over the forehead, down before the ear and behind it to the nape
 def paint_crown():
@@ -206,16 +207,16 @@ def paint_crown():
     lines = 0 * a                                        # thin lines fan from the parting over the top and run down behind her
     for c0, c1, w, much in ((164, 168, 1.1, .7), (150, 140, .9, .45), (132, 118, 1.1, .6), (100, 92, 1.0, .5), (74, 66, .9, .4)): c = c1 + (c0 - c1) * st(5, 80, el); lines = np.maximum(lines, much * st(w, w * .35, np.abs(A_ - c) * np.maximum(.25, np.cos(np.radians(np.clip(el, 0, 88))))) * st(84, 74, el))
     saw = lambda t: np.abs((t / math.pi) % 2 - 1); shine = bell(el, 21 + 4 * np.sin(np.radians(az) * 5), 6 + 5 * saw(np.radians(az) * 21)) * st(-.55, -.1, np.sin(np.radians(az) * 7 + 1.3)) + .7 * bell(el, 52, 7) * st(.1, .5, np.sin(np.radians(az) * 5 + .4)); part = st(.0030, .0012, np.abs(np.sin(np.radians(az)) * np.cos(np.radians(el)) * .0985)) * (A_ < 90) * st(40, 46, el) + .35 * bell(np.abs(np.sin(np.radians(az)) * np.cos(np.radians(el)) * .0985), 0, .008) * (A_ < 90) * st(44, 60, el)
-    return inks("hair", .60 + .42 * shine + fine_hair(X) - .22 * st(4, -22, el) - .58 * lines - .60 * np.clip(part, 0, 1))
+    return mixed(inks("hair", .60 + .42 * shine + fine_hair(X) - .22 * st(4, -22, el) - .78 * lines - .60 * np.clip(part, 0, 1)), inks("deep", .30 - .18 * st(1, 9, A_)), st(17, 14, A_) * st(50, 44, el))          # under the arch of the parting lies the warm shade of the sheet
 def on_swoop(t, u): return spot_in("swoop", t, 1 - u)
 def paint_swoop():
     """a from the lower to the upper edge of the large side lock, b from its end (0) to the parting (1)."""
     a, b = across("swoop"); u = 1 - b; lines = [(tapered([(t0, u0), (t0 + k, (u0 + u1) / 2), (t1, u1)], w), m) for t0, t1, u0, u1, k, w, m in ((.10, .16, .06, .97, .01, .012, .62), (.30, .30, .02, .72, .05, .010, .5), (.44, .52, .30, 1.0, .0, .014, .72), (.66, .60, .05, .62, .06, .010, .5), (.72, .80, .40, 1.0, .02, .012, .6), (.88, .92, .12, .8, .0, .010, .5), (.20, .24, .55, 1.0, .02, .010, .5))]
-    shine = bell(u, .36 + .04 * np.sin(9 * a), .050 + .035 * np.abs(((a * 9) % 2) - 1)) * st(-.2, .3, np.sin(8 * a + .7)); return inks("hair", .68 + .36 * shine + fine_hair(a * .05) - .58 * strokes(lines, a, u, soft=.7) - .36 * st(.10, .0, a) * st(.05, .2, u) - .30 * st(.12, .0, u) * st(.0, .5, a) - .10 * st(.7, 1, u), tip=.55 * st(.70, 1.0, u))
+    shine = bell(u, .36 + .04 * np.sin(9 * a), .050 + .035 * np.abs(((a * 9) % 2) - 1)) * st(-.2, .3, np.sin(8 * a + .7)); return inks("hair", .68 + .36 * shine + fine_hair(a * .05) - .80 * strokes(lines, a, u, soft=.7) - .36 * st(.10, .0, a) * st(.05, .2, u) - .30 * st(.12, .0, u) * st(.0, .5, a) - .10 * st(.7, 1, u), tip=.55 * st(.70, 1.0, u))
 def on_wall(u, z): return spot_in("wall", (u + 1) / 2, (z - 1.195) / .215)
 def paint_wall():
     a, b = across("wall"); u, z = 2 * a - 1, 1.195 + .215 * b; lines = [(tapered([(u0, z0), (u0 + d, (z0 + z1) / 2), (u1, z1)], w), m) for u0, u1, z0, z1, d, w, m in ((-.92, -.98, 1.40, 1.25, .03, .010, .7), (-.80, -.86, 1.39, 1.22, -.03, .012, .8), (-.66, -.70, 1.38, 1.23, .03, .009, .6), (-.52, -.46, 1.39, 1.21, -.03, .012, .8), (-.38, -.30, 1.37, 1.22, .02, .009, .6), (-.24, -.27, 1.39, 1.21, .04, .012, .8), (-.10, -.04, 1.36, 1.22, -.03, .009, .6), (.07, .10, 1.38, 1.21, .03, .012, .8), (.20, .27, 1.37, 1.22, -.02, .009, .6), (.34, .30, 1.39, 1.21, .03, .012, .8), (.47, .52, 1.37, 1.22, -.03, .009, .6), (.61, .57, 1.39, 1.22, .03, .012, .8), (.76, .84, 1.38, 1.23, -.02, .010, .7), (.90, .97, 1.40, 1.25, .0, .010, .7))]
-    shine = bell(z, 1.292 + .010 * np.sin(13 * u), .012 + .012 * np.abs(((u * 17) % 2) - 1)) * st(-.3, .2, np.sin(12 * u)); return inks("hair", .58 + .38 * shine + fine_hair(u * .2) - .55 * strokes(lines, u, z, soft=.7) - .22 * st(1.36, 1.40, z), tip=.80 * st(1.290, 1.215, z))
+    shine = bell(z, 1.292 + .010 * np.sin(13 * u), .012 + .012 * np.abs(((u * 17) % 2) - 1)) * st(-.3, .2, np.sin(12 * u)); return inks("hair", .58 + .38 * shine + fine_hair(u * .2) - .75 * strokes(lines, u, z, soft=.7) - .22 * st(1.36, 1.40, z), tip=.80 * st(1.290, 1.215, z))
 
 def drawing():
     """The whole picture without the plain fields, row 0 at the bottom."""
