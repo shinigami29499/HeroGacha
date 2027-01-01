@@ -20,8 +20,8 @@ public static class Amounts
     public static readonly bool Suyin = SuyinCard;
     /// <summary>Solenne, the first mage, is in the game. The same rule (Hero.NightBody): her body, her moves and her card are there since 1.33.</summary>
     public static readonly bool Solenne = Hero.NightBody;
-    /// <summary>Celestia and Anselm have kits and rules, but no accepted body yet: they are not offered to the player until these two become true (Arena.Of lends Tansy's and the plain body meanwhile).</summary>
-    public static readonly bool Celestia = false, Anselm = false;
+    /// <summary>Celestia and Anselm are offered to the player (owner, 1 January 2027: "Celestia and Anselm already have art and model"). Celestia has her body (Assets/Celestia, joined from the Model lead's branch); Anselm borrows the plain body in Arena.Of until his own model is joined. Set a flag to false to hide the hero again.</summary>
+    public static readonly bool Celestia = true, Anselm = true;
     /// <summary>Recruiting and the gem shop are open. They come with Lielle (coordinator, 28 December 2026): without her every draw gives shards that have no use. False also hides gems, tickets and shards, which are only good for them, and gives something useful in the two missions that would give a ticket.</summary>
     public static readonly bool Recruiting = Lielle;
 
