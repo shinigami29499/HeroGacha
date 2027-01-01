@@ -56,7 +56,7 @@ public partial class Hero
         hand = To(hand, .56f, -.14f, .34f * side, lift); elbow = To(elbow, -.3f, -.8f, .6f * side, lift); p.staff = Aim_(p.staff, .16f, .95f, .24f * side, lift);
         hand = To(hand, .36f, -.56f, .62f * side, snap); p.staff = Aim_(p.staff, .62f, -.40f, .68f * side, snap);
         if (lift + snap > 0) p.both = Mathf.Lerp(p.both, 0, Mathf.Clamp01(lift + snap));
-        p.hip.y -= .11f * sink; p.chest += 8 * sink; p.pelvis += 5 * sink;
+        p.hip.y -= .11f * sink; p.chest += 1 * sink;          // she sinks with a straight back: half turned to us, a bow reads as a lean to the side
     }
 
     /// <summary>Isveig: deep, slow breaths that lift both axes; every round she heaves the rear one onto her shoulder, stands tall, and lets it drop.</summary>

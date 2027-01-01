@@ -20,6 +20,8 @@ Based on `claude/model-152-amarante-in` at `a3046497`. Pictures and numbers are 
   - The rapier of Lielle uses the same lines. I left them alone, because other heroes had to stay as they are; somebody should look whether she has the same fault.
 - A critical blow threw her own follow through away (`Poses.Hard`), so the blade stopped dead at the hit. A blow can now say that it has one of its own (`Blow.own`), and only hers do.
 
+- She leaned to the side while she stood (`straight`: line 5.1, chest 6.4 degrees, limit 3; before this branch 4.3 and 6.1). It came from the bow in her idle gesture. She now sinks with a straight back, in the gesture and in the upright guard, and her line in `straight` is no longer WRONG. The other 9 WRONG of that check belong to other heroes and were there before.
+
 ## Limits
 
 No limit of the check was loosened. New ones: the grip at most 5 cm in her body, as the blade; 25 degrees from the pose at rest; any pose that asks for a scabbard is WRONG.
@@ -28,8 +30,8 @@ Close to a limit: Attack 2 to the right, blade 5.0 cm in her body for one pictur
 
 ## Other heroes
 
-The simulator writes the same bones, picture by picture, for warrior, assassin, frost, guard and wanderer as on the base. `blade`, `great`, `attacks 2` and `lielle 2` print the same lines, and `strikes` differs only in her own. The `film` command has no healer, on the base neither.
+The simulator writes the same bones, picture by picture, for warrior, assassin, frost, guard and wanderer as on the base. `blade`, `great`, `attacks 2` and `lielle 2` print the same lines, `classes 4 120 all` prints the same results for every class, and `strikes` differs only in her own lines. Healer, mage, ranger and supporter were not compared picture by picture: `film` breaks off for the healer, on the base too, and I did not try the other three. These comparisons were made before the last change, which touches only `AmaranteMoves.cs` and her own idle gesture in `Character.cs`.
 
 ## Not checked
 
-Nothing was seen in Unity: no film, no cloth and hair with the real materials, no effects on the new arcs, no camera of the ultimate. The fall when she is defeated is judged only by Unity.
+Her idle gesture is in no sheet, because `draw` ends before it begins; only `straight` has measured it. No strips were drawn of the leads, thrown away, the push and the steps; `katana` has measured them. Nothing was seen in Unity: no film, no cloth and hair with the real materials, no effects on the new arcs, no camera of the ultimate. The fall when she is defeated is judged only by Unity.

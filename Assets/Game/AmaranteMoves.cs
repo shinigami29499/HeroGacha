@@ -47,10 +47,10 @@ public static class AmaranteMoves
         Level = new(
             W(Left.Grip, H(-.04f, .86f), 0, 72, 0, 78, P(.20f, .02f, .52f), P(-.2f, -.7f, -.7f), P(1, -.02f, -.06f), .34f, -.30f, 8),
             E(Left.Grip, H(-.04f, .86f), 0, 56, 0, 56, P(.20f, .02f, .44f), P(-.5f, -.6f, .7f), P(1, -.02f, -.08f), .34f, -.30f, 8)),
-        /// <summary>The blade upright across her: whatever comes slides off it.</summary>
+        /// <summary>The blade upright across her: whatever comes slides off it. Near an enemy she stands like this between her blows, so her back is straight: a bent one reads as a lean to the side.</summary>
         Parries = new(
-            W(Left.Grip, H(-.08f, .88f), -3, 56, -4, 50, P(.56f, -.16f, .26f), P(-.1f, -1, -.5f), P(.10f, .96f, .24f), .30f, -.34f, 12),
-            E(Left.Grip, H(-.08f, .88f), -3, 40, -4, 36, P(.72f, -.12f, -.12f), P(-.2f, -1, .5f), P(.10f, .96f, -.16f), .30f, -.34f, 12)),
+            W(Left.Grip, H(-.02f, .89f), 0, 56, 0, 54, P(.56f, -.16f, .26f), P(-.1f, -1, -.5f), P(.10f, .96f, .24f), .30f, -.34f, 12),
+            E(Left.Grip, H(-.02f, .89f), 0, 40, 0, 38, P(.72f, -.12f, -.12f), P(-.2f, -1, .5f), P(.10f, .96f, -.16f), .30f, -.34f, 12)),
         /// <summary>Struck: the shoulders give, the blade stays between her and the enemy. Folded: a blow into the belly. Totters: she leans on the blade.</summary>
         Struck = new(
             W(Left.Grip, H(-.14f, .87f), -7, 60, -22, 62, P(.44f, -.22f, .44f), P(-.2f, -1, -.4f), P(.74f, .64f, .08f), .32f, -.36f, 8),
