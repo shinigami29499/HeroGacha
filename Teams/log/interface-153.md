@@ -24,3 +24,22 @@ The owner's three pictures of the Playground, through the coordinator (Design/UI
 - Done: shorter panel; hero card and name at its head open the list of all heroes; two drop-down buttons for the dummies; a number on each skill row and its whole text on a tap; "Auto fight" and "Targeting" from a UI writer worker, which also named Eva in three lines of `playground.txt`.
 - For the UI writer: Reinhart and Suyin have lines only for their four skills; `Design/PLAYGROUND_LINES.md` is behind `playground.txt`.
 - Checked: compiles, the scale guard passes. The Playground checks of BookCheck.cs are rewritten for the drop-downs and the text on a tap. Not yet run in Unity.
+
+## 1 January, after 1.51: seen in Unity
+
+- Silent batch Unity in `E:/Project/HeroGacha-UI` with `D:/AnimeArt/HeroGacha/work/interface-153/turn.sh`, at 2000x923 and 1920x1080.
+- The first run (`04ac6837`) found: home rows 118pt, the chapter title on the home banner, the class filter under the edge on notched glass, the team grid ring past the edge, Evamor's two stat tables, the number on a skill row, the sisters' face tile, the Mana help card, the mail's cross counted as a missing Back. All mended.
+- Rerun on `1285be27`, 2000x923: no WRONG, 93 pages without faults, 332 pictures. 1.52 is built from this commit.
+- Before pictures of 1.51 at 2000x923: `.../interface-153/before/phone`; pairs in `.../interface-153/compare`.
+- The wait for the released main cost an hour of runs (about 31 minutes for each shape with "buttons and menus"); "pages" alone takes about 2 minutes.
+- Not checked: a phone, the Windows build.
+- For the Fight lead: the writer says the Evamor mana bonus in `Hero.cs` (line 471, looks for `Job.Supporter`) never applies; not verified by me.
+- For the Story lead: `chapters.txt` 667, `scenes.txt` 1147 and 1165, `voices.txt` 15 and 113 still give the sisters their old weapons.
+- For the UI writer: Nashira, Isveig and Severine have no playground lines; `Design/WORDS.md` still speaks of columns.
+
+## 1 January: READY
+
+- 1.52 is out with `1285be27`. Everything after it on this branch is this log.
+- 2000x923: no WRONG. 1920x1080: five playground lines WRONG with exactly doubled blow counts, only when that size runs second in one Unity session; the same check alone at 1920x1080 on `1285be27` has no WRONG (`.../interface-153/wide-alone`). The check counts twice after a second play: for whoever owns `PlayCheck.cs`.
+- Released 1.51 fails: the mail's missing Back (the check's fault, mended) and the help card "Columns" 35 too high (the card is gone).
+- Before and after pairs at both sizes: `D:/AnimeArt/HeroGacha/work/interface-153/compare/`.

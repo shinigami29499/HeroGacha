@@ -1144,7 +1144,7 @@ Lin (soft): A week. I can walk a week.
 ! "Hush," says Sella to nobody. "Yes, these are the living ones."
 Celestia (glad): Hello! Oh, you poor things, you're frozen.
 Lin: They're holding your ankles.
-! "They're the Unclaimed," says Eva, drawing both her swords.
+! "They're the Unclaimed," says Eva, drawing her bow.
 ! They cling to the living, for nobody has ever come to claim them.
 [after]
 Celestia (soft): They let go when I wished them good evening.
@@ -1162,7 +1162,7 @@ Lin: It has my feet wrong.
 ! The Echoes copy the living, having nothing else left to do.
 [after]
 Lin (soft): What was that you were humming?
-! Mor unstrings her bow. "A song I was given," she says.
+! Mor lowers her scythe. "A song I was given," she says.
 Lin (soft): It's a good one.
 ! "Yes," says Mor, after a long time. "I have always thought so."
 > Downriver a bell rings once, for a boat.

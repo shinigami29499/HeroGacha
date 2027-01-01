@@ -1,5 +1,5 @@
 #!/bin/bash
-# turn.sh <folder for the results> <step>... : one unattended, silent Unity turn in this worktree. Steps: "places" (SceneryCheck), "demo:<place>" (the demo fight there), "perf:<place>:<words>", "touch::<parts of the big check>" on the court, "size:phone" or "size:wide" for the steps after it.
+# turn.sh <folder for the results> <step>... : one unattended, silent Unity turn in this worktree. Steps: "places" (SceneryCheck; "places:far-glade,pale-shore": only these in full, and every chapter), "demo:<place>" (the demo fight there), "perf:<place>:<words>", "touch::<parts of the big check>" on the court, "size:phone" or "size:wide" for the steps after it.
 # Through heavy.py: python -I .claude/scripts/heavy.py "environment 152: Unity" -- bash Tools/scenery/turn.sh <folder> places demo:lin-village
 # The build is needed every time: the scene in Git has no court in it.
 # Commit first: the build of the scene changes files, and at the end what it changed in Assets and ProjectSettings is put back.

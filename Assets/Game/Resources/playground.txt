@@ -120,3 +120,39 @@ Suyin | Stun | Stand unable to act, in her own way.
 Suyin | Idle | Stand ready.
 Suyin | Victory | Celebrate a win.
 Suyin | Defeated | Lose all health and fall.
+Nashira | Star Rain | Drop stars from afar that lower the defense of enemies.
+Nashira | Dark Star | Open a dark star that drags enemies in, then bursts.
+Nashira | Nightfall | Burst the night stars of all enemies in a wide circle.
+Nashira | Attack 1 | Call down one star, or three side by side, in turn.
+Nashira | Attack 2 | Call down one star and three side by side, one by one.
+Nashira | Light hit | Take a light blow in her own way.
+Nashira | Push back | Move back without falling, in her own way.
+Nashira | Stun | Stand unable to act, in her own way.
+Nashira | Idle | Stand ready.
+Nashira | Victory | Celebrate a win.
+Nashira | Defeated | Lose all health and fall.
+Isveig | Frostbite | Add chill with her hits. Enough chill freezes an enemy.
+Isveig | Haul | Throw both axes to hook enemies and drag them to her.
+Isveig | Shatter | On a freeze, lower its defense and shield the whole team.
+Isveig | Winter's Ring | Spin both axes to drag enemies in, then freeze them.
+Isveig | Attack 1 | Swing one axe, then the other, then bring both down.
+Isveig | Attack 2 | Swing each axe, then send one round on its chain.
+Isveig | Dash | Rush low to the nearest enemy, then run back.
+Isveig | Light hit | Take a light blow in her own way.
+Isveig | Push back | Move back without falling, in her own way.
+Isveig | Stun | Stand unable to act, in her own way.
+Isveig | Idle | Stand ready.
+Isveig | Victory | Celebrate a win.
+Isveig | Defeated | Lose all health and fall.
+Severine | Answer in Kind | Parry a blow, then cut back at all enemies in front.
+Severine | Come Closer | Make nearby enemies fight only her, and parry more often.
+Severine | Third Lesson | After three parries, make a long cut to knock down.
+Severine | Clean Cut | Cut through a line, stun it, and shield the whole team.
+Severine | Attack 1 | Cut across, cut back, then cut down from above.
+Severine | Attack 2 | Cut across, cut down, then thrust with her blade.
+Severine | Light hit | Take a light blow in her own way.
+Severine | Push back | Move back without falling, in her own way.
+Severine | Stun | Stand unable to act, in her own way.
+Severine | Idle | Stand ready.
+Severine | Victory | Celebrate a win.
+Severine | Defeated | Lose all health and fall.
