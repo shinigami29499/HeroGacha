@@ -2,6 +2,8 @@
 
 Written by the main session only (the coordinator). Last change: 31 December 2026. How to pick up: [WORKING.md](WORKING.md), "Picking up after a stop". Done and stale jobs are removed from this page; the last long copy is `git show 01e3bc1a:STATE.md`.
 
+**All in Orca** (owner, 1 January 2027: "Move all to orca ... For orca only use this chat ... All lead now report to this chat"): the Claude Desktop sessions (coordinator, Model lead 152) are stopped and no longer listed. Orca chats, account Fpt Japan (`a5230469`): `Orca - HeroGacha - Coordinator` (`b86d1192`, the only coordinator; leads report to it), `... - Model lead` (`dabe0fb6`, brief `D:/AnimeArt/HeroGacha/work/briefs/lead-model-orca-2027-01-01.md`: Suyin, Celestia, Anselm, twins, Isveig), `... - Fight lead 155` (`65b9fc61`), `... - UI writer lead 155` (`77a16405`). Three old chats are renamed `CLOSE - HeroGacha - ...`; the CLI cannot delete chats, the owner closes them. Week on the old account 99%.
+
 ## 1.47 is out (31 December, build 53)
 
 Out: ground markers in each hero's theme, Isveig's barrier as ice shards, the sword hand striking both ways (Lielle, Reinhart, Suyin), Mor's bow kept in one hand, Lin's new picture (`card-again`). Looked at in batch Unity only; not on a phone.
