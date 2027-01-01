@@ -59,7 +59,7 @@ public class Pose
 
 /// <summary>A blow as key poses: drawn back, on the way (may be missing), thrown. part: which body part hits. swing: the blow is swung and comes from 0 below, 90 our side, 180 above, -90 the far side; none: a straight one. back: the pose it comes home through (may be missing): a kick bends its knee again before the foot goes down, a flying knee lands on bent legs; with it the leg is also drawn up calmly before the blow and not torn up.</summary>
 public class Blow { public Pose coil, way, hit, back, wide; public Pose[] run; public int at;          // run: a captured blow played in place of the poses above, at: the one that counts (LinCapture.cs)
-    public Part part; public float? swing; public bool through; public enum Part { LeadHand, RearHand, LeadKnee, RearKnee, LeadFoot, RearFoot } }
+    public Part part; public float? swing; public bool through, own; public enum Part { LeadHand, RearHand, LeadKnee, RearKnee, LeadFoot, RearFoot } }
 
 /// <summary>All key poses. Drawn after what fighters do in Guilty Gear: hips very low, feet far apart, the chest wrung from one side to the other, one long line from the standing foot into the blow.</summary>
 public static partial class Poses
@@ -75,6 +75,7 @@ public static partial class Poses
         var coil = blade ? Turned(b.coil, 0, -8) : Turned(b.coil, -30, -20); coil.hip += blade ? new Vector2(-.13f, -.08f) : new Vector2(-.08f, -.06f); if (lead) { coil.lead.x -= draw; coil.lead.y -= .06f; } if (rear) { coil.rear.x -= draw; coil.rear.y -= .06f; }
         var hit = blade ? Turned(b.hit, 4, 3) : Turned(b.hit, 14, 10); hit.hip.x += .04f; var wide = blade ? Turned(hit, 12, 8) : Turned(hit, 34, 22); wide.hip += new Vector2(.05f, -.03f);          // a thrust stays in its line; only then the blade is torn out to the side
         if (b.through) return hard[b] = new Blow { coil = coil, way = b.way, hit = hit, back = b.back, wide = Turned(hit, 5, 4), part = b.part, swing = b.swing, through = true, run = b.run, at = b.at };          // a long shaft goes on straight: torn aside, its other half would go through her
+        if (b.own) return hard[b] = new Blow { coil = coil, way = b.way, hit = hit, back = b.back, wide = b.wide, part = b.part, swing = b.swing, own = true };          // the long sword has a follow through of its own, and a critical one ends there too
         Vector3 On(Vector3 v) => Quaternion.AngleAxis((blade ? -20 : -48) * side, Vector3.up) * v; if (blade && b.swing == null) wide.staff = Quaternion.AngleAxis(-32 * side, Vector3.up) * wide.staff;
         if (lead) { wide.lead = On(wide.lead).normalized * .97f; wide.leadElbow = On(wide.leadElbow); } if (rear) { wide.rear = On(wide.rear).normalized * .97f; wide.rearElbow = On(wide.rearElbow); }
         if (rear && !blade) { wide.twist -= side * 18; wide.rear = (Quaternion.AngleAxis(-20 * side, Vector3.up) * hit.rear + Vector3.down * .42f).normalized * .97f; }          // the back hand sweeps down across her, not away from us, where it looked like a raised arm

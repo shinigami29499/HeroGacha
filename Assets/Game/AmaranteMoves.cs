@@ -10,7 +10,7 @@ public static class AmaranteMoves
 
     /// <summary>The same pose for both sides.</summary>
     public readonly struct Two { public readonly Pose west, east; public Two(Pose west, Pose east) { this.west = west; this.east = east; } public Pose At(bool right) => right ? east : west; }
-    public readonly struct Hit { public readonly Blow west, east; public Hit(Blow west, Blow east) { this.west = west; this.east = east; west.part = Blow.Part.LeadHand; east.part = Blow.Part.RearHand; } public Blow At(bool right) => right ? east : west; }
+    public readonly struct Hit { public readonly Blow west, east; public Hit(Blow west, Blow east) { this.west = west; this.east = east; west.part = Blow.Part.LeadHand; east.part = Blow.Part.RearHand; west.own = east.own = west.wide != null; } public Blow At(bool right) => right ? east : west; }
 
     /// <summary>What the left hand does.</summary>
     enum Left { Grip, Free }
@@ -75,8 +75,8 @@ public static class AmaranteMoves
             new() { swing = -125, coil = W(Left.Grip, H(-.12f, .88f), -2, 38, -10, 28, P(-.06f, .36f, -.26f), P(-.6f, -.2f, -.8f), P(-.64f, .74f, -.22f), .28f, -.34f, 8),
                     way = W(Left.Grip, H(.04f, .84f), 4, 62, 2, 48, P(.56f, .34f, -.06f), P(.1f, -.7f, -.7f), P(.44f, .84f, -.32f), .42f, -.38f, 20),
                     hit = W(Left.Grip, H(.15f, .79f), 7, 74, 10, 78, P(.78f, -.28f, .30f), P(.1f, -1, -.3f), P(.93f, -.28f, -.16f), .52f, -.46f, 30),
-                    wide = W(Left.Grip, H(.18f, .69f), 12, 84, 20, 96, P(.46f, -.58f, .62f), P(.2f, -.9f, -.2f), P(.34f, -.46f, .82f), .52f, -.46f, 34) },
-            new() { swing = 125, coil = E(Left.Grip, H(-.12f, .88f), -2, 62, -10, 82, P(-.06f, .36f, .36f), P(-.8f, -.2f, .6f), P(-.66f, .74f, -.04f), .28f, -.34f, 8),
+                    wide = W(Left.Grip, H(.18f, .69f), 12, 80, 20, 84, P(.46f, -.56f, .58f), P(.2f, -.9f, -.2f), P(.34f, -.46f, .82f), .52f, -.46f, 34) },
+            new() { swing = 125, coil = E(Left.Grip, H(-.12f, .88f), -2, 62, -10, 82, P(-.02f, .08f, .40f), P(-.8f, -.2f, .6f), P(-.66f, .74f, -.04f), .28f, -.34f, 8),
                     way = E(Left.Grip, H(.04f, .84f), 4, 32, 2, 40, P(.56f, .34f, .26f), P(-.1f, -.7f, .7f), P(.50f, .86f, -.04f), .42f, -.38f, 20),
                     hit = E(Left.Grip, H(.15f, .79f), 7, 18, 10, 2, P(.82f, -.28f, .06f), P(-.1f, -1, .5f), P(.93f, -.28f, -.20f), .52f, -.46f, 30),
                     wide = E(Left.Grip, H(.18f, .69f), 12, 8, 20, -14, P(.50f, -.60f, -.36f), P(0, -.9f, .5f), P(.40f, -.46f, -.79f), .52f, -.46f, 34) }),
@@ -89,7 +89,7 @@ public static class AmaranteMoves
             new() { swing = -60, coil = E(Left.Grip, H(-.12f, .74f), 6, 14, 14, -4, P(.20f, -.60f, -.62f), P(.1f, -.8f, .4f), P(-.60f, -.06f, -.80f), .34f, -.38f, 18),
                     way = E(Left.Grip, H(.04f, .78f), 5, 36, 8, 28, P(.58f, -.48f, -.46f), P(0, -1, .4f), P(.42f, -.20f, -.88f), .46f, -.40f, 24),
                     hit = E(Left.Grip, H(.15f, .83f), 3, 56, 2, 66, P(.86f, -.02f, .14f), P(-.2f, -1, .5f), P(.93f, .16f, -.20f), .54f, -.46f, 30),
-                    wide = E(Left.Grip, H(.17f, .90f), -2, 64, -8, 84, P(.36f, .46f, .50f), P(-.2f, -.6f, .9f), P(-.10f, .94f, .22f), .54f, -.46f, 30) }),
+                    wide = E(Left.Grip, H(.17f, .90f), -2, 64, -8, 84, P(.62f, .30f, .44f), P(-.2f, -.6f, .9f), P(-.04f, .96f, .20f), .54f, -.46f, 30) }),
         /// <summary>From above with both hands, straight down the middle; the blade is laid back over her head, and she sinks under its weight.</summary>
         Down = new(
             new() { swing = 178, coil = W(Left.Grip, H(-.08f, .99f), -6, 54, -18, 54, P(.10f, .92f, .14f), P(.5f, .1f, -.8f), P(-.80f, .60f, -.04f), .24f, -.32f, 20),
@@ -113,12 +113,12 @@ public static class AmaranteMoves
         Drawn = new(
             new() { swing = -90, coil = W(Left.Grip, H(-.16f, .68f), 8, 32, 14, 20, P(.24f, .10f, -.16f), P(.2f, -1, -.6f), P(-.86f, .46f, -.22f), .36f, -.44f, 26),
                     way = W(Left.Grip, H(.06f, .73f), 7, 56, 10, 44, P(.52f, -.02f, -.44f), P(.2f, -.8f, -.7f), P(.10f, .10f, -.99f), .52f, -.50f, 34),
-                    hit = W(Left.Grip, H(.20f, .73f), 5, 78, 7, 90, P(.94f, -.04f, .20f), P(0, -1, -.5f), P(.96f, -.02f, -.24f), .66f, -.60f, 42),
-                    wide = W(Left.Grip, H(.20f, .68f), 6, 92, 8, 116, P(.34f, -.06f, .84f), P(.4f, -1, 0), P(-.34f, .06f, .94f), .66f, -.60f, 44) },
-            new() { swing = 90, coil = E(Left.Grip, H(-.16f, .68f), 8, 74, 14, 96, P(.14f, .10f, .34f), P(.1f, -1, .5f), P(-.86f, .48f, .02f), .36f, -.44f, 26),
+                    hit = W(Left.Grip, H(.20f, .73f), 5, 72, 7, 66, P(.80f, -.06f, .34f), P(0, -1, -.5f), P(.96f, -.02f, -.24f), .66f, -.60f, 42),
+                    wide = W(Left.Grip, H(.20f, .68f), 6, 88, 8, 98, P(.34f, -.20f, .76f), P(.4f, -1, 0), P(-.34f, .06f, .94f), .66f, -.60f, 44) },
+            new() { swing = 90, coil = E(Left.Grip, H(-.16f, .68f), 8, 74, 14, 96, P(.06f, -.10f, .40f), P(-.3f, -1, .5f), P(-.86f, .48f, .02f), .36f, -.44f, 26),
                     way = E(Left.Grip, H(.06f, .73f), 7, 46, 10, 48, P(.74f, -.02f, .50f), P(0, -.9f, .6f), P(.12f, .10f, .98f), .52f, -.50f, 34),
                     hit = E(Left.Grip, H(.20f, .73f), 5, 20, 7, 4, P(.96f, -.04f, .02f), P(-.1f, -1, .5f), P(.96f, -.02f, -.24f), .66f, -.60f, 42),
-                    wide = E(Left.Grip, H(.20f, .68f), 6, 6, 8, -22, P(.54f, -.06f, -.68f), P(.2f, -1, .3f), P(-.24f, .06f, -.97f), .66f, -.60f, 44) }),
+                    wide = E(Left.Grip, H(.20f, .68f), 6, 6, 8, -22, P(.58f, -.24f, -.62f), P(.2f, -1, .3f), P(-.24f, .06f, -.97f), .66f, -.60f, 44) }),
         /// <summary>Into a new target: low, the blade back beside her left hip, one cut in passing.</summary>
         Passes = new(
             new() { swing = 70, coil = W(Left.Grip, H(-.06f, .64f), 16, 74, 28, 84, P(-.04f, -.58f, .58f), P(-.2f, -.7f, .3f), P(-.84f, -.10f, .54f), .32f, -.42f, 34),
@@ -177,18 +177,18 @@ public static class AmaranteMoves
             W(Left.Grip, H(-.03f, .97f), -3, 58, -6, 56, P(.54f, -.12f, .12f), P(0, -.9f, -.5f), P(-.06f, .97f, -.24f), .20f, -.22f, 6),
             E(Left.Grip, H(-.03f, .97f), -3, 46, -6, 44, P(.54f, -.10f, .14f), P(-.1f, -.9f, .6f), P(-.06f, 1, .04f), .20f, -.22f, 6)),
         Waits = new(
-            W(Left.Grip, H(-.16f, .60f), 12, 34, 22, 20, P(-.12f, -.56f, -.44f), P(-.7f, -.3f, -.6f), P(-.95f, .06f, -.26f), .40f, -.50f, 30),
+            W(Left.Grip, H(-.16f, .60f), 8, 24, 12, 12, P(.06f, -.40f, -.14f), P(-.7f, -.3f, -.6f), P(-.95f, .06f, -.26f), .40f, -.50f, 30),
             E(Left.Grip, H(-.16f, .60f), 12, 72, 22, 90, P(-.10f, -.56f, .44f), P(-.8f, -.3f, .4f), P(-.98f, .06f, .10f), .40f, -.50f, 30)),
         /// <summary>Half round, through the whole line with stretched arms, and on until the blade is behind her other side.</summary>
         Half_ = new(
             W(Left.Grip, H(.04f, .66f), 8, 56, 12, 46, P(.50f, -.22f, -.46f), P(.2f, -.8f, -.7f), P(.16f, .02f, -.98f), .58f, -.58f, 40),
             E(Left.Grip, H(.04f, .66f), 8, 46, 12, 48, P(.72f, -.22f, .50f), P(0, -.9f, .6f), P(.16f, .02f, .98f), .58f, -.58f, 40)),
         Through = new(
-            W(Left.Grip, H(.22f, .68f), 5, 80, 6, 94, P(.94f, .06f, .20f), P(0, -1, -.5f), P(.96f, .08f, -.24f), .72f, -.66f, 46),
+            W(Left.Grip, H(.22f, .68f), 5, 74, 6, 68, P(.80f, .02f, .34f), P(0, -1, -.5f), P(.96f, .08f, -.24f), .72f, -.66f, 46),
             E(Left.Grip, H(.22f, .68f), 5, 18, 6, 0, P(.96f, .06f, .02f), P(-.1f, -1, .5f), P(.96f, .08f, -.24f), .72f, -.66f, 46)),
         Beyond = new(
-            W(Left.Grip, H(.22f, .62f), 6, 94, 6, 120, P(.30f, .10f, .84f), P(.4f, -1, 0), P(-.48f, .22f, .85f), .72f, -.66f, 48),
-            E(Left.Grip, H(.22f, .62f), 6, 4, 6, -26, P(.52f, .10f, -.68f), P(.2f, -1, .3f), P(-.36f, .22f, -.90f), .72f, -.66f, 48));
+            W(Left.Grip, H(.22f, .62f), 6, 90, 6, 100, P(.34f, -.14f, .76f), P(.4f, -1, 0), P(-.48f, .22f, .85f), .72f, -.66f, 48),
+            E(Left.Grip, H(.22f, .62f), 6, 4, 6, -26, P(.58f, -.18f, -.62f), P(.2f, -1, .3f), P(-.36f, .22f, -.90f), .72f, -.66f, 48));
 
     /// <summary>The parry, t seconds after the blow was turned aside.</summary>
     public static Pose Turns(Pose from, bool right, float t) => t < .20f ? Pose.Mix(from, Parries.At(right), S(-.01f, .045f, t)) : Pose.Mix(Parries.At(right), Stance.At(right), S(.20f, .42f, t));
