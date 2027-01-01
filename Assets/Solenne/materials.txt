@@ -9,3 +9,5 @@ N00_000_00_FaceEyeline_00_FACE=picture10.png
 N00_Solenne_SKIN=palette.png
 N00_Solenne_CLOTH=palette.png
 N00_Solenne_HAIR=palette.png
+N00_Solenne_VEIL_CLOTH=palette.png
+N00_Solenne_INNER_HAIR=palette.png

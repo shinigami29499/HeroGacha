@@ -18,7 +18,7 @@ The owner's sheet and card: `D:/AnimeArt/HeroGacha/work/mage-owner-2027-01-01/`.
 - In the run the simulator showed her bare hip up to the belt when the skirt swung back. The short white cloth under the skirt therefore now covers both hips and leaves free only the place where the sheet shows skin in the opening.
 - Build q was refused, because the game camera looked into the neckline. The builds r to v followed.
 - Build v was installed first. The lead asked for one more round on hair and face, and the builds w to za followed.
-- Build gi is installed in `Assets/Solenne/` since the sixth round, build gc in the fifth, build zf in the fourth and build za before it. The `.meta` files came with the merge in the third round.
+- Build hc is installed in `Assets/Solenne/` since the seventh round, build gi in the sixth, build gc in the fifth, build zf in the fourth and build za before it. The `.meta` files came with the merge in the third round.
 
 ## Third round: refused in Unity, her skirt opens over both legs
 
@@ -197,6 +197,51 @@ Numbers: 154,980 triangles grown, 85,408 in the fight, no open edges, 511 bones.
 - The check `coat` now also measures her feet. Pictures with the wide outline were looked at in idle and Attack 1 to both sides, in the run to the left, and in Attack 2, the knock-down and the throw up to the right.
 - **Still open:** in the knock-down a sleeve passes through the trunk and the arm for a few pictures. Where a hip or knee is bent sharply, a piece of the skirt still stretches to three and a half times its length for a moment.
 - Not checked: the game itself. The outline and the light have to be seen in Unity, because the pictures here only copy its look.
+
+## Seventh round: build hc
+
+The film of build gi showed two faults: the inner hair beside her arms was a flat brown slab, and the sleeves turned grey and metallic in flight. The branch `claude/model-152-solenne-in` with version 1.54 was merged first.
+
+**How the causes were found.** `look.py` in the work folder is a copy of the whole look of the game in Python: the hard step between light and shade, the depth shadow (`Under`), the lines at depth edges, the bright edges, the outline, and the 18 lights of `Weather.cs` and `Scenery.cs`. `buffers.py` gives it the pictures. Each part can be switched off alone. It showed both faults of build gi as in the film, only a little lighter. It leaves out the lamps, the bloom, the haze and the shadows of other things.
+
+- **The brown hair.** The paint was right: its peach is the colour of the sheet. The hair lies behind other hair, so it is nearly always in the shade, where the shade colour of the orange hair (.74, .60, .60) turns a pale peach into brown. Dark outlines between the strands did the rest.
+- **The metallic sleeves.** The cause was not the paint either. Light and shade have a hard edge, and the folds of flying cloth cross it again and again. The shade colour of the dress is right for its large areas but far too dark for such small patches.
+- **The cure.** The sleeves and the inner hair have materials of their own, `N00_Solenne_VEIL_CLOTH` and `N00_Solenne_INNER_HAIR`. In `Assets/Editor/Vrm.cs` they have a light shade colour and a thinner line. Only terms that name `_Solenne_VEIL_` and `_Solenne_INNER_` were added, so no other hero changes. `hero_base.py` can now take more materials from a builder (`OWN_KINDS`); without that word it works as before. `Assets/Solenne/materials.txt` names the two new materials and has to go along with the model.
+- **The slab** ends behind her shoulder now. In front of it hang seven loose curls on each side, which swing out and in and end at different heights.
+- **Sandals.** The crossed straps lie in front of their own outline, which had made the legs look dark brown in the film. From the side the upper crossing comes to more of a point. In front its lines are a little more bent for it.
+- **Choker.** It is painted a little brighter.
+
+### Scores of build hc, by eye against the sheet
+
+| Piece | Score | Build gi | What is still different |
+|---|---|---|---|
+| Face, eyes, smile | 89 | 89 | Not touched. The nose is flatter than drawn in profile. |
+| Fringe and side locks | 91 | 91 | The outlines between the locks are thicker than drawn. |
+| Crown, crown braid, knot | 90 | 90 | The strands are fainter than on the sheet. |
+| Front braids | 90 | 90 | They lie before the shoulder from the left side too, where the sheet shows none. |
+| Long hair from behind | 90 | 90 | The middle of the back is smoother than drawn. |
+| Long hair from the side | 90 | 90 | The outlines between the orange curls are dark. |
+| Long hair from the front | 90 | 89 | The sheet shows more pink beside the arms. |
+| Flower | 91 | 91 | From the front it turns further to the side. |
+| Choker, straps, pendant, rosettes | 89 | 89 | The engraving of the choker is faint. |
+| Top of the dress | 89 | 89 | Not touched. The folds are drawn, not modelled. |
+| Belt | 92 | 92 | The engraving is simpler. |
+| Skirt | 90 | 90 | The turned corner at the hem is only painted. |
+| Sleeves | 91 | 90 | The cloth is not really transparent. |
+| Bands on arms, wrists and thigh | 90 | 90 | No clear difference. |
+| Sandals | 89 | 88 | From the side the upper crossing is still rounder than drawn. |
+| Legs and feet | 91 | 91 | No clear difference. |
+
+The average is 90.1, after 89.9. With the faults seen in the film, build gi was worth less than its number.
+
+Numbers: 156,772 triangles grown, 86,720 in the fight, no open edges, 511 bones. The outlines cover each other by 0.887, 0.882, 0.883 and 0.896 (front, left, right, back).
+
+### Checks with build hc, without Unity
+
+- All results are the same as with build gi: `coat` 2 of 12 wrong (both the knock-down), `panel` no fault at 60 and 30 pictures a second, Reinhart and Lin exactly as before, `night` 43 and 23 wrong as before, `attacks 4` nothing wrong. `Tools/compile.sh` reports no error, in the editor code too.
+- The look was checked with the outline of the game: idle to the left and Attack 2 to the right under all 18 lights (with the build just before, ha, in the same colours), and with build hc idle, Attack 2 and the throw up to both sides and the run to the left in cloud, in full sun and at night.
+- **Still open:** in the knock-down a sleeve passes 5.9 cm through the trunk for a few pictures. In the falls the skirt cuts into a thigh in five pictures and stretches to three and a half times its length for a moment.
+- Not checked: the game itself. The two new materials are made when Unity imports the model again and the heroes are set up.
 
 ## What changed from build v to build za
 
