@@ -118,7 +118,7 @@ SHAFT = [(588, 28.0, 19.0, -10.5, 31.5), (600, 27.8, 17.9, -9.5, 30), (615, 27.4
 SHAFT = SHAFT[::-1]; _shaft = [even([Zy(r[0]) for r in SHAFT], [r[k] * PX for r in SHAFT]) for k in (1, 2, 3, 4)]
 def boot_top(a): a = turned(a); return Zy(590) - .040 * max(0, 1 - abs(a) / .36) ** 1.1          # the notch in front
 def shaft(s, z, a, off=0): x, r, f, b = (q(z) for q in _shaft); n, c = math.sin(a), math.cos(a); return L(s * (x + n * (r + off)), (f + b) / 2 - c * ((b - f) / 2 + off), z)
-FOOT = [(.0720, .0170, .0620, .0900), (.0660, .0245, .0580, .1080), (.0500, .0290, .0540, .1260), (.0300, .0300, .0500, .1330), (.0100, .0300, .0420, .1290), (-.0100, .0305, .0310, .1130), (-.0300, .0330, .0190, .0910), (-.0480, .0362, .0110, .0720), (-.0660, .0375, .0085, .0580), (-.0840, .0335, .0085, .0440), (-.1000, .0225, .0090, .0345), (-.1130, .0115, .0100, .0250), (-.1215, .0045, .0120, .0200)]
+FOOT = [(.0720, .0170, .0620, .0900), (.0660, .0245, .0580, .1080), (.0500, .0290, .0540, .1260), (.0300, .0300, .0500, .1330), (.0100, .0300, .0420, .1290), (-.0100, .0305, .0310, .1130), (-.0300, .0330, .0190, .0910), (-.0480, .0362, .0110, .0720), (-.0660, .0375, .0085, .0580), (-.0840, .0305, .0085, .0440), (-.1000, .0190, .0090, .0345), (-.1130, .0088, .0100, .0250), (-.1215, .0045, .0120, .0200)]
 YF = [-q[0] for q in FOOT]
 def foot(s, d, a, off=0):
     r, z0, z1 = (float(np.interp(-d, YF, [q[k] for q in FOOT])) for k in (1, 2, 3)); c, h = (z0 + z1) / 2, (z1 - z0) / 2; m_ = lambda v: math.copysign(abs(v) ** .84, v)
@@ -138,14 +138,14 @@ PIECES = [lock_("Hair_lock_front0", [(455, 205), (396, 360), (384, 490), (400, 6
           lock_("Hair_lock_front6", [(380, 255), (70, 460), (20, 660), (24, 820), (76, 920), (206, 1010)], [(440, 235), (190, 440), (160, 620), (150, 790), (160, 890), (214, 1010)], .0000)]
 def smooth_way(q, n): return flow([(x, 0, z) for x, z in q], n)
 def piece_grid(i, n, m):
-    _, e0, e1, off = PIECES[i]; q0, q1 = smooth_way(e0, n), smooth_way(e1, n); out_ = lambda i, t: (.0016 + off + .0020 * math.sin(math.pi * t) + .0360) * step(0, .22, i / (n - 1)) - .0360 - .0060 * step(.62, 1, i / (n - 1))
+    k_ = i; _, e0, e1, off = PIECES[i]; q0, q1 = smooth_way(e0, n), smooth_way(e1, n); out_ = lambda i, t: (.0016 + off + .0020 * math.sin(math.pi * t) + .0360) * step(0, .22, i / (n - 1)) - .0360 - (.0060 if k_ < 4 else .0025 if k_ == 4 else -.0010) * step(.62, 1, i / (n - 1))
     return [[fringe(float(a[0] + (b[0] - a[0]) * t), float(a[2] + (b[2] - a[2]) * t), out_(i, t)) for t in np.linspace(0, 1, m)] for i, (a, b) in enumerate(zip(q0, q1))]
 def on_crown(x, y, off=0): q = (x / CSIZE[0]) ** 2 + ((y - CROWN[1]) / (CSIZE[1] if y < CROWN[1] else CSIZE[2])) ** 2; return (x, y, float(CROWN[2] + CSIZE[3] * math.sqrt(max(0, 1 - q)) + off))
 CHAINS_ = {f"Hair_mane{i}": [mane(u, z) for z in MPZ] for i, u in enumerate(MU)}
 for n_, e0, e1, off_ in PIECES: CHAINS_[n_] = [fringe((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, .003) for a, b in ((e0[k], e1[k]) for k in (1, 3, 5))]
 # the plait at her left: along the temple over the ear, then down before her shoulder; tie and loose end
 def on_side(y, z, off): q = 1 - max(0, (z - CROWN[2]) / CSIZE[3]) ** 2 - ((y - CROWN[1]) / CSIZE[1 if y < CROWN[1] else 2]) ** 2; return (CSIZE[0] * math.sqrt(max(.01, q)) + off, y, z)          # a place on her left side
-TEMPLE = [on_side(y, z, o) for y, z, o in ((-.046, 1.504, -.016), (-.030, 1.490, -.001), (-.014, 1.470, .001), (.000, 1.450, .001), (.011, 1.430, .001), (.018, 1.411, .000))] + [(.0985, .0230, 1.3930)]
+TEMPLE = [on_side(y, z, o) for y, z, o in ((-.046, 1.504, -.016), (-.030, 1.490, -.001), (-.014, 1.470, .001), (.000, 1.450, .001), (.011, 1.430, .001), (.018, 1.411, .000))] + [(.0982, .0240, 1.3930), (.0968, .0260, 1.3820)]
 CHAINS_["Hair_braidL"] = [(.0975, .024, 1.390), (.0945, .030, 1.367), (.0890, .027, 1.345), (.0840, .020, 1.324), (.0800, .008, 1.303), (.0775, -.012, 1.282), (.0755, -.036, 1.263), (.0745, -.057, 1.245), (.0755, -.070, 1.224), (.0775, -.080, 1.202)]
 SIDE = dict(Hair_lock_longR2=[(-.0900, -.006, 1.440), (-.0985, -.014, 1.390), (-.0965, -.030, 1.335), (-.0885, -.056, 1.280), (-.0820, -.082, 1.235), (-.0735, -.100, 1.185)],          # the long one behind it that falls before her right shoulder
             Hair_lock_flick0=[(-.0880, -.018, 1.446), (-.1040, -.004, 1.4300), (-.1210, .014, 1.4185), (-.1390, .034, 1.4190)],          # the small flick at the temple
