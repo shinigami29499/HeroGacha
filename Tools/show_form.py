@@ -1,9 +1,11 @@
 """show_form.py : builds a hero and draws the body of the fight in real poses of the game, from the angle of its camera, and the head close up. To compare an old build with a new one.
-blender -b --factory-startup -P Tools/show_form.py -- <builder.py, of any version> <hero.vrm> <folder for the files> <folder for the pictures>"""
+blender -b --factory-startup -P Tools/show_form.py -- <builder.py> <hero.vrm> <folder for the files> <folder for the pictures> [female|male]"""
 import os, sys, math
-args_ = sys.argv[sys.argv.index("--") + 1:]; builder, source_, out_, pics = args_[:4]; me_ = os.path.dirname(os.path.abspath(__file__)); os.makedirs(pics, exist_ok=True); os.makedirs(out_, exist_ok=True)
+args_ = sys.argv[sys.argv.index("--") + 1:]; builder, source_, out_, pics = args_[:4]; standard = args_[4] if len(args_) > 4 else None
+if standard not in (None, "female", "male"): raise SystemExit("standard must be female or male")
+me_ = os.path.dirname(os.path.abspath(__file__)); os.makedirs(pics, exist_ok=True); os.makedirs(out_, exist_ok=True)
 sys.argv = sys.argv[:sys.argv.index("--") + 1] + [source_, out_] + (["-"] if os.path.basename(builder) in ("make_solenne.py", "make_evamor.py") else [])          # these two want to be told that they draw nothing
-g = {"__name__": "__main__", "__file__": os.path.abspath(builder)}
+g = {"__name__": "__main__", "__file__": os.path.abspath(builder), "STANDARD": standard}
 exec(compile(open(builder, encoding="utf-8").read(), builder, "exec"), g)
 if "drawn" not in g: exec(compile(open(os.path.join(me_, "hero_view.py"), encoding="utf-8").read(), "hero_view.py", "exec"), g)
 rest = g["REST"]; import mathutils; g["Quaternion"] = mathutils.Quaternion; g["here"] = me_
