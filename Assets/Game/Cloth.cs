@@ -357,7 +357,7 @@ public partial class Cloth : MonoBehaviour
     /// <summary>A long narrow panel, sewn on above and free on all other sides (Suyin): or a long open sleeve: silk that falls, trails in the air and glides round the legs by the shortest way, and that never gets longer than it is cut. In Swing() a leg that stepped across pulled such a panel to three times its length.</summary>
     static void Hang(Sheet s, float h, Vector3 wind)
     {
-        int n = s.now.Length, rows = s.rows; float keep = Mathf.Exp(-5.5f * h), firm = Mathf.Lerp(3, 22, Vector3.Dot(s.anchor.rotation * s.upward, Vector3.up) * 1.5f - .5f); bool wing = s.outward == null; var up = s.anchor.rotation * s.upward; var ahead = wing ? Vector3.down : s.anchor.rotation * s.outward[s.chains / 2]; Vector3 thigh = default;
+        int n = s.now.Length, rows = s.rows; float keep = Mathf.Exp(-5.5f * h); bool wing = s.outward == null; var up = s.anchor.rotation * s.upward; float lying = wing ? 0 : Mathf.Clamp01(1.2f - 1.6f * up.y) * .45f; Vector3 ahead = wing ? Vector3.down : s.anchor.rotation * s.outward[s.chains / 2], across = Vector3.Cross(up, ahead).normalized; Vector3 thigh = default;
         for (int k = 0; k < s.limbs.Length; k++)
         {
             // Where the cloth lies on a limb: on its side to the front (or the back), on top of a thigh that is raised towards the cloth, and on top of a shin that is folded under it.
@@ -367,8 +367,8 @@ public partial class Cloth : MonoBehaviour
         for (int i = 0; i < n; i++)
         {
             int row = i % rows; if (row == 0) { s.now[i] = s.last[i] = s.aim[i]; continue; }
-            var speed = Vector3.ClampMagnitude((s.now[i] - s.last[i]) * keep, 4 * h); s.last[i] = s.now[i]; float deep = row / (rows - 1f);
-            s.now[i] = Vector3.Lerp(s.now[i] + speed + (Vector3.down * 9.8f + wind * (.30f * deep)) * (h * h), s.aim[i], 1 - Mathf.Exp(-(wing ? .25f : firm / (row * row) + 1.0f) * h));
+            var speed = Vector3.ClampMagnitude((s.now[i] - s.last[i]) * keep, 4 * h); s.last[i] = s.now[i]; float deep = row / (rows - 1f); var home = s.aim[i]; if (!wing) foreach (var l in s.limbs) home += Round(home, l, .01f);          // home: where it hangs by its cut, but on a raised thigh and not in it
+            s.now[i] = Vector3.Lerp(s.now[i] + speed + (Vector3.down * 9.8f + wind * (.30f * deep)) * (h * h), home, 1 - Mathf.Exp(-(wing ? .25f : 22f / (row * row) + 1.0f) * h));
         }
         for (int turn = 0; turn < 6; turn++)
         {
@@ -386,6 +386,10 @@ public partial class Cloth : MonoBehaviour
             for (int i = 0; i < n; i++)
             {
                 int row = i % rows; if (row == 0) continue; if (s.now[i].y < .025f) s.now[i].y = .025f;
+                // A panel swings to the front and to the back; sideways it stays near its place, so it never slides off her lap.
+                if (!wing) { float aside = Vector3.Dot(s.now[i] - s.aim[i], across), may = .015f + .20f * (1 - lying * 1.4f) * row / (rows - 1f); if (Mathf.Abs(aside) > may) s.now[i] -= across * ((Mathf.Abs(aside) - may) * Mathf.Sign(aside)); }
+                // On her back the front panel stays over her lap and never falls up towards her chest.
+                if (lying > 0) { float short_ = Vector3.Dot(s.now[i] - s.now[i - row], up) + lying * (s.aim[i] - s.aim[i - row]).magnitude; if (short_ > 0) s.now[i] -= up * short_; }
                 // Both ends of a piece give way, or a raised arm threw the whole sleeve up over itself. A fold is round: every second row keeps its distance.
                 var d = s.now[i] - s.now[i - 1]; float far = d.magnitude; if (far > 1e-5f) { d *= (s.down[i] - far) / far; if (row == 1) s.now[i] += d; else { s.now[i] += d * .5f; s.now[i - 1] -= d * .5f; } }
                 if (row == 1) continue; d = s.now[i] - s.now[i - 2]; far = d.magnitude; float least = (s.down[i] + s.down[i - 1]) * .8f; if (far < 1e-5f || far >= least) continue;
