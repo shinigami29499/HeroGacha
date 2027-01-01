@@ -166,10 +166,10 @@ for s in (1, -1):
     scale_(s, [(.452, .0320), (.470, .0335), (.500, .0335), (.528, .0300)], 1.10, "steel", fore, bright, rim_colour="gold", thick=.0035)
 
 # ---------------------------------------------------------------- the pauldrons: a big dome of white steel over each shoulder with a gold edge, a gold cross, and a gold-edged flange that stands up beside the neck
-PH = [(-.050, .048), (-.030, .070), (.000, .086), (.040, .094), (.085, .088), (.130, .070), (.160, .042), (.176, .012)]          # along the arm: height of the dome over the axis
+PH = [(-.050, .040), (-.030, .058), (.000, .070), (.040, .074), (.085, .066), (.130, .050), (.160, .030), (.176, .008)]          # along the arm: height of the dome over the axis
 def pauldron_pt(s, fi, x, off=0):
     """fi: -1 at the front edge over the top to +1 at the back edge; x along the arm from the shoulder."""
-    h = float(np.interp(x, [p[0] for p in PH], [p[1] for p in PH])) + off; ry = .096 * (h / .094) ** .55 + off; th = fi * math.radians(118)
+    h = float(np.interp(x, [p[0] for p in PH], [p[1] for p in PH])) + off; ry = .102 * (h / .074) ** .35 + off; th = fi * math.radians(118)
     y, z = -math.sin(th) * ry, math.cos(th) * h; c, sn = math.cos(HALFWAY), math.sin(HALFWAY)
     return U((s * (SHO + x * c - z * sn), .022 + y, 1.215 + z * c + x * sn))
 for s in (1, -1):
@@ -185,7 +185,7 @@ for s in (1, -1):
     for a_, b_ in (((.075, -.05), (.075, .62)), ((.105, .16), (.040, .16))): line([pauldron_pt(s, a_[1] + (b_[1] - a_[1]) * t, a_[0] + (b_[0] - a_[0]) * t, .0026) for t in np.linspace(0, 1, 6)], .0058, "gold", shoulder, sides=4)
     for x, fi in ((.075, -.05), (.075, .62), (.105, .16), (.040, .16)): ball(pauldron_pt(s, fi, x, .0026), (.0085, .0085, .0085), "gold", shoulder, n=6, m=4)
     # the flange beside the neck
-    cols_ = np.linspace(-1, 1, 5); flg = [[U((s * (.110 + .050 * (1 - t) + .012 * (1 - abs(q)) * t), .014 - q * (.090 - .052 * t), 1.212 + .134 * t - .026 * abs(q) ** 1.5)) for q in cols_] for t in np.linspace(0, 1, 6)]
+    cols_ = np.linspace(-1, 1, 5); flg = [[U((s * (.108 + .060 * (1 - t) + .020 * (1 - abs(q)) * t), .014 - q * (.104 - .040 * t), 1.205 + .150 * t - .030 * abs(q) ** 1.5)) for q in cols_] for t in np.linspace(0, 1, 6)]
     first = len(V); slab(flg, .005, "steel", shoulder, edge="gold", edge_r=.0034)
     for i in range(6):
         for j in range(5): TONE[first + i * 5 + j] = .62 + .20 * (1 - i / 5) - .20 * abs(cols_[j]); TONE[first + (6 + i) * 5 + j] = .14
@@ -240,7 +240,7 @@ flour()
 # ---------------------------------------------------------------- the hips: steel plates over the outer front of the thighs, pointed below, gold along their edges
 def tasset_pt(s, q, t):
     """q: -1 towards the middle of the thigh, 1 to the side; t: 0 at the belt, 1 at the point."""
-    a = math.radians(-30 + 125 * (q + 1) / 2); zlow = .700 - .055 * max(0.0, 1 - abs(q + .1) / 1.1) ** 1.2; z = .862 + (zlow - .862) * t; R = .097 + .006 * t
+    a = math.radians(-30 + 125 * (q + 1) / 2); zlow = .700 - .055 * max(0.0, 1 - abs(q + .1) / 1.1) ** 1.2; z = .862 + (zlow - .862) * t; R = .097 + .024 * t ** 1.5
     return U((s * (.082 + math.sin(a) * R), -.004 - math.cos(a) * R, z))
 for s in (1, -1):
     k = "L" if s > 0 else "R"; w = leg(s); tw = there(lambda p, w=w: pelvis(p) if p[2] > .84 else w(p), "pelvis"); cols = np.linspace(-1, 1, 8 if LOW else 11); rows_t = np.linspace(0, 1, 6 if LOW else 8)
@@ -248,7 +248,7 @@ for s in (1, -1):
     for i in range(n_r):
         for j in range(n_c): TONE[first + i * n_c + j] = .62 + .30 * bump(cols[j], .3, .4) - .16 * abs(cols[j] - .3) - .12 * step(.7, 1, rows_t[i]); TONE[first + (n_r + i) * n_c + j] = .14
     line([g[0][j] for j in range(n_c)] + [g[i][-1] for i in range(1, n_r)] + [g[-1][j] for j in range(n_c - 2, -1, -1)] + [g[i][0] for i in range(n_r - 2, 0, -1)], .0038, "gold", tw, closed=True)
-    for i in (2, 4): line([g[i][j] for j in range(n_c)], .0014, "iron", tw)
+    for i in (2, 3, 4, 5): line([g[i][j] for j in range(n_c)], .0022, "gold" if i % 2 else "iron", tw)
 
 # ---------------------------------------------------------------- legs: black trousers, poleyns with a gold cross, three lames, greaves of white steel, gold at the ankle, sabatons of steel
 LN = 22 if LOW else 34; A = np.linspace(-math.pi, math.pi, LN, False); LEGX = .082
@@ -318,10 +318,12 @@ cloth(lambda u, v: cloak_pt(u, v, pleat(cloak_a(u, v), v)), np.linspace(0, 1, 14
 cw = on_sheet(lambda u, v: cloak_pt(u, v, .0), cloak_tie, UCs)
 def on_cloak(u, v, off=.004): return cloak_pt(u, v, off + pleat(cloak_a(u, v), v))
 # on the back: a gold cross on the short cape; at the hem two lines and a row of leaves
-for v in (.915, .920): line([on_cloak(u, v) for u in np.linspace(.04, .96, 40 if not LOW else 20)], .0030, "gold", cw)
-for i in range(16 if not LOW else 0):
-    u = .07 + .86 * i / 15; v = .96 - .018 * (i % 2); d = .032
-    line([on_cloak(u, .80), on_cloak(u + .004, .86), on_cloak(u, .895)], .0028, "gold", cw, sides=4)
+for v in (.900, .910, .920): line([on_cloak(u, v) for u in np.linspace(.03, .97, 48 if not LOW else 24)], .0042, "gold", cw)
+for i in range(22 if not LOW else 12):          # a row of small diamonds above the band, as on the sheet
+    u = .06 + .88 * i / (21 if not LOW else 11); line([on_cloak(u, .850), on_cloak(u + .012, .870), on_cloak(u, .890), on_cloak(u - .012, .870), on_cloak(u, .850)], .0028, "gold", cw, sides=4, closed=True)
+def leaf(u0, v0, du, dv, r=.0040): line([on_cloak(u0 + du * a, v0 + dv * b) for a, b in ((0, -1), (.5, -.3), (1, 0), (.5, .3), (0, 1), (-.5, .3), (-1, 0), (-.5, -.3))], r, "gold", cw, sides=4, closed=True)
+leaf(.5, .72, .030, .085); leaf(.5, .72, .085 * .42, .030)          # the star diamond in the middle of the hem, with a small one inside
+for u0, v0, s_ in ((.32, .79, .55), (.68, .79, .55), (.16, .76, .42), (.84, .76, .42)): leaf(u0, v0, .020 * s_ * 2, .062 * s_ * 1.5)          # leaves to both sides
 for side, k in ((1, "L"), (-1, "R")):
     us_m = np.linspace(0, 1, MANTLES); hang_m = hang(f"Mantle{k}", us_m, MROWS)
     def mantle_tie(u, v, p, hang_m=hang_m):
@@ -336,7 +338,7 @@ def back_tie(u, v, p):
     own = step(.0, .22, v); top_ = trunk(tuple(UCg(p))); out = {n: x_ * (1 - own) for n, x_ in top_.items()}
     for n, x_ in (hl_ if u < .5 else hr_)(1.0, v).items(): out[n] = out.get(n, 0) + x_ * own
     return best4(out)
-MB = lambda x, v, off=.005: mantle_pt(math.pi - math.asin(max(-1, min(1, x / (.105 + .215 * v ** .95)))), v, off)
+MB = lambda x, v, off=.005: mantle_pt(math.pi - math.asin(max(-1, min(1, x / (.124 + .170 * v ** .95)))), v, off)
 mw_back = on_sheet(lambda u, v: mantle_pt(math.pi + (.5 - u) * .5, v, 0), back_tie, UCs)
 for a_, b_ in (((0, .30), (0, .82)), ((-.052, .56), (.052, .56))): line([MB(a_[0] + (b_[0] - a_[0]) * t, a_[1] + (b_[1] - a_[1]) * t) for t in np.linspace(0, 1, 7)], .0052, "gold", mw_back, sides=4)
 for x, v in ((0, .30), (0, .82), (-.052, .56), (.052, .56)): ball(MB(x, v), (.0075, .0075, .0075), "gold", mw_back, n=6, m=4)
