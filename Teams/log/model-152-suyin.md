@@ -36,3 +36,19 @@ Branch `claude/model-152-suyin`. Builder: `Tools/make_suyin.py` with `suyin_shap
 
 - From the game camera the hat hides her face while she stands, runs and attacks. It is seen only when she is thrown or lies. The hat has its true size.
 - Her raised left hand goes through the brim of the hat when she stands facing left. That is a matter of the pose.
+
+## Round two (after the film of build f)
+
+### The hat, for whoever poses her hand
+
+- The hat has a bone of its own now: **`Hat`**, a child of `J_Bip_C_Head`. The straw hat, the knot of hair on top, the pin and both rings turn with it, and the blue bands (`Ribbon_hatL`, `Ribbon_hatR`) hang from it. At rest it sits as on the sheet, leaning back by 11 degrees.
+- The bone stands at the rear edge of the opening through which the knot comes: 6.2 cm behind the joint of the head and 16.3 cm above it. Tipped about the middle of the opening the hat cut into the crown from 13 degrees on; tipped about its rear edge it is still clear at 30.
+- **It is tipped back by 25 degrees in the fight.** The number is `Dangle.HatTip` in `Assets/Game/Dangle.cs`. Her eyes are seen from the camera of the game from 17 degrees on while she stands half turned to us, and from 25 on while she runs, because there she looks further away from us.
+- **Where the rim is with that tip**, measured from the joint of her head (`J_Bip_C_Head`) along the axes of the head, in centimetres of the fight body (to her left, ahead, up):
+  - a little left of the front (45 degrees round the brim): 16, 17, 23
+  - front left (60 degrees), where the hand lies on the card: **20, 13, 20**
+  - 75 degrees: 23, 9, 17
+  - straight to her left: 23, 4, 13
+  - the ring of the left band, behind her ear (117 degrees): 21, -5, 7
+- The rim is a round roll 1.4 cm thick. At the right side the same numbers hold with the other sign.
+- Any bone placed at `Hat` with the offsets at rest goes along when the number changes: from the bone to the front left rim at rest it is 20 to her left, 19 ahead and 5 down.

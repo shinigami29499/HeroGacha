@@ -114,6 +114,9 @@ public static class Vrm
         // Solenne's thin sleeves and the pale hair inside her orange hair: both lie in the shade of something nearly always. With the shade of the dress the sleeves turned grey like metal, with that of the orange hair the peach turned brown. Thin things, so their line is thin as well.
         if (Is("_Solenne_VEIL_")) { m.SetColor("_Shade", new Color(.95f, .92f, 1)); m.SetFloat("_Line", .5f); }
         if (Is("_Solenne_INNER_")) { m.SetColor("_Shade", new Color(.97f, .84f, .84f)); m.SetColor("_Tint", new Color(1.10f, 1, 1.14f)); m.SetFloat("_Line", .35f); m.SetFloat("_Shine", 0); }
+        // Suyin: her white dress and her sheer sleeves. With the shade of Lielle's cloth every white turned blue and violet in the evening light, and the sleeves were lilac. Green stands a little above blue, so the deep shade of Toon.shader is the warm one.
+        if (Is("_Assassin_WHITE_")) { m.SetColor("_Shade", new Color(.80f, .795f, .76f)); m.SetColor("_Tint", new Color(1, .995f, 1.01f)); }
+        if (Is("_Assassin_VEIL_")) { m.SetColor("_Shade", new Color(.90f, .87f, .835f)); m.SetColor("_Tint", new Color(1.01f, 1, 1)); m.SetFloat("_Line", .4f); }
         // Amarante: her dark hair takes only a fifth of the edge lights from behind, or the whole crown turns blonde when her head is turned to the camera; its shade stays close to its brown. Her white, red and gold are painted bright already, so the cloth is not lifted.
         if (Is("_Amarante_")) { if (hair) { if (m.HasProperty("_Backlight")) m.SetFloat("_Backlight", .2f); m.SetFloat("_Shine", .3f); m.SetColor("_Shade", new Color(.80f, .70f, .72f)); } else if (Is("CLOTH")) { m.SetColor("_Tint", new Color(.95f, .97f, 1.06f)); m.SetColor("_Shade", new Color(.64f, .59f, .76f)); } }
         // The Unquiet wear painted colours, not the dark look with cracks. Their one light is the brightest spot: _Lamp makes it glow (Toon.shader, VFX lead), the rim stays below it.
