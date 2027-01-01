@@ -33,7 +33,7 @@ if who in ("severine", "isveig", "nashira", "reinhart"):          # a short soft
 if who == "red": lay(layer(lambda ink: stroke(ink, [(501, 660), (511, 667), (521, 660)], 6)) * .75, (196, 128, 118))          # Lin: only a small mark for the nose (owner's drawing, 30 December 2026)
 lay(layer(lambda ink: stroke(ink, [(494, 806), (511, 810), (528, 806)], 5)) * .8, (226, 178, 168))      # only a breath of shade under the lip
 # the chin's shade is thrown by the game itself (Toon.shader, Under); the bangs lie too close to the forehead for that, so theirs is painted, with a hard edge (soft, it showed as pink smudges)
-if who == "red":          # one band along the hairline, at most a fifth of the forehead, a few large points, warm and not pink (Design lead, 30 December 2026); nothing of it comes near an eye
-    under_ = [(215, 440), (275, 395), (300, 418), (345, 345), (415, 278), (448, 296), (500, 220), (565, 285), (595, 308), (628, 292), (690, 350), (730, 418), (750, 390), (810, 450), (800, 330), (660, 220), (500, 90), (340, 230), (220, 360)]
-    lay(layer(lambda ink: ink.polygon([(x * k * R, y * k * R) for x, y in under_], 255)), (236, 203, 186))
+if who == "red":          # the whole forehead down to just above the brows, with a few points, warm and not pink; nothing of it comes near an eye. Only a band at the hairline left the skin bright in the small gaps between the tips of the new fringe: from the camera of the game it looked like a row of white beads (film of 1 January 2027)
+    under_ = [(200, 474), (250, 452), (276, 476), (330, 446), (360, 470), (415, 444), (442, 470), (490, 452), (511, 472), (560, 450), (586, 470), (640, 446), (668, 470), (715, 448), (746, 476), (775, 452), (824, 474), (824, 330), (660, 150), (511, 60), (360, 150), (200, 330)]
+    lay(layer(lambda ink: ink.polygon([(x * k * R, y * k * R) for x, y in under_], 255)), (226, 184, 166))
 Image.fromarray(p).save(out)
