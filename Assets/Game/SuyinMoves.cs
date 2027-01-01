@@ -34,6 +34,52 @@ public static class SuyinMoves
     /// <summary>How she stands. low: the lower end of her breathing; since: seconds since her last blow.</summary>
     public static Pose Ready(bool right, bool low, float since) { var calm = (low ? Low : Stance).At(right); return since > .95f ? calm : Pose.Mix(Guard.At(right), calm, S(.45f, .95f, since)); }
 
+    // ---------------------------------------------------------------- what is done to her
+
+    public static readonly Two
+        /// <summary>A blow from the front: the breast gives way, the front foot slides, both hands go out to the sides, away from the hat, and the blade stays low between her and the enemy.</summary>
+        Struck = new(
+            But(Stance.west, p => { p.hold = 0; p.hip = H(-.17f, .84f); p.pelvis = -8; p.chest = -22; p.twist = 50; p.lead = W_(50, .66f, -.46f, .34f); p.leadElbow = W_(50, .6f, -.5f, -.8f); p.staff = P(.92f, -.10f, -.30f).normalized; p.rear = W_(50, -.74f, -.40f, .34f); p.rearElbow = W_(50, -.9f, -.5f, -.5f); p.leadFoot.x = .30f; p.rearFoot.x = -.40f; p.leadHeel = -12; p.rearHeel = 10; }),
+            But(Stance.east, p => { p.hold = 0; p.hip = H(-.17f, .84f); p.pelvis = -8; p.chest = -22; p.twist = 34; p.rear = E_(34, .66f, -.46f, .34f); p.rearElbow = E_(34, .6f, -.5f, -.8f); p.staff = P(.92f, -.10f, .26f).normalized; p.lead = E_(34, -.74f, -.40f, .34f); p.leadElbow = E_(34, -.9f, -.5f, -.5f); p.leadFoot.x = .30f; p.rearFoot.x = -.40f; p.leadHeel = -12; p.rearHeel = 10; })),
+        /// <summary>Into the belly: she folds over it, the left hand beside her knee.</summary>
+        Folded = new(
+            But(Stance.west, p => { p.hold = 0; p.hip = H(-.20f, .76f); p.pelvis = 14; p.chest = 32; p.twist = 52; p.lead = W_(52, .58f, -.62f, .36f); p.leadElbow = W_(52, .8f, -.2f, -.7f); p.staff = P(.96f, -.10f, -.20f).normalized; p.rear = W_(52, -.62f, -.62f, .30f); p.rearElbow = W_(52, -1, .1f, -.3f); p.leadFoot.x = .32f; p.rearFoot.x = -.38f; p.rearHeel = 22; }),
+            But(Stance.east, p => { p.hold = 0; p.hip = H(-.20f, .76f); p.pelvis = 14; p.chest = 32; p.twist = 36; p.rear = E_(36, .58f, -.62f, .36f); p.rearElbow = E_(36, .8f, -.2f, -.7f); p.staff = P(.96f, -.10f, .20f).normalized; p.lead = E_(36, -.62f, -.62f, .30f); p.leadElbow = E_(36, -1, .1f, -.3f); p.leadFoot.x = .32f; p.rearFoot.x = -.38f; p.rearHeel = 22; })),
+        /// <summary>She has caught herself: low on the back leg, already behind her blade again.</summary>
+        Totters = new(
+            But(Guard.west, p => { p.hip = H(-.12f, .74f); p.pelvis = 6; p.chest = 12; p.lead = W_(66, .62f, -.52f, .20f); p.staff = P(.98f, -.10f, -.14f).normalized; p.rear = W_(66, -.60f, -.58f, .22f); p.rearFoot.x = -.42f; p.rearHeel = 22; p.leadHeel = 8; }),
+            But(Guard.east, p => { p.hip = H(-.12f, .74f); p.pelvis = 6; p.chest = 12; p.rear = E_(42, .44f, -.56f, .46f); p.staff = P(.98f, -.10f, .12f).normalized; p.lead = E_(42, -.60f, -.58f, .22f); p.rearFoot.x = -.42f; p.rearHeel = 22; p.leadHeel = 8; }));
+
+    /// <summary>A pose off her feet, told once for both sides: z of the hands and of the blade counts to her right. sword: her right hand, free: her left one; near, far: the front and the back foot, from the hip joint or, with floor 1, from the spot on the floor.</summary>
+    static Pose Off(bool right, float x, float y, float pelvis, float turn, float chest, float twist, Vector3 sword, Vector3 swordElbow, Vector3 blade, Vector3 free, Vector3 freeElbow, Vector3 near, Vector3 far, Vector3 nearKnee, Vector3 farKnee, float floor = 0)
+    {
+        float s = right ? 1 : -1; Vector3 N(Vector3 v) => new(v.x, v.y, v.z * s); var p = new Pose { hip = H(x, y), pelvis = pelvis, turn = turn, chest = chest, twist = twist, staff = N(blade).normalized, aim = 1, open = .7f, leadFoot = near, rearFoot = far, leadKnee = nearKnee, rearKnee = farKnee, leadFree = 1 - floor, rearFree = 1 - floor, leadHeel = floor > 0 ? 0 : 24, rearHeel = floor > 0 ? 0 : 30 };
+        if (right) { p.rear = N(sword); p.rearElbow = N(swordElbow); p.lead = N(free); p.leadElbow = N(freeElbow); } else { p.lead = N(sword); p.leadElbow = N(swordElbow); p.rear = N(free); p.rearElbow = N(freeElbow); } return p;
+    }
+
+    /// <summary>Knocked off her feet she does not fly with arms and legs in the air: she draws herself together, comes down on her hip and her left forearm and does not lie with the back of her head on the floor, for the hat's sake. Her sword hand comes down beside her, the blade flat on the floor towards the enemy. From there the left hand pushes her up into a low crouch behind the point.</summary>
+    static Tumble.Falling Fall_(bool right) => new()
+    {
+        lies = new(30, 30, 0), rests = new(18, 30, 16),
+        swim = But(Totters.At(right), p => { p.hip = H(-.04f, .76f); p.chest = 18; p.leadFoot.x = .28f; p.rearFoot.x = -.30f; p.rearHeel = p.leadHeel = 0; p.staff = P(.86f, -.46f, right ? .22f : -.22f).normalized; }),
+        hurled = Off(right, -.26f, .66f, -20, 40, -12, 32, P(.66f, -.30f, .52f), P(-.3f, -.6f, 1), P(.90f, .10f, .40f), P(.50f, -.20f, -.66f), P(-.3f, -.5f, -1), P(.62f, -.58f, .02f), P(.34f, -.78f, .14f), P(1, .6f, .1f), P(1, .5f, .4f)),
+        arched = Off(right, -.22f, .42f, -50, 34, -46, 26, P(.56f, -.20f, .66f), P(-.3f, -.5f, 1), P(.88f, .20f, .44f), P(-.06f, -.66f, -.56f), P(-.8f, -.3f, -.8f), P(.66f, -.16f, .02f), P(.48f, -.46f, .16f), P(.6f, 1, .1f), P(.8f, .8f, .4f)),
+        topples = Off(right, -.16f, .22f, -66, 30, -52, 22, P(.60f, -.50f, .50f), P(-.3f, -.3f, 1), P(.94f, .04f, .34f), P(-.02f, -.82f, -.36f), P(-.9f, -.5f, -.5f), P(.52f, .34f, .02f), P(.66f, .10f, .14f), P(.3f, 1, .1f), P(.3f, 1, .4f)),
+        flat = Off(right, -.16f, .02f, -66, 30, -54, 22, P(.56f, -.62f, .48f), P(-.3f, .1f, 1), P(.96f, 0, .28f), P(.10f, -.66f, -.30f), P(-.9f, -.7f, -.4f), P(.58f, -.04f, .02f), P(.92f, -.06f, .16f), P(.2f, 1, .1f), P(.2f, 1, .5f)),
+        prop = Off(right, -.18f, .12f, -28, 34, -10, 28, P(.60f, -.56f, .46f), P(-.3f, -.1f, 1), P(.98f, .02f, .18f), P(-.05f, -.72f, -.66f), P(-.6f, -.2f, -1), P(.42f, 0, -.04f), P(.10f, 0, .16f), P(.6f, 1, .1f), P(.7f, .5f, .7f), 1),
+        push = But(Crouch.At(right), p => { p.hip = H(-.10f, .46f); p.pelvis = 20; p.chest = 30; p.leadFoot.x = .36f; p.rearFoot.x = -.40f; p.rearHeel = 44; }),
+        dead = Off(right, -.16f, 0, -84, 78, -80, 82, P(-.10f, right ? .04f : -.50f, right ? .80f : -.60f), P(.2f, -.4f, right ? 1 : -1), P(.9f, 0, .4f), P(.20f, right ? -.46f : .04f, right ? .56f : -.74f), P(.3f, .2f, right ? 1 : -1), P(.70f, -.04f, .28f), P(.86f, -.04f, .02f), P(.3f, .2f, 1), P(.3f, .3f, 1))
+    };
+    static Tumble.Falling fallsWest, fallsEast;
+    public static Tumble.Falling Falls(bool right) => right ? fallsEast ??= Fall_(true) : fallsWest ??= Fall_(false);
+
+    /// <summary>Thrown up and down again on her feet: she rises with the legs together, draws the knees up at the top and comes down in a crouch. The arms stay below the hat, the blade to her right.</summary>
+    static Pose Lift_(bool right) => Off(right, .02f, .94f, -10, 44, -18, 36, P(.34f, -.70f, .54f), P(-.5f, -.4f, 1), P(.84f, -.34f, .44f), P(.10f, -.70f, -.62f), P(-.5f, -.4f, -1), P(.02f, -.94f, .02f), P(-.26f, -.84f, .12f), P(1, 0, .2f), P(1, -.2f, .5f));
+    static Pose Float_(bool right) => Off(right, -.06f, .92f, -18, 40, -4, 32, P(.44f, -.50f, .64f), P(-.4f, -.4f, 1), P(.88f, -.10f, .46f), P(.24f, -.50f, -.72f), P(-.4f, -.4f, -1), P(.50f, -.50f, .02f), P(.16f, -.62f, .18f), P(1, .6f, .1f), P(1, .4f, .5f));
+    static Pose Land_(bool right) => Off(right, 0, .92f, 6, 44, 14, 36, P(.48f, -.48f, .56f), P(-.4f, -.4f, 1), P(.92f, -.08f, .36f), P(.20f, -.56f, -.66f), P(-.4f, -.4f, -1), P(.28f, -.88f, -.02f), P(-.26f, -.84f, .12f), P(1, .2f, .2f), P(1, .1f, .6f));
+    static readonly Two Lifted = new(Lift_(false), Lift_(true)), Floats = new(Float_(false), Float_(true)), Lands = new(Land_(false), Land_(true));
+    public static Pose Airs(bool right, float fall) => Pose.Mix(Floats.At(right), (fall > 0 ? Lifted : Lands).At(right), S(0, 3, Mathf.Abs(fall)));
+
     /// <summary>The dash: Lielle's flat one behind the point, but the left hand stays at the scabbard, and the sword runs outside her shoulder, so that it comes up past the rim.</summary>
     public static readonly Two
         Crouch = new(

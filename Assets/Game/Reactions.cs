@@ -41,11 +41,11 @@ public partial class Fighter
         if (Unmovable || Downed || Borne) what = Reaction.None; else if (this is Foe { Heavyset: true } && what > Reaction.Pull) { what = Reaction.Push; way = Vector3.ClampMagnitude(way, .6f); }
         if (what != Reaction.None && (what < Moving || what == Reaction.Launch && Airborne)) what = Reaction.None;
         Reacted?.Invoke(this, asked, wanted, what, stun); if (what == Reaction.None && !stun) return false;
-        var speed = push; if (stun) Daze_(great); else { Cancel(); worn = 0; this.stun = Mathf.Max(this.stun, what >= Reaction.Throw ? .5f : Defence.Mini); freeze = Mathf.Max(freeze, .06f); if (!Dizzy) { current = null; Play("react", .03f, .0001f); hurting = 0; pose = Poses.Reel; } }
+        var speed = push; if (stun) Daze_(great); else { Cancel(); worn = 0; this.stun = Mathf.Max(this.stun, what >= Reaction.Throw ? .5f : Defence.Mini); freeze = Mathf.Max(freeze, .06f); if (!Dizzy) { current = null; Play("react", .03f, .0001f); hurting = 0; pose = Jolted; } }
         push = speed; if (what == Reaction.None) return true; push = Flat(way) * Carry_;
         switch (what)
         {
-            case Reaction.Pull: Face(way); if (!Dizzy) pose = Poses.Towed; break;
+            case Reaction.Pull: Face(way); if (!Dizzy) pose = Towed_; break;
             case Reaction.Throw: knocked = true; Face(-way); break;
             case Reaction.Launch: launch = Upwards; flying = bounced = true; break;          // comes down on the feet
             case Reaction.Slam: push = Vector3.zero; throwing = false; high_ = 0; tossUp = 0; tossed = tossTime = Flatten; tossFrom = tossTo = Flat(transform.position); Fx.Dust(transform.position, Vector3.zero, 8); break;
@@ -57,7 +57,7 @@ public partial class Fighter
     void Daze_(bool great)
     {
         if (!Dizzy) { Texts.Say(this, Texts.Stun, Texts.Dazed); dizzy = dazed = Defence.Held; } else if (great && dizzy < Defence.Held) dizzy = dazed = Defence.Held;
-        breath = 0; Cancel(); worn = 0; steady = Toughness.steady; stun = Mathf.Max(stun, dizzy); freeze = .1f; current = null; Play("react", .03f, .0001f); hurting = 0; pose = Poses.Reel; Fx.Stars(this);
+        breath = 0; Cancel(); worn = 0; steady = Toughness.steady; stun = Mathf.Max(stun, dizzy); freeze = .1f; current = null; Play("react", .03f, .0001f); hurting = 0; pose = Jolted; Fx.Stars(this);
     }
 
     /// <summary>Every picture: the clocks of stun, breath and immunity. Nobody spends a stun in the air.</summary>
