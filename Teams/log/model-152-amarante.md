@@ -92,7 +92,7 @@ The Model lead filmed build k6 in Unity. Two faults came first, the dark specks 
 
 **Why there were dark specks.** They were real and not an effect of Blender, as the third round had guessed. The card that carries the brow lay directly on the skin. With the angry brow and the angry eye both near full strength, parts of the card sank into the skin, and its inner end showed as a dot. With only that card hidden, the specks were gone. `brows_off()` in `make_amarante.py` now holds the card 1.4 mm further out, in the resting face and in every expression. Seven strengths of the brow (0 to 1.25) were measured against seven of the eye (0 to 1.15). In all 49 mixes the card stands at least 1.01 mm in front of the skin.
 
-**Why half of the crown was light when she faced right.** Every battle place has its own sun, and the normals of build k6 suited only one of them. The edge light of `Toon.shader` then fell on one half of the crown. The normals of both halves now point to their own side and half backwards. They were chosen by a search over the 18 suns of `Scenery.cs` and `Weather.cs`. The shader and the other heroes are unchanged.
+**Why half of the crown was light when she faced right.** Every battle place has its own sun, and the normals of build k6 did not suit all of them. The edge light of `Toon.shader` then fell on one half of the crown. The normals of both halves now point to their own side and half backwards. They were chosen by a search over the 18 suns of `Scenery.cs` and `Weather.cs`. The shader and the other heroes are unchanged.
 
 **What changed besides.**
 
@@ -104,7 +104,7 @@ The Model lead filmed build k6 in Unity. Two faults came first, the dark specks 
 - Cuffs, gloves and coat: flared cuffs with a vine, straight ends on the gloves, a red band around the whole wrist, a wrist guard with a waist, and a vine with leaves along the front edge of the coat.
 - The bow and the bun were not changed. The fringe only became a little lighter.
 
-**Scores against the sheet, judged by eye by the one who built her.** Nobody else has looked yet. The number in brackets is build k6. Crown 89 (88), fringe 88 (88), temple plait 91 (91), face 91 (90), long hair 87 (86), bun and bow 86 (86), blouse with emblem and collar 91 (91), shoulder plates 88 (85), cape sleeves 89 (87), sleeves and cuffs 90 (88), gloves and guards 88 (88), sash and belts 89 (89), hip knot 90 (90), apron 92 (92), coat 90 (89), fur 84 (81), lace shorts 89 (87), stockings 92 (92), boots 88 (88), sword 90 (90). Ten of the twenty are still below the goal of 90.
+**Scores against the sheet, judged by eye by the one who built her.** Nobody else has looked yet. The number in brackets is build k6. Crown 89 (88), fringe 88 (88), temple plait 91 (91), face 91 (90), long hair 87 (86), bun and bow 86 (86), blouse with emblem and collar 91 (91), shoulder plates 88 (85), cape sleeves 89 (87), sleeves and cuffs 90 (88), gloves and guards 88 (88), sash and belts 89 (89), hip knot 90 (90), apron 92 (92), coat 90 (89), fur 84 (81), lace shorts 89 (87), stockings 92 (92), boots 88 (88), sword 90 (90). Eleven of the twenty are still below the goal of 90.
 
 **What still differs from the sheet.**
 
