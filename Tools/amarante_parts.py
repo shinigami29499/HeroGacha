@@ -46,7 +46,9 @@ hips_ = there(pelvis, "trunk"); SB = lambda a, v: spot_in("shorts", (turned(a) +
 ZH = [1.060, 1.030, 1.00, .975, .950, .925, .900, .880, .860, .840, .820, .800, .788, .778, .769, .763, .760]
 surface([[(lambda p: p if z > .78 else around(z, a, -.014 * (.78 - z) / .02))(around(z, a, .0012)) for a in ANGLES] for z in ZH], "lace", hips_, lambda i, j: .42); k0 = len(V) - len(ZH) * ROUND - 2
 for i, z in enumerate(ZH):
-    for j, a in enumerate(ANGLES): SPOT[k0 + i * ROUND + j] = SB(a, .30 + .65 * (z - .75) / .31)
+    for j, a in enumerate(ANGLES):
+        SPOT[k0 + i * ROUND + j] = SB(a, .34 + .61 * (z - .75) / .31)
+        if z < .83: SMOOTHED[k0 + i * ROUND + j] = tuple(Vector((math.sin(a), -math.cos(a), 0)).normalized())
 # collar: open in front in a small notch, a little higher behind
 def neck(t, a, off=0):
     b = (1 - math.cos(a)) / 2; top = .0430 - .0300 * max(0, 1 - abs(turned(a)) / .26) ** .9 - .004 * b; rx, f, k = .0440 - .0060 * t + off, -.0375 + .0105 * t - off, .0490 - .0040 * t + off; return T(math.sin(a) * rx, (f + k) / 2 - math.cos(a) * (k - f) / 2, 1.2480 + .0160 * b + top * t)
@@ -132,8 +134,8 @@ for s in (1, -1):
         """A place on the roll and the way out of it."""
         w_ = min(1, max(0, w)); c, o, along_, big = hem_frame(w_); end = math.sqrt(max(.16, 1 - max(0, abs(2 * w_ - 1) - .92) / .085)); n = o * math.cos(g_a) * .72 - np.array((0, 0, 1)) * math.sin(g_a); n = n / np.linalg.norm(n); return c + along_ * (w - w_) * .8 + o * math.cos(g_a) * big * end * .70 * lift - np.array((0, 0, 1)) * math.sin(g_a) * big * end * .86 * lift, n, o, along_, w_
     for i, w in enumerate(np.linspace(-.014, 1.014, K_)):
-        r = []; tt = []; bump = 1 + .05 * math.sin(i * 1.9) + .05 * math.sin(i * .83 + 1)
-        for k in range(M_): g_a = math.tau * k / M_; p, n, o, along_, w_ = on_roll(w, g_a, bump + .04 * math.sin(2.3 * i + 2 * k)); r.append(G(*p)); ways_.append((o, n)); tt.append(min(.97, .80 + .12 * math.cos(g_a) - .26 * max(0, math.sin(g_a)) + .05 * math.sin(1.7 * i + 2.1 * k)))
+        r = []; tt = []; bump = 1 + .05 * math.sin(i * 1.9) + .05 * math.sin(i * .83 + 1); far_i = i * 96 / (K_ - 1)
+        for k in range(M_): g_a = math.tau * k / M_; p, n, o, along_, w_ = on_roll(w, g_a, bump + .04 * math.sin(2.3 * i + 2 * k)); r.append(G(*p)); streak = math.sin(far_i * 1.45 + .55 * k + 1.3 * math.sin(far_i * .31)) + .5 * math.sin(far_i * 2.6 - .4 * k); ways_.append((o * .8 + along_ * .62 * streak, n + along_ * .5 * streak)); tt.append(min(.97, .80 + .12 * math.cos(g_a) - .26 * max(0, math.sin(g_a)) + .09 * streak))
         rings.append(r); tints.append(tt); ties_ += [tie_coat(s, w_, 1, None)] * M_
     it = iter(ties_ + [ties_[0], ties_[-1]]); tie = lambda p: next(it); tie.region = small_skirt; first = len(V); loft(rings, "fur", tie); tone(first, [M_] * K_, lambda i, u: tints[i][int(u * M_ + .5) % M_])
     if len(V) > first: e0, e1 = on_roll(-.014, 0), on_roll(1.014, 0); furry(first, ways_ + [(e0[2], -e0[3]), (e1[2], e1[3])])
@@ -152,12 +154,12 @@ for s in (1, -1):
     def tufts(n, g0, g1, l0, l1, w0, w1, lean, rise, t0, t1, drop=.30):
         n = int(n * many); big_ = 1 if many == 1 else 1.35
         for i in range(n): tuft((i + R(.1, .9)) / n, R(g0, g1), R(l0, l1) * R(.7, 1), R(w0, w1) * big_, R(-lean, lean), R(*rise), R(*t0), R(*t1), drop)
-    tufts(54, .90, 1.60, .014, .029, .0070, .0105, .70, (.40, .85), (.60, .75), (.42, .62), .15)          # the lower edge, in shade
-    tufts(28, 1.70, 2.50, .012, .024, .0065, .0095, .60, (.35, .70), (.50, .65), (.35, .50), .20)          # seen from inside
-    tufts(50, .00, .80, .016, .030, .0065, .0100, .60, (.06, .26), (.93, .98), (.86, .98), .15)          # over the middle, white
-    tufts(54, -1.20, -.35, .010, .021, .0055, .0085, .70, (.25, .60), (.92, .98), (.86, .98), -.10)          # the upper edge
+    tufts(54, .90, 1.60, .012, .024, .0082, .0120, .60, (.40, .85), (.60, .75), (.42, .62), .15)          # the lower edge, in shade
+    tufts(28, 1.70, 2.50, .010, .020, .0078, .0110, .50, (.35, .70), (.50, .65), (.35, .50), .20)          # seen from inside
+    tufts(50, .00, .80, .014, .025, .0080, .0118, .55, (.06, .26), (.82, .92), (.74, .90), .15)          # over the middle, white
+    tufts(60, -1.25, -.45, .013, .023, .0066, .0098, .60, (.20, .50), (.92, .98), (.86, .98), -.10)          # the upper edge
     for e in (0, 1):          # both ends: a fan of tufts to all sides
-        for i in range(9 if LOW else 19): g_a = -1.2 + 3.2 * i / (8 if LOW else 18) + R(-.15, .15); tuft(e + (.012 - .024 * e) * R(0, 2.2), g_a, R(.012, .025), R(.0062, .0092), (1 if e else -1) * R(.4, 1.1), R(.35, .8), R(.75, .95), (.9 if g_a < .6 else .55) * R(.9, 1.05), .12)
+        for i in range(9 if LOW else 19): g_a = -1.2 + 3.2 * i / (8 if LOW else 18) + R(-.15, .15); tuft(e + (.012 - .024 * e) * R(0, 2.2), g_a, R(.010, .019), R(.0074, .0105), (1 if e else -1) * R(.4, 1.1), R(.35, .8), R(.75, .95), (.9 if g_a < .6 else .55) * R(.9, 1.05), .12)
 def tie_apron(u, v, p):
     own = step(.02, .16, v); got = {b: x * (1 - own) for b, x in pelvis(p).items()} if own < 1 else {}; c = min(ACHAINS - 1, max(0, (2 * u - 1 + .88) / 1.76 * (ACHAINS - 1))); i = min(ACHAINS - 2, int(c)); x = c - i; t = max(0, v) * AROWS - .5; r = max(0, min(AROWS - 1, math.floor(t))); y = min(1, max(0, t - r)); n = min(r + 1, AROWS - 1)
     for a, q in ((i, 1 - x), (i + 1, x)):
@@ -183,8 +185,10 @@ for s, k in ((1, "L"), (-1, "R")):
     w = leg(s); k_leg = len(V); rings_on([[limb(s, z, a, -.010 * step(.780, .812, z)) for a in AL] for z in ZL], [[on_leg(a, z) for a in AL] for z in ZL], "skin", w, "SKIN")
     if len(V) > k_leg: SMOOTHED.update({k_leg + i * N_ + j: tuple(Vector((s * 1.9 * math.sin(a), -math.cos(a), 0)).normalized()) for i, z in enumerate(ZL) if z < Zy(440) for j, a in enumerate(AL)})          # the stockings face the side they lie on more than they do: one even tone in the game, without the hard patches of shade and sun
     # at the back, where the coat covers it on the sheet, the hem lies deeper: a raised thigh pulls it up, and nothing above the leg may show from behind or below
-    hem_ = lambda a: Zy(385) - .029 * step(.1, -.9, math.sin(a)) - .034 * step(.10, -.75, math.cos(a)) * (1 - .5 * step(.1, -.9, math.sin(a))) + .0105 * abs(math.sin(5 * a)) ** .85; AS_ = np.linspace(-math.pi, math.pi, 40 if LOW else 80, False); SV_ = ((0, -.006), (0, .0030), (.07, .0032), (.35, .0028), (.60, .0006), (.80, -.0050), (1, -.0140)); up_ = there(pelvis, "pelvis"); upper = there(lambda p, f=leg(s): (lambda t: best4({**{b: x * t for b, x in pelvis(p).items()}, **{b: x * (1 - t) + t * pelvis(p).get(b, 0) for b, x in f(p).items()}}))(step(.84, .90, p[2])), "leg")
+    hem_ = lambda a: Zy(385) - .038 * step(.1, -.9, math.sin(a)) - .034 * step(.10, -.75, math.cos(a)) * (1 - .5 * step(.1, -.9, math.sin(a))) + .0105 * abs(math.sin(5 * a)) ** .85; AS_ = np.linspace(-math.pi, math.pi, 40 if LOW else 80, False); SV_ = ((0, -.006), (0, .0030), (.07, .0032), (.35, .0028), (.60, .0006), (.80, -.0050), (1, -.0140)); up_ = there(pelvis, "pelvis"); upper = there(lambda p, f=leg(s): (lambda t: best4({**{b: x * t for b, x in pelvis(p).items()}, **{b: x * (1 - t) + t * pelvis(p).get(b, 0) for b, x in f(p).items()}}))(step(.84, .90, p[2])), "leg")
+    k_short = len(V)
     rings_on([[limb(s, hem_(a) + (.840 - hem_(a)) * t, a, o) for a in AS_] for t, o in SV_], [[SB(a, .30 * t) for a in AS_] for t, _ in SV_], "lace", upper)
+    if len(V) > k_short: SMOOTHED.update({k_short + i * len(AS_) + j: tuple(Vector((s * math.sin(a), -math.cos(a), 0)).normalized()) for i in range(len(SV_)) for j, a in enumerate(AS_)})          # even light down to the hem, without a dark patch where the cloth turns under
     # boots: shaft with a notch, foot with a black toe and heel, gold sole and block heel, gold band with a wing over the ankle
     shin = there(lambda p, k=k: (lambda t: {f"J_Bip_{k}_LowerLeg": 1 - t, f"J_Bip_{k}_Foot": t})(step(.150, .095, p[2])), "leg"); fw = there(lambda p, k=k: (lambda t: {f"J_Bip_{k}_Foot": 1 - t, f"J_Bip_{k}_ToeBase": t})(step(-.045, -.085, p[1])), "leg")
     SZ_ = [(0, -.0060), (0, .0005), (.05, .0014), (.15, .0008), (.30, 0), (.44, 0), (.56, 0), (.64, .0022), (.71, -.0010), (.78, .0026), (.85, -.0008), (.91, .0016), (1, .0004)]; low_ = Zy(676); sz = lambda a, t: boot_top(a) + (low_ - boot_top(a)) * t
@@ -216,9 +220,9 @@ for s, k in ((1, "L"), (-1, "R")):
     rings_on([[back_arm(s, cape(a, v, o)) for a in HC] for v, o in VC], [[spot_in("cape", a / math.tau, 1 - v if i < 9 else .55) for a in HC] for i, (v, o) in enumerate(VC)], "red", w)
     LS = [.085, .105, .125, .145, .165, .185, .200, .215, .230, .245, .260, .275, .290, .305, .318, .325]; rings_on([[back_arm(s, round_arm(SLEEVE, l, a, .0016 * math.sin(3 * a + 40 * l))) for a in HO] for l in LS], [[spot_in("sleeve", a / math.tau, (.325 - l) / .24) for a in HO] for l in LS], "white", w)
     CV = [(.9, -.012), (.60, -.0060), (.30, -.0052), (.05, -.0040), (0, -.0030), (0, 0), (.08, .0006), (.3, .0006), (.55, .0002), (.8, 0), (.95, -.0004), (1, -.0020), (1, -.010), (1, -.0200)]
-    rings_on([[back_arm(s, cuff(a, v, o)) for a in HO] for v, o in CV], [[spot_in("cuff", a / math.tau, 1 - v if 3 < i < 12 else .30) for a in HO] for i, (v, o) in enumerate(CV)], "red", fore)
-    WHOLE = True; wrist = lambda table, colour, light: surface([[back_arm(s, hanging_arm(l, .006 + math.cos(a) * r, .0185 - math.sin(a) * r * 1.05)) for a in HO] for l, r in table], colour, fore, light)
-    wrist(((.350, .0215), (.372, .0225), (.386, .0230), (.396, .0215)), "black", lambda i, j: .44 + .12 * math.cos(math.tau * j)); wrist(((.3860, .0225), (.3875, .0252), (.3935, .0258), (.3995, .0252), (.4010, .0220)), "cord", lambda i, j: .50 + .14 * math.cos(9 * i)); WHOLE = False          # the black glove begins under the cuff, a band of red cord lies round the wrist
+    rings_on([[back_arm(s, cuff(a, v, o)) for a in HO] for v, o in CV], [[spot_in("cuff", a / math.tau, 1 - v if 3 < i < 12 else .08) for a in HO] for i, (v, o) in enumerate(CV)], "red", fore)
+    WHOLE = True; wrist = lambda table, colour, light: surface([[back_arm(s, hanging_arm(l, .006 - .009 * step(.372, .392, l) + math.cos(a) * r, .0185 - math.sin(a) * r * 1.05)) for a in HO] for l, r in table], colour, fore, light)
+    wrist(((.350, .0215), (.372, .0225), (.386, .0230), (.396, .0215)), "black", lambda i, j: .44 + .12 * math.cos(math.tau * j)); wrist(((.3800, .0240), (.3815, .0292), (.3880, .0300), (.3945, .0294), (.3960, .0240)), "cord", lambda i, j: .50 + .14 * math.cos(9 * i)); WHOLE = False          # the black glove begins under the cuff, a band of red cord lies round the wrist
     PU, PV = np.linspace(-1, 1, 15 if LOW else 25), np.linspace(0, 1, 11 if LOW else 18); sp = lambda q, s=s: SV(s, turned_back(s, q, PLATED)); pw = fixed({f"Fix_{k}_Deltoid": .65, f"J_Bip_{k}_Shoulder": .35}); pw.region = small_sleeve
     # a second, lower leaf comes out from under the plate; a strap hangs over each of its ends
     grid = [[sp(leaf_(u, v)) for u in (PU if s > 0 else PU[::-1])] for v in (0, .5, 1)]; surface(grid, "gold", pw, lambda i, j: .40 + .30 * g_(j, .5, .06) + .16 * i, thick=.0045); rim_ = [(u, 1, 0) for u in np.linspace(-1, 1, 13)]; tube([sp(leaf_(*q)) for q in rim_], lambda t: .0024, "gold", pw, sides=5)
@@ -303,6 +307,9 @@ def flat_piece(name, grid, turn, thick, point=True):
 
 WHOLE = True
 for i in range(len(PIECES)): n, m = (12, 6) if LOW else (20, 9); g = piece_grid(i, n, m); flat_piece(PIECES[i][0], [[(p, spot_in(f"piece{i}", b / (m - 1), a / (n - 1))) for b, p in enumerate(r)] for a, r in enumerate(g)], g[2][0][0] > g[2][-1][0], .0024)
+def low_light(v, most=.36):
+    """A way that looks up by no more than this: higher up the game draws its light band across the strand."""
+    v = v.normalized(); f = U((v.x, v.y, 0)); f = f.normalized() if f.length > .05 else U((0, 1, 0)); z = max(-.9, min(most, v.z)); return tuple(f * math.sqrt(1 - z * z) + U((0, 0, z)))
 def blade_lock(name, pts, wide, field="sidelock", tie=None, thick=.34, out=None, shape=None, n=None, lie="head", root=.5):
     """A single strand: broad and flat towards the head, pointed at its end, with painted lines along it."""
     n = n or (11 if LOW else 16); q = flow(pts, n); m = 8; rings = []; at = []; shape = shape or (lambda u: min(1, root + 1.8 * u) * (1 - max(0, (u - .50) / .50) ** 1.5))
@@ -314,8 +321,8 @@ def blade_lock(name, pts, wide, field="sidelock", tie=None, thick=.34, out=None,
     if len(V) > first:          # the dark line of the game follows the normals: at the tip they look back along the strand, so the line ends in a point as the strand does, not in a blunt club
         for i in range(n - 5, n):
             d = U(q[min(i + 1, n - 1)] - q[i - 1]).normalized(); k = step(n - 6, n - 2, i); p = U(q[i]); o = U((p.x, p.y - .02, 0)).normalized()
-            for j in range(m): SMOOTHED[first + i * m + j] = tuple((U(rings[i][j]) - sum((U(c) for c in rings[i]), U()) / m).normalized() * (1 - k) * .6 + o * .5 - d * 1.2 * k)
-        SMOOTHED[first + n * m + 1] = tuple(o * .4 - d)
+            for j in range(m): SMOOTHED[first + i * m + j] = low_light((U(rings[i][j]) - sum((U(c) for c in rings[i]), U()) / m).normalized() * (1 - k) * .6 + o * .5 - d * 1.2 * k)
+        SMOOTHED[first + n * m + 1] = low_light(o * .4 - d)
     WHOLE = old
 for name, wide in dict(Hair_lock_longR2=.0230, Hair_lock_flick0=.0082, Hair_lock_thinL=.0060).items(): blade_lock(name, SIDE[name], wide, lie="side" if "thin" in name or "R2" in name else "head", thick=.30 if wide > .01 else .5, root=.5 if name == "Hair_lock_longR" else .06)
 def plait(way, wide, deep_, crossings, weight, outward, begin=.6):
@@ -344,7 +351,7 @@ def wall():
     us = np.linspace(-1, 1, 79 if LOW else 131); N = len(us); R = 17 if LOW else 26; TIPS_ = 8; LONG_ = (8, 24, 33, 27, 36, 29, 25, 9); part = lambda u: (u + 1) / 2 * TIPS_ + .30 * math.sin(7 * u) * (1 - u * u); lean = lambda k: (1 if k > TIPS_ // 2 else -1) * (1 if k % 3 else -.8) * (.5 + .5 * min(1, k, TIPS_ - 1 - k))
     peak = lambda k: .5 + .30 * (1 if lean(k) > 0 else -1)
     def low(u):          # a lock is a broad claw: its outer side a long round bow, its inner side hollow and short, so that the tip bends to where it leans
-        k = min(TIPS_ - 1, int(part(u))); f = part(u) - k; m = peak(k); x = f / m if f < m else (1 - f) / (1 - m); long_side = (f < m) == (m > .5); return 236 + (11 + LONG_[k]) * (math.sin(math.pi / 2 * x) ** .80 if long_side else x ** 1.55)
+        k = min(TIPS_ - 1, int(part(u))); f = part(u) - k; m = peak(k); x = f / m if f < m else (1 - f) / (1 - m); long_side = (f < m) == (m > .5); return 236 + (11 + LONG_[k]) * (x ** .78 if long_side else x ** 1.8)
     def spot(u, v):
         k = min(TIPS_ - 1, int(part(u))); q = 118 + (low(u) - 118) * v; z = 1.4250 + (Zy(low(u)) - 1.4250) * v; last = step(226, 268, q); wave = .0050 * math.sin(part(u) * math.tau / 1.5 + 2.2 * v) * step(.15, .55, v) * (1 - .6 * last); p = mane(u, z, wave); return (p[0] + lean(k) * 21 * PX * last ** 1.9, p[1] + (.008 + .008 * (k % 2)) * last ** 2, p[2])
     g = [[spot(u, v) for u in us] for v in np.linspace(0, 1, R)]; ins = [[(p[0] * .97, p[1] - .010 * (1 - .75 * i / (R - 1)), p[2]) for p in r] for i, r in enumerate(g)]; o = R * N; f = []

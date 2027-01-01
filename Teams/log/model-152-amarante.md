@@ -85,3 +85,38 @@ The Model lead filmed build j in Unity and gave eight points, in the order in wh
 **Checks.** The coat check is ok and gives the same numbers as for build j (longest piece 165 % and 164 %). `attacks 4` reports 0 WRONG. `katana` with `SWORD=long` reports 10 WRONG in 50 runs, as before; these belong to the Motion lead. Run, Attack 2, thrown up and knocked down were drawn from below and from the game camera, from both sides, every sixth frame from 2 to 56. The shorts are closed in all of them.
 
 **Not checked.** Anything in Unity. Skills and ultimate in pictures. The frames between the drawn ones. In the Blender pictures two small dark specks appear above the brows when the angry brow and the angry eye are both at full strength (aim, shout). They are not in the textures and not in the outline, and the game does not shade the face, so they are probably an effect of Blender only. Nobody has looked for them in the game yet.
+
+## 1 January 2027: fourth round, build r, installed in Assets/Amarante
+
+The Model lead filmed build k6 in Unity. Two faults came first, the dark specks between the brows and the crown when she faces right, and then seven points from the comparison with the sheet. Build r has 476 bones, 112,990 triangles in Full, 57,074 in Body, and no open edges.
+
+**Why there were dark specks.** They were real and not an effect of Blender, as the third round had guessed. The card that carries the brow lay directly on the skin. With the angry brow and the angry eye both near full strength, parts of the card sank into the skin, and its inner end showed as a dot. With only that card hidden, the specks were gone. `brows_off()` in `make_amarante.py` now holds the card 1.4 mm further out, in the resting face and in every expression. Seven strengths of the brow (0 to 1.25) were measured against seven of the eye (0 to 1.15). In all 49 mixes the card stands at least 1.01 mm in front of the skin.
+
+**Why half of the crown was light when she faced right.** Every battle place has its own sun, and the normals of build k6 suited only one of them. The edge light of `Toon.shader` then fell on one half of the crown. The normals of both halves now point to their own side and half backwards. They were chosen by a search over the 18 suns of `Scenery.cs` and `Weather.cs`. The shader and the other heroes are unchanged.
+
+**What changed besides.**
+
+- Shoulder plates: a round arch, widest in the middle, with a raised crest towards the neck, a soft keel, a separate lower rim with two straps and scrolls at the sides. The engraving is calmer and no longer has double horizontal lines.
+- Cape sleeves: narrower and hanging, two layers with one fold and a straight hem.
+- Fur: a soft roll with painted streaks, and single tufts of different length on it. The normals of the tufts are set so that the game should draw no outline around them.
+- Long hair: eight broad locks that taper and curve. The loose strands at the sides are thinner and lie closer.
+- Lace shorts: a dark scalloped hem on the outside and finer drawing. On the inside of the thigh the shorts are plain cloth down to the hem and reach 9 mm lower than in the build before, because a dark border there looked like a second garment from below.
+- Cuffs, gloves and coat: flared cuffs with a vine, straight ends on the gloves, a red band around the whole wrist, a wrist guard with a waist, and a vine with leaves along the front edge of the coat.
+- The bow and the bun were not changed. The fringe only became a little lighter.
+
+**Scores against the sheet, judged by eye by the one who built her.** Nobody else has looked yet. The number in brackets is build k6. Crown 89 (88), fringe 88 (88), temple plait 91 (91), face 91 (90), long hair 87 (86), bun and bow 86 (86), blouse with emblem and collar 91 (91), shoulder plates 88 (85), cape sleeves 89 (87), sleeves and cuffs 90 (88), gloves and guards 88 (88), sash and belts 89 (89), hip knot 90 (90), apron 92 (92), coat 90 (89), fur 84 (81), lace shorts 89 (87), stockings 92 (92), boots 88 (88), sword 90 (90). Ten of the twenty are still below the goal of 90.
+
+**What still differs from the sheet.**
+
+- Crown: when she faces the camera, some suns still leave a border between a dark and a lit part. With the sun behind her (thunder, night) a part of the crown or all of it turns light brown, with a hard edge when she faces right at night and when she faces the camera in thunder.
+- Shoulder plates: the gold is lighter and flatter, the scrolls are smaller, the keel ends less sharply, and the straps sit a little high.
+- Fur: the tufts are still small and pointed and show as light specks on the shaded side. On the sheet they are larger and softer.
+- Long hair: the curls at the side are thin where the sheet has one broad lock, and some tips end in a small hook.
+- Gloves: from the front and from behind, the wrist guard stands off like a flat board. The fingers are shorter than on the sheet.
+- Cape sleeves: the gold chain above the hem is simpler and smaller.
+- Coat: the blossoms at the front are rounder and sparser.
+- Bow and bun: the bow is flatter, and the bun stands between the front and the back view of the sheet.
+
+**Checks on build r.** The coat check is ok, and the longest piece is 165 % to the right and 164 % to the left, as before. `attacks 4` reports 0 WRONG. `katana` with `SWORD=long` reports 10 WRONG in 50 runs, as before; these belong to the Motion lead. Run, Attack 2, thrown up and knocked down were drawn from below and from both sides, every sixth frame from 2 to 56. The shorts are closed in all of these pictures. The view from the game camera was looked at for build q, which differs from r only in the shorts.
+
+**Not checked.** Anything in Unity, so also not whether the fur really has no outline there. Skills and ultimate in pictures. The frames between the drawn ones.
