@@ -53,7 +53,7 @@ public partial class Hero
     void Lingers(Pose p, float c, float side, float w)
     {
         float out_ = Act_(c, 0, 1.1f, .7f, 1.3f) * w; ref var hand = ref Right ? ref p.rear : ref p.lead;
-        hand += new Vector3(-.10f, .02f, .16f * side) * out_; p.staff = Aim_(p.staff, .66f, -.46f, .58f * side, out_); p.hip.y -= .035f * out_; p.hip.x -= .02f * out_; p.turn += 5 * out_; p.twist += 3 * out_;
+        hand += new Vector3(-.10f, .02f, .10f * side) * out_; p.staff = Aim_(p.staff, .74f, -.38f, .52f * side, out_); p.hip.y -= .035f * out_; p.hip.x -= .02f * out_; p.turn += 5 * out_; p.twist += 3 * out_;
     }
 
     /// <summary>Amarante: very still; then she sinks, lifts the blade and snaps it down and aside, as if to shake it clean, and comes up slowly.</summary>

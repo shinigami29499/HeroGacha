@@ -289,9 +289,9 @@ public class RapierHand
     {
         if (!hat) { hat = head; hatRest = headRest; foreach (var t in head.GetComponentsInChildren<Transform>()) if (t.name == "Hat") { hat = t; hatRest = Quaternion.Inverse(root.rotation) * head.rotation * Quaternion.Inverse(head.rotation) * t.rotation; break; } }
         var turn = hat.rotation * Quaternion.Inverse(root.rotation * hatRest) * root.rotation; float size = head.lossyScale.y; var out_ = Quaternion.AngleAxis(-RimAside, Vector3.up) * Vector3.forward;
-        var edge = head.position + turn * (new Vector3(0, RimUp, RimAhead) + out_ * RimFar) * size; Grasp(edge, turn * Vector3.Cross(Vector3.up, -out_), much, .62f);
+        var at = new Vector3(0, RimUp + RimTip * Mathf.Cos(RimAside * Mathf.Deg2Rad), RimAhead) + out_ * RimFar; Grasp(head.position + turn * at * size, turn * Vector3.Cross(Vector3.up, -out_), much, .62f);
     }
-    Transform hat; Quaternion hatRest; const float RimUp = .050f, RimAhead = -.011f, RimFar = .222f, RimAside = 50;          // metres on a head of size 1, from the head bone: the height of the rim, its middle, and from there to the edge; degrees from straight ahead to her left
+    Transform hat; Quaternion hatRest; const float RimUp = .110f, RimTip = .044f, RimAhead = -.011f, RimFar = .214f, RimAside = 50;          // metres on a head of size 1, from the head bone: the height of the middle of the rim, how much higher it is in front, where its middle is, and from there to the edge; degrees from straight ahead to her left
     /// <summary>The arm brings its wrist here; aside: where the elbow points.</summary>
     static void Reach(Transform a, Transform b, Transform c, Vector3 goal, Vector3 aside) => Bend(a, b, c, goal, aside, false);
     /// <summary>An arm of upper arm a, forearm b and hand c brings the wrist to goal, its elbow towards a direction. spare: where that direction lies along the arm, the elbow goes down.</summary>

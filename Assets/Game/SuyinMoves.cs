@@ -17,11 +17,11 @@ public static class SuyinMoves
     /// <summary>The stance of her card: upright in an empty step, the weight on the back leg and the front foot light on its toe, the left hand at the front left edge of the straw hat, the blade low and ahead of her.</summary>
     public static readonly Two
         Stance = new(
-            Lifts(W(H(-.07f, .86f), 1, 56, 0, 58, W_(58, .34f, -.70f, .24f), W_(58, .5f, -.6f, -.8f), P(.84f, -.44f, .10f), W_(58, -.30f, .34f, .52f), W_(58, -.8f, -1, .1f), .20f, -.20f, 3)),
-            Lifts(E(H(-.07f, .86f), 1, 40, 0, 24, E_(24, .22f, -.62f, .50f), E_(24, .5f, -.8f, -.6f), P(.86f, -.44f, .12f), E_(24, -.30f, .34f, .52f), E_(24, -.8f, -1, .1f), .20f, -.20f, 3))),
+            Lifts(W(H(-.05f, .91f), 1, 56, 0, 58, W_(58, .62f, -.58f, .06f), W_(58, .6f, -.5f, -.8f), P(.88f, -.38f, -.22f), W_(58, -.30f, .34f, .52f), W_(58, -.8f, -1, .1f), .20f, -.20f, 3)),
+            Lifts(E(H(-.05f, .91f), 1, 40, 0, 24, E_(24, .26f, -.60f, .50f), E_(24, .5f, -.8f, -.6f), P(.86f, -.40f, .14f), E_(24, -.30f, .34f, .52f), E_(24, -.8f, -1, .1f), .20f, -.20f, 3))),
         Low = new(
-            But(Stance.west, p => { p.hip.y = .845f; p.lead.y -= .02f; p.staff = P(.86f, -.41f, .08f).normalized; }),
-            But(Stance.east, p => { p.hip.y = .845f; p.rear.y -= .02f; p.staff = P(.88f, -.41f, .10f).normalized; })),
+            But(Stance.west, p => { p.hip.y = .885f; p.lead.y -= .01f; p.staff = P(.90f, -.35f, -.22f).normalized; }),
+            But(Stance.east, p => { p.hip.y = .885f; p.rear.y -= .01f; p.staff = P(.88f, -.37f, .14f).normalized; })),
         /// <summary>Won: she stands tall, one hip out, and looks up from under the rim.</summary>
         Won = new(
             Lifts(W(H(-.02f, .96f), -1, 62, -3, 66, W_(66, .42f, -.84f, .10f), W_(66, .6f, -.3f, -.8f), P(.62f, -.72f, -.10f), W_(66, -.30f, .34f, .52f), W_(66, -.8f, -1, .1f), .15f, -.13f, 3, 2)),
