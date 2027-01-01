@@ -250,3 +250,33 @@ The owner's: more chapters, many worlds built on their story, and the theme of t
 ## Tansy, Reinhart and Suyin (31 December 2026)
 
 The owner's: the three heroes and their looks, that the healer takes Celestia's part and is not holy, and Reinhart's name. **Ours:** Tansy's mother, her small gift of making things grow, the cut arm she did not finish tying up, her post as chief healer to the Council, and that the Council gave it to watch her; the rooms full of shut-away lights that call the lake up in Argenmere; Reinhart the cooper's son and the neighbour; Suyin's wine house, her cups and her gourd. The world page of the first dawn is gone, and nothing in the story is now a first dawn.
+
+## The new mage (1 January 2027)
+
+Everything here that was said of Nashira no longer counts. Ours now:
+
+- The mage's name, Solenne, and her title, "The King's Lamp".
+- She taught Lielle one winter in Argenmere, as the gold king's envoy, and has never been fooled by her.
+- Orisande has a king, chosen by the Council, who sits one step below the empty throne.
+- The voice under the stair in chapters 19 and 20 is the soft voice that calls Lielle on the road.
+
+Suyin, 1 January 2027: the owner's are the hidden village, the traveller, quiet, sharp, keen, fast and curious. The wine house and the paid killing are gone. Ours: the title "The Quiet Wanderer" and that the village taught her to strike first.
+
+## Three kingdoms, Anselm and the healers (1 January 2027)
+
+The owner's: the gold, silver and red kingdoms and what each excels in; Solenne as the red kingdom's high sorcerer of fire; a knight of the gold kingdom who captains the company that protects the high priest, with his card and sheet; Reinhart a small captain of the red kingdom who keeps its gate; Celestia back as high priestess; Tansy a common healer from a hidden village. **Ours:**
+
+- The names Garance and Anselm, and the title "The White Rampart". All that Anselm's texts say beyond his post, his kingdom and his looks: the holy city he was raised in, that he steps half a pace ahead, watches hands, trusts hardly anybody and leaves the hoping to Celestia.
+- Garance: that the fire is taken into arms and legs, that children learn to bank it, and that too much eats the one who holds it. Solenne is still counsellor to a king, now the red one (the owner's "king consoler" of the first day).
+- Argenmere: that they arrange for you to offer what they want.
+- Reinhart lets in more frightened people than he was told to.
+- Celestia has her old part again (owner: "Give it back"), so the 31 December notes on Tansy taking it, her post as chief healer and the cut arm no longer count. Tansy's world page is now "The hidden village", and "The first dawn" is back.
+- Tansy's hidden village, with her mother, the herbs and the rule of the names. The owner then gave the village its excellent swordsmen, read by the coordinator as the home of both Tansy and Suyin; ours: that Tansy never learned the sword.
+
+## Amarante (1 January 2027)
+
+The owner's: the red kingdom, the daughter of a war general, and her card and sheet. **Ours:** the name, the title "The Red Ribbon", that soldiers stood when she came into her father's house, that she washes and reties the ribbons of her sword after a fight, her spoken line, which asks to be called by her own name, and all her call-outs. Nothing says what her father thinks of her, whether he lives, or whose the sword was.
+
+## The batch told more quietly (1 January 2027)
+
+The owner's new rule: story text does not say the obvious. The pictures that now stand in for the explanations are **ours**, and any of them can be struck: Celestia looking down the road for a light and "Her hands were warm"; Tansy's stick that became a tree and the names with a line under them; the child on the stair and Solenne's lamp; Anselm sitting up with his spear; the empty chair next door and Reinhart's gate that is not always shut; the empty bed with the door on the latch; the boat that drifts in with nobody aboard; the egg woman's sword, the clean linen and the basin; the bread Lielle leaves beside a sleeper.
