@@ -135,7 +135,7 @@ public static class FilmCheck
             if (held) { Quality.Hold(level); log.WriteLine($"move captures: graphics level {Quality.Level}"); }
             while (run.MoveNext()) yield return run.Current;
         }
-        finally { (run as System.IDisposable)?.Dispose(); if (held) Quality.Hold(savedLevel); Arena.Priestess = false; }
+        finally { (run as System.IDisposable)?.Dispose(); if (held) Quality.Hold(savedLevel); Arena.Priestess = false; Arena.Paladin = false; }
         File.WriteAllText(folder + "/log.txt", log.ToString());
     }
 
@@ -143,7 +143,7 @@ public static class FilmCheck
     {
         var end = new WaitForEndOfFrame(); Texture2D cut = null; Fighter aim = null; string scene = ""; int shot = 0, tick = 0;
         bool Word(string word) => TakeWord(ref only, word);
-        bool sided = Word("side"), healer = Word("celestia") ? Arena.Priestess = true : Word("healer"), ally = Word("ally") && healer, wide = Word("wide"), lielle = Word("lielle") && !healer, frost = Word("isveig"), night = Word("solenne"), knight = Word("amarante"), wanderer = Word("suyin"), sworn = Word("reinhart"), pair = Word("evamor") && !healer && !lielle, mor = Word("mor") && pair, eva = Word("eva") && pair; Vector3? look = null; Fighter.Fateful = Word("hard"); foreach (var kind in new[] { "fighter", "shield", "caster", "giant", "eldest", "eater", "soldier", "spearman", "captain", "goldguard", "goldspear", "goldcaptain" }) if (Word(kind)) Arena.Worn = kind; var who = healer ? Job.Healer : lielle ? Job.Assassin : pair ? Job.Supporter : frost ? Job.Frost : night ? Job.Mage : knight ? Job.Knight : wanderer ? Job.Wanderer : sworn ? Job.Guard : Job.Warrior; if (healer && only.Length == 0) only = Hers; if ((lielle || frost || night || knight || wanderer || sworn) && only.Length == 0) only = new[] { "Attack 1", "Attack 2" }; if (pair && only.Length == 0) only = new[] { "Stand", "Attack 1", "Arrows" };
+        bool sided = Word("side"), healer = Word("celestia") ? Arena.Priestess = true : Word("healer"), ally = Word("ally") && healer, wide = Word("wide"), lielle = Word("lielle") && !healer, frost = Word("isveig"), night = Word("solenne"), knight = Word("amarante"), wanderer = Word("suyin"), sworn = Word("reinhart") || (Word("anselm") && (Arena.Paladin = true)), pair = Word("evamor") && !healer && !lielle, mor = Word("mor") && pair, eva = Word("eva") && pair; Vector3? look = null; Fighter.Fateful = Word("hard"); foreach (var kind in new[] { "fighter", "shield", "caster", "giant", "eldest", "eater", "soldier", "spearman", "captain", "goldguard", "goldspear", "goldcaptain" }) if (Word(kind)) Arena.Worn = kind; var who = healer ? Job.Healer : lielle ? Job.Assassin : pair ? Job.Supporter : frost ? Job.Frost : night ? Job.Mage : knight ? Job.Knight : wanderer ? Job.Wanderer : sworn ? Job.Guard : Job.Warrior; if (healer && only.Length == 0) only = Hers; if ((lielle || frost || night || knight || wanderer || sworn) && only.Length == 0) only = new[] { "Attack 1", "Attack 2" }; if (pair && only.Length == 0) only = new[] { "Stand", "Attack 1", "Arrows" };
         Time.captureFramerate = 60; Fx.Speed = 1; Weather.Set(0); Playground.Enter(who); for (int i = 0; i < 30; i++) yield return null;
         for (int view = 0; view < (sided ? 2 : 1); view++)
         for (int side = 0; side < 2; side++)

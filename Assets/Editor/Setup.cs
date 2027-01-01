@@ -65,7 +65,7 @@ public static class Setup
         foreach (var m in set.moves) Debug.Log($"{m.name}: {m.length:0.00}s, hit at {m.impact:0.00}s with {m.limb}, reach {m.reach:0.00}m, pace {m.pace:0.00}m/s, raised at {m.raise:0.00}s, turn {m.turn:0}, swapped {m.swap}");
 
         PlayerSettings.runInBackground = true;
-        Scene(hero, controller, set); Common(); Unquiet(); if (Directory.Exists("Assets/Tansy")) Healer(); if (File.Exists("Assets/Suyin/Hero.fbx")) Wanderer(); else AssetDatabase.DeleteAsset(Out + "/Resources/Suyin.prefab"); if (Directory.Exists("Assets/Reinhart")) Reinhart(); if (File.Exists("Assets/Celestia/Hero.fbx")) Priestess(); else AssetDatabase.DeleteAsset(Out + "/Resources/Celestia.prefab"); if (LielleMoves.OwnBody) Assassin(); else AssetDatabase.DeleteAsset(Out + "/Resources/Lielle.prefab"); if (Hero.FrostBody) Frost(); else AssetDatabase.DeleteAsset(Out + "/Resources/Isveig.prefab"); if (Hero.NightBody) Night(); else AssetDatabase.DeleteAsset(Out + "/Resources/Solenne.prefab"); if (Hero.KnightBody) Knight(); else AssetDatabase.DeleteAsset(Out + "/Resources/Amarante.prefab"); if (Hero.OwnBodies) { Sisters(); TrueForms(); } else { AssetDatabase.DeleteAsset(Out + "/Resources/Eva.prefab"); AssetDatabase.DeleteAsset(Out + "/Resources/Mor.prefab"); }          // what lies in Resources goes into the game, used or not
+        Scene(hero, controller, set); Common(); Unquiet(); if (Directory.Exists("Assets/Tansy")) Healer(); if (File.Exists("Assets/Suyin/Hero.fbx")) Wanderer(); else AssetDatabase.DeleteAsset(Out + "/Resources/Suyin.prefab"); if (Directory.Exists("Assets/Reinhart")) Reinhart(); if (File.Exists("Assets/Anselm/Hero.fbx")) Paladin(); else AssetDatabase.DeleteAsset(Out + "/Resources/Anselm.prefab"); if (File.Exists("Assets/Celestia/Hero.fbx")) Priestess(); else AssetDatabase.DeleteAsset(Out + "/Resources/Celestia.prefab"); if (LielleMoves.OwnBody) Assassin(); else AssetDatabase.DeleteAsset(Out + "/Resources/Lielle.prefab"); if (Hero.FrostBody) Frost(); else AssetDatabase.DeleteAsset(Out + "/Resources/Isveig.prefab"); if (Hero.NightBody) Night(); else AssetDatabase.DeleteAsset(Out + "/Resources/Solenne.prefab"); if (Hero.KnightBody) Knight(); else AssetDatabase.DeleteAsset(Out + "/Resources/Amarante.prefab"); if (Hero.OwnBodies) { Sisters(); TrueForms(); } else { AssetDatabase.DeleteAsset(Out + "/Resources/Eva.prefab"); AssetDatabase.DeleteAsset(Out + "/Resources/Mor.prefab"); }          // what lies in Resources goes into the game, used or not
         Debug.Log("Test fight is ready. Press Play.");
     }
 
@@ -93,6 +93,10 @@ public static class Setup
     /// <summary>The body of Celestia, the priestess, from Assets/Celestia (Tools/make_celestia.py); the rest as for Tansy.</summary>
     [MenuItem("Game/Build Celestia")]
     public static void Priestess() => Heroine("Assets/Celestia", "Celestia");
+
+    /// <summary>The body of Anselm, the white knight, from Assets/Anselm (Tools/make_anselm.py); the rest as for Tansy. Films show it with the word "anselm", in the place of Reinhart.</summary>
+    [MenuItem("Game/Build Anselm")]
+    public static void Paladin() => Heroine("Assets/Anselm", "Anselm");
 
     [MenuItem("Game/Build Reinhart")]
     public static void Reinhart() => Heroine("Assets/Reinhart", "Reinhart");

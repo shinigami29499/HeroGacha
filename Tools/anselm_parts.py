@@ -103,7 +103,7 @@ ball(chest(0, 1.166, .0105), (.0075, .005, .0075), "gold", trunk, n=6, m=4); bal
 
 # ---------------------------------------------------------------- the stand collar of the gorget: steel outside, gold rim, dark inside
 def collar(a, t, off=0):
-    z = 1.215 + (1.292 - 1.215) * t; r = .102 - .016 * t ** 1.3 + off
+    z = 1.205 + (1.272 - 1.205) * t; r = .102 - .016 * t ** 1.3 + off
     return U((math.sin(a) * r, .016 - math.cos(a) * (r - .004), z))
 NC = 40 if LOW else 64; A = np.linspace(0, math.tau, NC, False)
 rows_ = [[collar(a, 0) for a in A], [collar(a, .32) for a in A], [collar(a, .86) for a in A], [collar(a, 1.0, .001) for a in A], [collar(a, 1.02, -.012) for a in A], [collar(a, .95, -.018) for a in A], [collar(a, .30, -.026) for a in A]]; first = len(V)

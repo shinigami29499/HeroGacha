@@ -48,7 +48,7 @@ SIZES |= {"Staff": .80}; JOINT = {b.name: group(b.name)(rig.matrix_world @ b.hea
 UCg, UCs = frame_of_bone("J_Bip_C_UpperChest"); Hg, Hs = frame_of_bone("J_Bip_C_Hips")
 
 # ---------------------------------------------------------------- the long cape and the mantle, in the fight body. a: round the trunk, 0 ahead and positive to his left; v: 0 at the neck, 1 at the hem
-CLOAKS, CROWS, MANTLES, MROWS, APRONS, AROWS = 13, 7, 7, 5, 3, 6
+CLOAKS, CROWS, MANTLES, MROWS, APRONS, AROWS = 13, 7, 7, 5, 4, 8
 def cape_edge(v): return deg(46 - 8 * v)                               # the front edges: over the medallions at the top, at x = .27 at the hem, so that the sword hangs in the opening
 def cape_hem(a): return .205 - .032 * math.sin(a) ** 2
 def cape_pt(a, v, off=0):
@@ -60,7 +60,7 @@ def cloak_pt(u, v, off=0): return cape_pt(cloak_a(u, v), v, off)
 def mantle_edge(v): return deg(46)
 def mantle_pt(a, v, off=0):
     """The short cape over the shoulders: a dome that begins at the collar and ends at the height of the chest over the arms, lower behind."""
-    s, c = math.sin(a), math.cos(a); r = .105 + .215 * v ** .95 + off; zh = 1.135 - .045 * max(0, -c); z = 1.262 + (zh - 1.262) * v ** 1.1
+    s, c = math.sin(a), math.cos(a); r = .124 + .215 * v ** .95 + off; zh = 1.135 - .045 * max(0, -c); z = 1.262 + (zh - 1.262) * v ** 1.1
     df = .112 + .045 * v + off; db = .094 + .070 * v + off
     return Vector((math.copysign(abs(s) ** .90, s) * r, .012 - (df if c > 0 else db) * math.copysign(abs(c) ** .90, c), z))
 def mantle_a(side, u, v): e = mantle_edge(v); return e + (math.pi - e) * u if side > 0 else -(e + (math.pi - e) * u)
