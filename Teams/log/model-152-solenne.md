@@ -18,7 +18,7 @@ The owner's sheet and card: `D:/AnimeArt/HeroGacha/work/mage-owner-2027-01-01/`.
 - In the run the simulator showed her bare hip up to the belt when the skirt swung back. The short white cloth under the skirt therefore now covers both hips and leaves free only the place where the sheet shows skin in the opening.
 - Build q was refused, because the game camera looked into the neckline. The builds r to v followed.
 - Build v was installed first. The lead asked for one more round on hair and face, and the builds w to za followed.
-- Build gc is installed in `Assets/Solenne/` since the fifth round, build zf in the fourth and build za before it. The `.meta` files came with the merge in the third round.
+- Build gi is installed in `Assets/Solenne/` since the sixth round, build gc in the fifth, build zf in the fourth and build za before it. The `.meta` files came with the merge in the third round.
 
 ## Third round: refused in Unity, her skirt opens over both legs
 
@@ -148,6 +148,55 @@ Numbers: 153,828 triangles grown, 84,512 in the fight, no open edges, 511 bones.
 - The check `coat` now measures the cloth that is shown. Before, it measured the free cloth under it, which differs while she goes into a fall and comes out of it.
 - **Still open:** while she gets up, toes and the edge of a sole come through the front of the skirt just above the hem.
 - Not checked: the game itself.
+
+## Sixth round: build gi
+
+The branch `claude/model-152-solenne-in` was merged first. The tint and the shade of her white cloth in `Vrm.cs` stay with the lead.
+
+- **The outline of the game was the real cause of several faults.** The hint came from the builder of Amarante. The pass `Outline` in `Toon.shader` pushes the back faces out along the normals, about a centimetre wide in a fight. Where a piece is only millimetres thick and its back looks outwards too, the outline of the back comes through the front. For Solenne this is proven by her own picture from Unity (`e3.jpg`): her white flower stands there dark purple. My pictures had a thin outline and hid it. `posed.py` in the work folder can now draw the outline with the normals of the model and the width of the game (`LINE=.010`, script `line.sh`), and with it build gc's faults appear.
+- **What follows from it.** The two sides of a sleeve look away from each other (`sleeve_light` in `Tools/solenne_shape.py`), without the folds, so that the cloth is not dark and bright in turns. The backs of the petals look back. Towards their points the curls lose their outline, which had made thick claws of them. The pendant, the straps, the rosettes and the light hair inside keep their outline behind them (`hair_light` in `Tools/make_solenne.py`). A build in between, gg, had one common normal for both sides of the sleeve. It looked good with the thin outline and would have been nearly black in the game, so it was never installed.
+- **Sleeves, the paint.** The inner side is only a little darker than the outer one.
+- **Sleeves, the shape.** The edge has nine waves for nine falls of cloth, where it had seven, which bent the folds unevenly. The flap over the forearm in idle is one curve that falls from the front to the back.
+- **Sleeves, in the body.** The arm and the trunk now have the last word over the thin cloth (`Cloth.cs`, for her sleeves alone). A piece of her sleeve also turns about its own length with its neighbours (`Facing`), so that the folds do not crumple.
+- **Getting up.** In a fall the skirt now sinks in between her knees, falls in folds and its hem follows a little later. `Cloth.cs` knows her feet, for her alone, and keeps them under the cloth down to the real hem, which reaches almost a piece further than the last bone. This also holds while she stands.
+- **Hair.** The pink ends are thinner and run in a soft S that points down. One new curl on each side goes down to the elbow, and the three curls beside each arm are broad enough to be seen outside the sleeve, with their pink. One flick that showed as a small dark hook from the side is gone.
+- **Front panel.** It lies almost directly on her bent left thigh, its front edge is painted darker where it turns away, and the three long folds on it are stronger.
+- **Top.** The gathers are broader and a little stronger. The neckline is as closed as before.
+
+### Scores of build gi, by eye against the sheet
+
+| Piece | Score | Build gc | What is still different |
+|---|---|---|---|
+| Face, eyes, smile | 89 | 89 | The nose is flatter than drawn in profile. |
+| Fringe and side locks | 91 | 91 | The outlines between the locks are thicker than drawn. |
+| Crown, crown braid, knot | 90 | 90 | The strands are fainter than on the sheet. |
+| Front braids | 90 | 90 | They lie before the shoulder from the left side too, where the sheet shows none. |
+| Long hair from behind | 90 | 90 | The middle of the back is smoother than drawn. |
+| Long hair from the side | 90 | 89 | The outlines between the curls are dark, and one small hook beside the arm is left. |
+| Long hair from the front | 89 | 88 | Two curls with pink stand beside each arm; the sheet shows more of them, and wider open. |
+| Flower | 91 | 91 | From the front it turns further to the side. In the game it was dark purple with build gc. |
+| Choker, straps, pendant, rosettes | 89 | 89 | The engraving of the choker is faint. |
+| Top of the dress | 89 | 88 | The folds are drawn, not modelled. |
+| Belt | 92 | 92 | The engraving is simpler. |
+| Skirt | 90 | 88 | The turned corner at the hem is only painted. |
+| Sleeves | 90 | 89 | The cloth is not really transparent, and in flight a few small dark patches of outline are left. |
+| Bands on arms, wrists and thigh | 90 | 90 | No clear difference. |
+| Sandals | 88 | 88 | Not touched: from the side the upper crossings are rounder than drawn. |
+| Legs and feet | 91 | 91 | No clear difference. |
+
+The average is 89.9, after 89.6. The goal of 90 is missed by a little. The scores of build gc were given without the wide outline, so in the game it was worse than its number.
+
+Numbers: 154,980 triangles grown, 85,408 in the fight, no open edges, 511 bones. The outlines cover each other by 0.884, 0.882, 0.883 and 0.893 (front, left, right, back).
+
+### Checks with build gi, without Unity
+
+- **Sleeves:** in Attack 2 to the right at most 0.8 cm into the trunk (build gc 3.2, build za 2.1). In the knock-down 5.9 cm for a few pictures (build gc 7.4, build za 9.2).
+- **Skirt:** at most 2.0 cm in a leg (Attack 2 to the right), and no foot in the cloth in any move. In the falls no point of the skirt is in a leg, but a stretch of cloth between two points still cuts into a thigh in five pictures, up to 5.8 cm.
+- `coat`: 2 of 12 wrong, both the knock-down (build gc 6 of 12).
+- `panel`: no fault at 60 and at 30 pictures a second. Reinhart and Lin in `coat` are exactly as before. `night`: 43 and 23 wrong, as before. `attacks 4`: nothing wrong. `Tools/compile.sh` reports no error.
+- The check `coat` now also measures her feet. Pictures with the wide outline were looked at in idle and Attack 1 to both sides, in the run to the left, and in Attack 2, the knock-down and the throw up to the right.
+- **Still open:** in the knock-down a sleeve passes through the trunk and the arm for a few pictures. Where a hip or knee is bent sharply, a piece of the skirt still stretches to three and a half times its length for a moment.
+- Not checked: the game itself. The outline and the light have to be seen in Unity, because the pictures here only copy its look.
 
 ## What changed from build v to build za
 
