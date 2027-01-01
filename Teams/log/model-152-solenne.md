@@ -18,7 +18,36 @@ The owner's sheet and card: `D:/AnimeArt/HeroGacha/work/mage-owner-2027-01-01/`.
 - In the run the simulator showed her bare hip up to the belt when the skirt swung back. The short white cloth under the skirt therefore now covers both hips and leaves free only the place where the sheet shows skin in the opening.
 - Build q was refused, because the game camera looked into the neckline. The builds r to v followed.
 - Build v was installed first. The lead asked for one more round on hair and face, and the builds w to za followed.
-- Build za is installed in `Assets/Solenne/`. The `.meta` files are still missing, because Unity has to write them.
+- Build za is installed in `Assets/Solenne/`. The `.meta` files came with the merge in the third round.
+
+## Third round: refused in Unity, her skirt opens over both legs
+
+The branch `claude/model-152-solenne-in` was merged first (1.52, the swap of Nashira and Solenne, the `.meta` files).
+
+**The fault is reproduced.** The new check `coat ... panel` in `Tools/sim/Coat.cs` plays nothing, a walk, a run, steps, a turn, a knock-down or a throw, waits two seconds, and then plays idle and both attacks, both ways: 42 sequences. With build za and the old code all 42 are wrong, just as in the film. In idle to the right the knee is covered 0 % of the time, and the shin as good as never.
+
+**The cause is not what her legs did before.** The fault is there in the same way when nothing comes before. Two things in `Cloth.cs` work together:
+
+- The panel wanted to hang where it is cut, while her right leg stands a step away from there.
+- The leg pushed the front edge aside instead of ahead, because the hem is cut aslant and the push followed the direction of the cut.
+
+**The change, for her skirt only** (`LayPanel`, `s.drapes`): the place where the panel wants to hang goes along with the right leg, and the leg pushes the panel ahead. With only one of the two parts, 10 to 12 of 12 sequences stay wrong. Besides that, the skirt turns with her hips in a spin, and it stretches by 15 % at most where her knees cross.
+
+**A mistake on the way.** Since the swap the game knows her by the bone `Hair_knot0_0`, but the simulator still gave her `Ribbon_lily_0_0`. She stood in the stance of another hero there, and my first measurements and my first explanation (knees wide apart) were wrong. `Tools/sim/Unity.cs` is corrected, everything was measured again, and the check now stops when her body is not recognised.
+
+| `coat ... panel`, least value of each group | Before: knee, shin | After: knee, shin | After, from the camera: knee, shin |
+|---|---|---|---|
+| Idle | 0 %, 0 % | 100 %, 100 % | 100 %, 96 % |
+| Attack 1 | 0 %, 0 % | 100 %, 100 % | 100 %, 90 % |
+| Attack 2 | 8 %, 4 % | 96 %, 90 % | 98 %, 97 % |
+
+- After the change 0 of 42 are wrong, at 60 and at 30 pictures a second. The limits are 90 % for the knee and 80 % for the shin.
+- The number from the camera leaves out the pictures in which the camera looks in at her open side. There one sees the right shin through the opening, as in the left view of the sheet. I added this rule after one sequence failed for that reason alone.
+- The front edge lies at least 7 cm to the left of the right leg in idle and in Attack 1. In the spin of Attack 2 it crosses over for moments (up to 11 cm to the other side).
+- `coat` for Reinhart and Lin gives exactly the same lines as before. `coat` for Solenne: the same 5 of 12 runs are wrong as before, the four falls and Attack 2 to the right, where the skirt sinks 1.8 cm into a leg for a moment.
+- `night` is as before (43 wrong, 23 with `BUILD=2`), `attacks 4` has nothing wrong, `Tools/compile.sh` reports no error.
+- Pictures in her own stance: `za-film3.png` in the work folder. They were made just before the two lower rows of the panel became 2 cm wider.
+- Not checked: Unity itself.
 
 ## What changed from build v to build za
 
