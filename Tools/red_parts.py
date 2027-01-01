@@ -347,7 +347,7 @@ for wide, path in ((.0175, [(.012, .012, 1.5330), (.014, -.030, 1.5385), (.012, 
                    (.0165, [(.002, .008, 1.5320), (-.004, -.034, 1.5365), (-.016, -.070, 1.5280), (-.032, -.098, 1.5060), (-.047, -.115, 1.4720)])):
     lock(h_(path), wide / BIG, "hair", .24, shape=over, streak=.62, shine=.10, fine=12)
 # the hollow behind the neck, then the locks that run together there
-lock(h_([(0, .080, 1.475), (0, .096, 1.408), (0, .103, 1.355), (0, .104, 1.306)]), .030 / BIG, "mid", .30, shape=lambda u: 1 - .5 * u)
+lock(h_([(0, .080, 1.475), (0, .097, 1.408), (0, .107, 1.355), (0, .113, 1.306)]), .030 / BIG, "mid", .30, shape=lambda u: 1 - .5 * u)
 # the bun: a ball out of strands that wind into its middle
 BC, BX = H(-.001, .0745, 1.5150), U((0, .80, .60)).normalized(); E1 = U((1, 0, 0)); E2 = BX.cross(E1); BR_ = U((.0462 / BIG, .0425 / BIG, .0385 / BIG))
 bun = lambda turn_, open_, k=1: BC + E1 * math.sin(open_) * math.cos(turn_) * BR_.x * k + E2 * math.sin(open_) * math.sin(turn_) * BR_.y * k + BX * math.cos(open_) * BR_.z * k * .92

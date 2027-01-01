@@ -54,9 +54,9 @@ _c = lambda z, zs, xs: float(np.interp(z, zs, xs))
 def coat(s, w, z, off=0):
     """s: side, w from the front edge (0) to the back edge (1), z: height."""
     W = _c(z, (.46, .55, .60, .65, .70, .75, .80, .85, .88, .909, .945), (.226, .225, .237, .221, .203, .183, .168, .152, .140, .121, .108)); xf = _c(z, (.47, .909, .945), (.157, .074, .068)); xb = _c(z, (.47, .909, .945), (.149, .074, .068))
-    F = _c(z, (.46, .70, .909, .945), (.085, .105, .121, .1215)); back_ = _c(z, (.46, .53, .56, .60, .65, .70, .75, .80, .85, .909, .945), (.150, .156, .155, .148, .131, .115, .105, .095, .083, .062, .050))
+    F = _c(z, (.46, .70, .909, .945), (.085, .105, .121, .1215)); back_ = _c(z, (.46, .53, .56, .60, .65, .70, .75, .80, .85, .909, .945), (.110, .125, .132, .135, .126, .114, .105, .095, .083, .062, .050))
     a0, a1 = math.asin(xf / W), math.pi - math.asin(xb / W); a = a0 + (a1 - a0) * w; B_ = back_ / -math.cos(a0 + (a1 - a0) * (1 - .16 * step(.70, .55, z))); deep = max(0, min(1, (COATTOP - z) / .42)); wave_ = off + .0075 * min(1, deep * 1.5) * math.cos(3.5 * math.tau * w + .4)
-    x, y = math.sin(a) * (W + wave_), -math.cos(a) * ((F if a < math.pi / 2 else B_) + wave_); y -= (.038, .052, .066)[int(os.environ.get("LINR", "0"))] * (max(0, w - .70) / .30) ** 1.7 * step(.70, .55, z)          # the rear piece bends forward towards its inner edge, gently: turned in there it showed a hook and its lining from the side
+    x, y = math.sin(a) * (W + wave_), -math.cos(a) * ((F if a < math.pi / 2 else B_) + wave_); y -= .024 * (max(0, w - .70) / .30) ** 1.7 * step(.70, .55, z)          # the rear piece bends forward towards its inner edge, gently: bent more it shows a hook from the side
     if z > .69:                                          # never inside the hips
         f, b, w_ = trunk_at(z); mid, d, o = (f + b) / 2, (b - f) / 2, .0095 - .0050 * step(.900, .925, z) + off; h = (abs(x) / (w_ + o)) ** (2 / ROUNDED) + (abs(y - mid) / (d + o)) ** (2 / ROUNDED)
         if 0 < h < 1: k = h ** (-ROUNDED / 2); x, y = x * k, mid + (y - mid) * k
