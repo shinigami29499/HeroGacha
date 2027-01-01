@@ -61,6 +61,7 @@ public static partial class Sim{
   if(a[0]=="braid"){Braid_(a);return;}
   if(a[0]=="axes"){Axes_(a);return;}
   if(a[0]=="katana"){Katana_(a);return;}
+  if(a[0]=="keys"){Keys_(a);return;}
   if(a[0]=="strikes"){Strikes_(a);return;}
   if(a[0]=="skirt"){Skirt_(a);return;}
   

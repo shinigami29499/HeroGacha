@@ -127,12 +127,10 @@ public partial class Hero
             free = To(free, -.66f, .30f + 1.5f * bob, -.52f * side, .95f * much); other = To(other, -.5f, -.8f, -.5f * side, .95f * much);
             hand = To(hand, -.36f, -.62f + bob, .50f * side, .9f * much); elbow = To(elbow, -.5f, -.3f, .9f * side, .9f * much); p.staff = Aim_(p.staff, -.82f, -.32f, .48f * side, .9f * much);
         }
-        else if (Slices)          // low hips, a straight back, level as on rails; the katana stands beside her head in both hands
+        else if (Slices)          // low hips, a straight back, level as on rails, the left shoulder ahead; both hands at her right hip, the long sword trails behind her (AmaranteMoves.Carried)
         {
-            Leans(1, -2, -.055f - bob);
-            p.twist = Mathf.Lerp(p.twist, 18 * side, .85f * much); p.turn *= 1 - .8f * much;
-            hand = To(hand, .22f, -.06f, .46f * side, much); elbow = To(elbow, -.2f, -.8f, .9f * side, much); p.staff = Aim_(p.staff, -.40f, .88f, .30f * side, much);
-            free = To(free, .42f, -.20f, .34f * side, much); other = To(other, -.2f, -1, -.5f * side, much);
+            Leans(3, 2, -.055f - bob);
+            p.twist = Mathf.Lerp(p.twist, 26 * side, .85f * much); p.turn *= 1 - .8f * much;
         }
         else if (Hews)          // bent into it, rolling and stamping; the axes held out wide on both sides
         {
