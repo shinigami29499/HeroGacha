@@ -83,7 +83,7 @@ public static partial class Progress
     // ---- stars
 
     /// <summary>The stars of a hero, 0 to Amounts.StarsMost; 0 if the player does not have her.</summary>
-    public static int Stars(Job hero) => Own(hero) is { } h ? Within(h, "stars", 0, Amounts.StarsMost) : 0;
+    public static int Stars(Job hero) => Own(hero) is { } h ? Amounts.MaxAll ? Amounts.StarsMost : Within(h, "stars", 0, Amounts.StarsMost) : 0;
     /// <summary>Is there a next star for this hero.</summary>
     public static bool CanStar(Job hero) => Owns(hero) && Stars(hero) < Amounts.StarsMost;
     /// <summary>How many of her shards the next star costs; 0 if there is none or upgrades are free.</summary>

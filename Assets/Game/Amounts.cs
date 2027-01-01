@@ -53,6 +53,8 @@ public static class Amounts
 
     /// <summary>Levels and stars cost nothing (owner, 31 December 2026: "unlock upgrade hero for free"). False: they cost what is written above and below again. What players hold stays, and level and star limits stay. Not readonly: ProgressCheck.cs checks both ways.</summary>
     public static bool FreeUpgrades = true;
+    /// <summary>EVERY HERO A PLAYER HAS IS AT THE TOP LEVEL AND TOP STAR, whatever the save says (owner, 1 January 2027; only until the owner's next wrap up). Levelling and star-up then give nothing (the top is reached). ONE switch: set it to false and the saved levels and stars count again; no levelling code is deleted, and the save is never changed. Not readonly: ProgressCheck.cs and the simulator's level option turn it off.</summary>
+    public static bool MaxAll = true;
 
     // Draws, in parts of a hundred (Design/RECRUIT.md). Great: a hero, or GreatShards of hers if the player has her already; Rare: RareShards of a hero the player has; the rest: goods. Together they are 100.
     public const int Great = 5, Rare = 35, GreatShards = 40, RareShards = 10;
