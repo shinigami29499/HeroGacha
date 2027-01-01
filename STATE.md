@@ -20,7 +20,7 @@ Rules the owner gave "for now", "for this session", "for this run" or the like l
 
 - **Step 1 READY:** base bodies and `Tools/proportions.py` pass at `claude/proportions-base` `8e97a966`. They are about 8% taller on screen than today's bodies. Details: `Teams/log/model-proportions.md`.
 - **Step 2 stopped:** Lin and Reinhart meet body measurements, but both face comparisons fail. Branch `claude/proportions-pair` `f3a41dec`; neither model is READY or installed. The saved log records widths of 25.93 cm and 23.74 cm, eye spacing of 12.84 cm and 9.05 cm, and topology mismatches. Weapons and Unity are unchecked. Task log: `Teams/log/model-proportions-pair.md`.
-- **Modeling resumed:** the owner lifted the model gate and authorized installing missing tools. Blender 5.3.1 is running; MCP add-on 2.11 is enabled and connected (protocol 23). No model files changed during the takeover. The task log is `Teams/log/model-proportions-pair.md` on `claude/proportions-face-fix`; resume the face correction there.
+- **Modeling resumed:** the owner lifted the model gate and authorized installing missing tools. Blender 5.3.1 and MCP add-on 2.11 were verified connected (protocol 23); the GUI is now closed to run the documented headless builders. Plan file: 100, Team Premium. Owner allows up to five leads and one worker per lead for this task; the proof-pair face correction stays one integrated trace. No model files changed during the takeover. The task log is `Teams/log/model-proportions-pair.md` on `claude/proportions-face-fix`.
 
 ## New request (2 January 2027)
 
