@@ -126,6 +126,7 @@ public partial class Sway : MonoBehaviour
         }
         // Reinhart's short hair stands by itself: on the springs of a loose lock single tufts stood up like horns in his blows.
         if (cropped) { s.bend = .05f; for (int i = 0; i < n; i++) s.hold[i] = 26; }
+        if (loosened && first.name.StartsWith("Hair_lock_long")) { s.bend = .05f; for (int i = 0; i < n; i++) s.hold[i] = 26; }          // Solenne: the breath of wind swung her broad side locks 3 cm forward, past her face
         // Lin's braid: one long thick rope. Loose hair ends in several strands of seven pieces at most.
         s.rope = (first.name == "Hair_tail_0" || first.name.StartsWith("Hair_braid")) && n >= 8;          // Lin's one braid, or the healer's two
         // Down her back it whipped about by itself, even over her head (owner, 30 December 2026): it is damped and held enough to hang while she stands. So damped it stood stiff while she moved (owner, 31 December 2026: "braid not moving with move"),

@@ -318,11 +318,11 @@ wall()
 # outer strands, their ways and ends read on the back view (BACK)
 soft_root = lambda u: min(1, .02 + 2.3 * u) ** 1.2 * (1 - max(0, (u - .5) / .5) ** 1.5)          # a strand that comes out of the mass, pointed at both ends
 def long_shape(u): return min(1, .50 + 1.8 * u) * (1 - max(0, (u - .56) / .44) ** 1.7)
-def curl_shape(u): return min(1, .50 + 1.8 * u) * (1 - max(0, (u - .46) / .54) ** 1.55)          # grows slim early, so that there is air between the curls
+def curl_shape(u): return min(1, .50 + 1.8 * u) * (1 - max(0, (u - .50) / .50) ** 1.35)          # broad to the middle of the curl, then evenly to a point
 for i_, (u0, way, wide, colour, lift, swing) in enumerate(BACK):
     wide *= .96 - .22 * step(.35, .62, abs(u0))
     pts, us = back_way(u0, way, lift + (.005 if colour == "hair" else 0), swing); n = 28 if LOW else 38; q = flow(pts, n); shift = .018 * math.sin(7.7 * u0 + 1); short = len(way) < 7 and abs(u0) < .9
-    lock(pts, wide, colour, .34, long_tie(list(flow([(u, 0, 0) for u in us], n)[:, 0]), [p[2] for p in q], 8, n), centre="axis", shape=curl_shape, n=n, streak=.40 + .06 * math.sin(9 * u0), shine=.12, lie="side", pink=lambda x, z, shift=shift: pinkness(x, z + shift))
+    lock(pts, wide, colour, .34, long_tie(list(flow([(u, 0, 0) for u in us], n)[:, 0]), [p[2] for p in q], 8, n), centre="axis", shape=curl_shape if abs(u0) < .75 else lambda u: curl_shape(u) * step(-.02, .30, u), n=n, streak=.40 + .06 * math.sin(9 * u0), shine=.12, lie="side", pink=lambda x, z, shift=shift: pinkness(x, z + shift))
 def rooted(path, s, back=0, top=1.255):
     """The root lies on the long hair and begins as a point, so that a strand parts from it softly; half in and half out of it its outline was torn. Places of her left side, s: the side they are meant for; back: how far behind its first place the root begins, top: how high."""
     out = []; q = flow(path, 24); q = [tuple(q[k]) for k in range(0, 24) if q[k][2] < top][::2] + [path[-1]]
@@ -334,16 +334,16 @@ def rooted(path, s, back=0, top=1.255):
     return out
 # at the sides the hair swings out in open loops and ends beside the arms
 def side_strand(path, wide, colour, s, shine=.1, back=0, top=1.255, shape=soft_root):
-    n = 22 if LOW else 30; path = [(s * x, y, z) for x, y, z in rooted(path, s, back, top)]; q = flow(path, n); lock(path, wide, colour, .42, long_tie([s * .92] * n, [p[2] for p in q], 8, n), centre="axis", shape=shape, n=n, streak=.38, shine=shine, lie="side")
+    n = 28 if LOW else 36; path = [(s * x, y, z) for x, y, z in rooted(path, s, back, top)]; q = flow(path, n); lock(path, wide, colour, .42, long_tie([s * .92] * n, [p[2] for p in q], 8, n), centre="axis", shape=shape, n=n, streak=.38, shine=shine, lie="side")
 # read on the left view of the sheet: they begin hidden under the crown braid and end in five separate curls, each with its own depth, end and height, none of them turned up far, or its tip stood beside her head like a horn when she bends
 for s in (1, -1):
     side_strand([(.092, .100, 1.370), (.104, .112, 1.340), (.122, .131, 1.300), (.150, .161, 1.250), (.190, .206, 1.205), (.226, .240, 1.165), (.246, .258, 1.128), (.246, .254, 1.098), (.240, .241, 1.076), (.252, .245, 1.060), (.278, .268, 1.060)], .0200, "hair", s, top=1.372, shape=long_shape)
     side_strand([(.106, .076, 1.386), (.112, .088, 1.345), (.126, .106, 1.300), (.150, .140, 1.245), (.182, .178, 1.195), (.208, .208, 1.150), (.223, .225, 1.105), (.220, .221, 1.062), (.219, .217, 1.025), (.238, .231, 1.004), (.270, .258, 1.000)], .0215, "mid", s, top=1.388, shape=long_shape)
     side_strand([(.111, .054, 1.394), (.114, .060, 1.345), (.124, .076, 1.300), (.146, .110, 1.240), (.170, .144, 1.190), (.185, .168, 1.135), (.187, .178, 1.085), (.177, .163, 1.030), (.170, .156, .985), (.179, .173, .952), (.198, .206, .940)], .0210, "hair", s, back=.004, top=1.396, shape=long_shape)
-    side_strand([(.111, .036, 1.398), (.113, .038, 1.345), (.121, .050, 1.300), (.140, .080, 1.250), (.166, .110, 1.205), (.194, .132, 1.165), (.216, .144, 1.125), (.228, .142, 1.096), (.242, .130, 1.076), (.266, .116, 1.070), (.290, .106, 1.082)], .0200, "mid", s, back=.004, top=1.400, shape=long_shape)
-    side_strand([(.122, .078, 1.280), (.142, .096, 1.240), (.160, .116, 1.190), (.170, .132, 1.130), (.167, .137, 1.070), (.159, .131, 1.020), (.157, .134, .975), (.167, .150, .942), (.184, .172, .926)], .0180, "hair", s, back=.016, top=1.235)
-    side_strand([(.120, .094, 1.300), (.142, .114, 1.262), (.172, .140, 1.226), (.204, .168, 1.196), (.232, .196, 1.174), (.252, .220, 1.166)], .0120, "hair", s, back=.004, top=1.285)
-    side_strand([(.116, .050, 1.340), (.134, .066, 1.292), (.160, .086, 1.254), (.190, .104, 1.226), (.220, .118, 1.208), (.244, .126, 1.203), (.262, .128, 1.210), (.274, .128, 1.226)], .0165, "mid", s, top=1.335)          # one open curl beside each upper arm, as from the front
+    side_strand([(.111, .036, 1.398), (.113, .038, 1.345), (.121, .050, 1.300), (.140, .080, 1.250), (.166, .110, 1.205), (.194, .132, 1.165), (.212, .142, 1.128), (.218, .138, 1.096), (.226, .126, 1.066), (.246, .112, 1.044), (.276, .102, 1.040), (.302, .098, 1.056)], .0230, "mid", s, back=.004, top=1.400, shape=long_shape)
+    side_strand([(.122, .078, 1.280), (.142, .096, 1.240), (.160, .116, 1.190), (.170, .132, 1.130), (.167, .137, 1.070), (.159, .131, 1.020), (.157, .134, .975), (.167, .150, .942), (.184, .172, .926)], .0180, "hair", s, back=.016, top=1.235, shape=lambda u: soft_root(u) * step(-.02, .30, u))
+    side_strand([(.120, .094, 1.300), (.142, .114, 1.262), (.170, .138, 1.224), (.200, .158, 1.190), (.228, .176, 1.168), (.254, .188, 1.164), (.274, .194, 1.176)], .0140, "hair", s, back=.004, top=1.285)
+    side_strand([(.116, .050, 1.340), (.134, .066, 1.292), (.158, .084, 1.250), (.182, .102, 1.212), (.200, .114, 1.178), (.216, .122, 1.150), (.240, .126, 1.132), (.268, .126, 1.134), (.290, .124, 1.152)], .0215, "mid", s, top=1.335)          # one open curl beside each upper arm, as from the front
 # the lighter hair inside: beside the neck and, further down, beside the belt
 for s in (1, -1):
     zp = [1.350, 1.320, 1.290, 1.260, 1.230, 1.200, 1.170, 1.140, 1.110, 1.080, 1.050, 1.020, .995]; up_ = np.linspace(.42, 1, 8 if LOW else 14); mf2 = lambda z, s=s: float(np.interp(z, (.98, 1.05, 1.12, 1.20, 1.28, 1.34), (.084, .078, .070, .058, .040, .028))) + (.016 * step(1.375, 1.340, z) * step(1.10, 1.20, z) if s < 0 else 0); inner = lambda u, z: (s * _mw(z) * (.93 - .22 * step(1.12, 1.0, z) - .09 * step(1.15, 1.23, z)) * math.sin(u * math.pi / 2), mf2(z) + (_mb(z) - .035 - mf2(z)) * (1 - math.sin(u * math.pi / 2)), z)
