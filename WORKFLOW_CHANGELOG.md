@@ -7,6 +7,15 @@ Show the entries again: delete `.local/workflow-version`.
 
 ## Entries (newest first)
 
+### 7.4 · 2027-01-01 · One proportion standard for all combat models
+
+- **Before:** body proportions came from each hero's own sheet.
+- **After:** every combat model has the owner's fixed proportions; the sheet gives only features, outfit, hair and face. The models there are will be rebuilt.
+- **Why:** the owner sent the standard: "Please document this as project standard. Make plan to re model all current comat model."
+- **Read:** `Design/MODEL_RULES.md`, "Proportion standard"; `Design/MODEL_REMODEL_PLAN.md`.
+- **On the next request:** build and check models against the standard; do not build a new one to the old proportions.
+- **Ask first:** the five open points in the standard are the owner's.
+
 ### 7.3 · 2027-01-01 · One shared scale for the interface
 
 - **Before:** screens set their own text, icon and button sizes.

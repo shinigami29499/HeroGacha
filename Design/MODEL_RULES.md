@@ -2,17 +2,46 @@
 
 Owner, 1 January 2027, as typed: "added rule when creating model, checking model. model detail need to match 90% of character design. do not invent or create extra item, anament, clothing. For model with tight stock, do not create pant but instead change leg color to match stock color. For model without, stickly rule to not create any extra item. bone for hair and long dress is importance if specified as this place seems to get bad physic on recent output. plz track model re-do request so sequence skill or model is created better than prev one, no duplication of bad design exist. model bone is allow 400 -> up to 550. no less, can be more at around +15".
 
-Read this and the redo log below before building or checking any hero model.
+Read this, the proportion standard and the redo log below before building or checking any combat model.
+
+## Proportion standard (owner, 1 January 2027, effective immediately)
+
+Reference picture: [models/proportion-reference-2027-01-01](models/proportion-reference-2027-01-01.png). One unit is one centimetre in Blender (our reading). The owner's 4-view T-pose sheet gives **features, outfit, hair and face only**; never its proportions or picture scale.
+
+Head `H` = **30 units ± 1**, chin to crown, without hair or accessories, the same on every model.
+
+| | Male | Female |
+| --- | --- | --- |
+| Heads tall | 5.8 ± 0.1 | 5.6 ± 0.1 |
+| Total height | 174 ± 3 (171 to 177) | 168 ± 3 (165 to 171) |
+| Torso | 48 ± 2 (1.6 H) | 42 ± 2 (1.4 H) |
+| Legs | 84 ± 3 (2.8 H) | 81 ± 3 (2.7 H) |
+| Ground footprint | Ø 45 ± 2 (capsule radius 25) | Ø 40 ± 2 (capsule radius 20) |
+| Shape | jaw slightly narrower and sharper than female, to read a little older | clear curve on chest and hips, inside the same height and footprint |
+
+- **Limbs:** decent, readable thickness of forearms, hands, calves and boots on every model, for a camera 50 degrees overhead. Male and female share the same limb language: men neither spindly nor bulky beside the women. Silhouettes stay clear when foreshortened.
+- **Redesign:** every existing and new model is rebuilt or adjusted to this standard.
+- **Consistency first:** the whole roster reads as one set, standing front and 3/4 and from the overhead camera.
+- **Check before export:** height in range; head chin to crown 29 to 31; feet at `Z = 0` ± 0.5 inside the footprint.
+- Project rule, unchanged: heroes are adults and read as adults, never sexualised.
+
+### Open points (the owner's to answer; do not settle them in a model)
+
+1. **Neck:** head + torso + legs is 153 of 168 (female) and 162 of 174 (male). That leaves 15 units of neck for women and 12 for men; today it is about 8. Proposal: neck 8, torso takes the rest (female 49, male 52), head, height and legs as given.
+2. **Male footprint:** radius 25 is Ø 50, not Ø 45. Proposal: radius 22.5, Ø 45.
+3. **Camera:** the fight camera looks 44 degrees down (`FollowCam.Slope`), not 50. Proposal: keep the camera and judge models from it.
+4. **Footprint and fight spacing:** in the game two bodies touch at 52 cm between their middles (`Fighter.Body`). Proposal: the footprint is a model check only; the spacing stays.
+5. **Who is meant:** proposal: all heroes, then all human-shaped enemies; wolves, giants and demons are left as they are.
 
 ## Rules
 
-1. **At least 90% match** with the owner's sheet. Compare front, both sides and back, piece by piece, and write the score and every difference in the report. Under 90% it does not ship.
+1. **At least 90% match** with the owner's sheet. Compare front, both sides and back, piece by piece (proportions excepted: they follow the standard above), and write the score and every difference in the report. Under 90% it does not ship.
 2. **Nothing invented.** No extra item, ornament or clothing that the design does not show. A missing piece is a fault too.
 3. **Stockings or tights:** do not model trousers. Colour the legs to match the stocking. A hero without stockings gets nothing added on the legs.
 4. **Hair and long dresses** get enough bones to move well. Recent models had bad physics there, so film them moving (idle, run, turn, attack) and fix clipping, stiffness and jumping before shipping.
 5. **Bones: 400 at least, up to 550.** Never under 400. About 15 over 550 is allowed (our reading of "+15").
 
-6. **Real scale** (owner, 1 January 2027: "use real scale, size ratio body and weapon instead of invent or scale down, up"). Body proportions and the size of every weapon against the body come from the owner's sheet, measured, never guessed or scaled up or down. Holds when creating and when editing a model.
+6. **Real scale** (owner, 1 January 2027: "use real scale, size ratio body and weapon instead of invent or scale down, up"). The size of every weapon against the body's height comes from the owner's sheet, measured, never guessed. Body proportions come from the proportion standard above, which replaces the sheet's (same day, later). Holds when creating and when editing a model.
 
 ## Redo log
 

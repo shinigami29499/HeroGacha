@@ -89,7 +89,7 @@ The owner asked for a better body, face and dress and said "Yes, new hero". She 
 ## What the owner wants
 - A gacha hero game, playable offline: collect heroes by drawing them, build a team, fight.
 - Battle and card art in the style of Chaos Zero Nightmare: flat anime art that moves, 2.5D look, one side view.
-- Heroes about 3.6 heads tall, up to 7 on the field: melee, ranged, spells. They must stay small enough on screen.
+- (Replaced on 1 January 2027 for the proportions: `Design/MODEL_RULES.md`, "Proportion standard".) Heroes about 3.6 heads tall, up to 7 on the field: melee, ranged, spells. They must stay small enough on screen.
 - Real action animation: fast, heavy hits, human poses, no stiff or odd limbs.
 - Earlier they said of the last game "this is not a card game"; now they ask for "some card art". Ask whether cards are only the hero pictures or also the way to fight.
 
