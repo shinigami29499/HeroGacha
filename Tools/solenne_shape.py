@@ -133,7 +133,7 @@ MZ = (.88, .90, .94, .98, 1.02, 1.06, 1.10, 1.14, 1.18, 1.22, 1.24, 1.28, 1.32, 
 MW, MB, MF = (.130, .155, .200, .224, .246, .250, .244, .238, .220, .182, .164, .138, .124, .1135, .1080, .1070), (.170, .185, .210, .222, .230, .238, .246, .243, .222, .184, .166, .145, .133, .1260, .1235, .1220), (.125, .125, .125, .125, .130, .135, .138, .134, .112, .078, .058, .032, .020, .022, .026, .026)
 _mw, _mb, _mf = (even(MZ, q) for q in (MW, MB, MF))
 def mane(u, z, off=0): a = u * math.pi / 2; w, b, f = _mw(z), _mb(z), _mf(z) + (.010 * step(1.365, 1.330, z) * step(1.165, 1.215, z) if u < 0 else 0); return (math.copysign(abs(math.sin(a)) ** .92, u) * (w + off), f + (b + off - f) * max(0, math.cos(a)) ** .85, z)
-def pinkness(x, z): return step(1.120 + .055 * min(1, abs(x) / .25), .990 + .055 * min(1, abs(x) / .25), z)          # read on all four views: behind her from the waist down, at the outside from the elbow down
+def pinkness(x, z): o = .055 * min(1, abs(x) / .25) + .010 * step(.17, .24, abs(x)); return step(1.120 + o, .990 + o, z)          # read on all four views: behind her from the waist down, at the outside from the elbow down
 def braid_z(u): return float(np.interp(abs(u), (0, .3, .6, 1), (1.362, 1.382, 1.402, 1.413)))          # the crown braid; the long hair begins under it
 def combed_way(a, b, n=9, off=0):
     """The shortest way over the crown between two places on it."""
@@ -159,7 +159,7 @@ ks_ = lambda z: math.sqrt(max(.0004, 1 - (max(0, z - CROWN[2]) / CSIZE[3]) ** 2)
 def round_head(p): x, y, z = p; qx, qy = x / CSIZE[0], (y - CROWN[1]) / (CSIZE[1] if y < CROWN[1] else CSIZE[2]); return math.atan2(qx, -qy), math.hypot(qx, qy) / ks_(z), z
 def off_head(a, k, z): c = math.cos(a); k *= ks_(z); return (float(k * CSIZE[0] * math.sin(a)), float(CROWN[1] - k * c * (CSIZE[1] if c > 0 else CSIZE[2])), float(z))
 # The large lock of each temple: it rises from the parting as a bow over the fringe, runs down beside the eye and sweeps forward to the jaw, in one line from the front and from the side.
-SIDE_FRONT = [(.010, -.057, 1.5090), (.030, -.067, 1.5035), (.052, -.070, 1.4900), (.071, -.068, 1.4670), (.0825, -.063, 1.4400), (.0840, -.057, 1.4120), (.0820, -.053, 1.3880), (.0775, -.053, 1.3660), (.0700, -.058, 1.3480), (.0605, -.066, 1.3300)]
+SIDE_FRONT = [(.010, -.057, 1.5090), (.030, -.067, 1.5035), (.052, -.070, 1.4900), (.071, -.068, 1.4670), (.0825, -.063, 1.4400), (.0840, -.056, 1.4130), (.0820, -.0495, 1.3910), (.0770, -.0455, 1.3710), (.0690, -.0455, 1.3540), (.0585, -.0490, 1.3385)]
 SIDE_BACK = [(.010, -.030, 1.5240), (.052, -.016, 1.5120), (.0880, -.006, 1.4860), (.1060, .003, 1.4480), (.1110, .0040, 1.4100), (.1085, .0015, 1.3850), (.1045, -.0050, 1.3670), (.0975, -.0140, 1.3520), (.0880, -.0250, 1.3390)]
 def side_lock(s, n, m):
     """The hair before the ear as one surface, from the parting, out of which it rises without an edge, over the temple down to the jaw. Rows from the root to the lower edge, each from its front to its rear edge."""
@@ -193,7 +193,7 @@ def slim_lock(way, wide, off, n, m):
 for s, k in ((1, "L"), (-1, "R")):
     LOOSE += [(f"Hair_lock_long{k}", 4, [tuple(q) for q in np.mean([[(s * x, y, z) for x, y, z in flow(e, 14)] for e in (SIDE_FRONT, SIDE_BACK)], 0)], 0, "hair"),
               (f"Hair_loose{k}", 5, [(s * .086, .096, 1.374), (s * .104, .116, 1.348), (s * .128, .140, 1.316), (s * .152, .164, 1.282), (s * .1700, .184, 1.248), (s * .1780, .194, 1.218), (s * .1770, .196, 1.192), (s * .1710, .192, 1.170)], .0046, "mid"),
-              (f"Hair_braid{k}", 8, [(s * .0880, .020, 1.358), (s * .0810, .010, 1.336), (s * .0755, .000, 1.316), (s * .0735, -.008, 1.296), (s * .0740, -.014, 1.278), (s * .0775, -.019, 1.261), (s * .0830, -.025, 1.244), (s * .1010, -.039, 1.218), (s * .0860, -.0640, 1.187)], .0130, "hair")]
+              (f"Hair_braid{k}", 8, [(s * .0880, .020, 1.358), (s * .0810, .010, 1.336), (s * .0755, .000, 1.316), (s * .0735, -.008, 1.296), (s * .0740, -.024, 1.278), (s * .0770, -.038, 1.261), (s * .0815, -.051, 1.244), (s * .0960, -.067, 1.218), (s * .0830, -.0840, 1.187)], .0130, "hair")]
 LOOSE += [("Hair_knot0", 5, [(.006, .132, 1.352), (.020, .143, 1.325), (.032, .154, 1.300), (.0385, .172, 1.262), (.036, .200, 1.218), (.024, .224, 1.184)], .0052, "mid"),
           ("Hair_knot1", 5, [(-.006, .132, 1.352), (-.028, .148, 1.303), (-.044, .170, 1.257), (-.051, .200, 1.215), (-.044, .229, 1.180), (-.020, .252, 1.140), (-.002, .256, 1.115)], .0048, "mid")]
 for name, n_, pts, _, _ in LOOSE: CHAINS_[name] = [tuple(q) for q in eased(pts)[np.linspace(0, 13, n_ + 1).round().astype(int)]] if n_ != 8 else [tuple(p) for p in pts]
