@@ -126,7 +126,7 @@ def crystal(top, tip, r, colour, weight, sides=6, waist=.30, turn_=0):
     top, tip = U(top), U(tip); d = (tip - top).normalized(); a = d.cross(U((.2, 1, .1))).normalized(); b = d.cross(a); mid = top.lerp(tip, waist); ring_ = [mid + (a * math.cos(turn_ + math.tau * i / sides) + b * math.sin(turn_ + math.tau * i / sides)) * r for i in range(sides)]; first = len(V)
     add(ring_ + [top, tip], [(i, (i + 1) % sides, sides) for i in range(sides)] + [((i + 1) % sides, i, sides + 1) for i in range(sides)], colour, weight, smooth=False)
     if len(V) > first: TONE.update({first + i: x for i, x in enumerate([(1, .15, .75, .10, .90, .30)[i % 6] for i in range(sides)] + [.70, .45])})
-# a flower for the hair (Lielle, Nashira)
+# a flower for the hair (Lielle, Solenne)
 def flower(c, out, n, long_, wide, colour, weight, curl=.6, turn_=0):
     """A flower of n pointed petals that open round the way out and bend back at their tips."""
     global WHOLE

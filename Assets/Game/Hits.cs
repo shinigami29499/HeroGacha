@@ -7,7 +7,7 @@ public static class Hits
 {
     /// <summary>Flinch: a usual blow. Stop: it stops the body for a moment. Strong: the last of a chain, critical, deadly, a shot sent back. Heavy: throws the body, counter, giants, lightning. Great: an ultimate. Block: stopped by arms or barrier, not a hit. The shader knows sizes and looks by their number (HitShape.hlsl). Stroke: what a critical blow of fist or foot shows on top of its sign: a flash and one broad curved stroke.</summary>
     public enum Size { Flinch, Stop, Strong, Heavy, Great, Block, Stroke }
-    /// <summary>Cold: lightning and the arms of a hero that stop a blow. Unquiet: everything the enemies do, in the blue-green of the light they carry; nobody else has it, and they have no fire and no gold. Water: Lielle, the grey blue of her rapier (Slash.shader). Ice, Steel, Night: Isveig, Severine and Nashira; their signs are not drawn here but by Crafts.cs, which hears of them through Signed.</summary>
+    /// <summary>Cold: lightning and the arms of a hero that stop a blow. Unquiet: everything the enemies do, in the blue-green of the light they carry; nobody else has it, and they have no fire and no gold. Water: Lielle, the grey blue of her rapier (Slash.shader). Ice, Steel, Night: Isveig, Severine and Solenne; their signs are not drawn here but by Crafts.cs, which hears of them through Signed.</summary>
     public enum Look { Fire, Cold, Holy, Seal, Unquiet, Water, Herb, Ice, Steel, Night }
     /// <summary>What kind of blow: every one of a chain opens its flames in another way, the last one the widest.</summary>
     public enum Form { Straight, Swung, Knee, Kick, Last, Giant }

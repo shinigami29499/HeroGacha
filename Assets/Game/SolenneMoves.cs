@@ -1,8 +1,8 @@
 using UnityEngine;
 
-/// <summary>Nashira's own key poses: a grown teacher, proud, theatrical and a little sleepy. Her feet hardly move; the arm, the wrist and the long sleeve do the work, and the raised finger is hers: Lielle has it from her.
+/// <summary>Solenne's own key poses: a grown teacher, proud, theatrical and a little sleepy. Her feet hardly move; the arm, the wrist and the long sleeve do the work, and the raised finger is hers: Lielle has it from her.
 /// Her hands are empty, so one pose serves both sides and is mirrored by itself: the leading hand is always the one that points. Counted as in Poses.cs: x to the enemy, y up, z to the viewer; hands in arm lengths from their own shoulder. leadFingers and rearFingers say where the fingers point (NightHands.cs), open how far the hands are open.</summary>
-public static class NashiraMoves
+public static class SolenneMoves
 {
     static Vector2 H(float x, float y) => new(x, y);
     static Vector3 P(float x, float y, float z = 0) => new(x, y, z);
@@ -43,7 +43,7 @@ public static class NashiraMoves
     static Pose Palms(Pose p) { p.leadFingers = P(.40f, .90f, .15f); p.leadPalm = P(.80f, -.35f, .45f); p.rearFingers = P(.40f, .90f, -.15f); p.rearPalm = P(.80f, -.35f, -.45f); return p; }
 
     /// <summary>Lazy, and yet large (owner, 30 December 2026): she is wound up further and the arm sails on through, the hips swinging after it.</summary>
-    static NashiraMoves()
+    static SolenneMoves()
     {
         Sky.chest -= 12; Sky.hip.x -= .06f; Sky.lead.y += .08f;
         Far.twist += 26; Far.turn += 12; Far.hip.x -= .06f; Far.chest -= 6;

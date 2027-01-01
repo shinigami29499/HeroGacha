@@ -36,7 +36,7 @@ public static partial class Sim{
    foreach(var (job,mine) in own){foreach(var m in mine.Split(' '))all&=Cues.Moves(job,m,.7f,(c,w)=>told.Add(c));if(Cues.Ultimate(job) is {} u)told.Add(u);}
    told.UnionWith(new[]{Cue.SevBlade,Cue.SevCut,Cue.IsvAxe});var mute=Cues.All.Select(r=>r.cue).Where(c=>c>=Cue.SevBlade&&c<=Cue.NashDawn&&!told.Contains(c)).ToList();
    var theirs=new HashSet<Cue>();Cues.Moves(Job.Knight,"parry",.1f,(c,w)=>theirs.Add(c));Cues.Moves(Job.Mage,"dark",.7f,(c,w)=>theirs.Add(c));
-   Console.WriteLine($"cues: the moves of Severine, Isveig and Nashira {Say(all&&mute.Count==0)}, never asked for: {(mute.Count==0?"none":string.Join(" ",mute))}, their own and not Evamor's {Say(theirs.SetEquals(new[]{Cue.SevParry,Cue.NashDark}))}");}
+   Console.WriteLine($"cues: the moves of Severine, Isveig and Solenne {Say(all&&mute.Count==0)}, never asked for: {(mute.Count==0?"none":string.Join(" ",mute))}, their own and not Evamor's {Say(theirs.SetEquals(new[]{Cue.SevParry,Cue.NashDark}))}");}
   // The pace, from made-up states: every cue in its state, and not twice.
   {var kept_=new Cues.Told();var said=new List<Cue>();string Step(Cues.Course c){said.Clear();Cues.Pace(c,ref kept_,said.Add);var first=string.Join("+",said);said.Clear();Cues.Pace(c,ref kept_,said.Add);return said.Count>0?"TWICE":first==""?"-":first;}
    var at=new Cues.Course{title=true,began=-9};var got=new List<string>{Step(at)};at.title=false;got.Add(Step(at));at.title=true;got.Add(Step(at));at.title=false;

@@ -219,7 +219,7 @@ VOICE = {
     "AngelBeam": (-6, lambda r, p: [(notes(r, "bell", (784 * p, 1175 * p), .02, 800), -7, 0), (sweep(r, 900, 3000, .8, .6), -4, 0), (thump(110, 60, 300), -10, 0)]),
     "AngelRain": (-6, lambda r, p: [(notes(r, "glass", (1568 * p, 1319 * p, 1760 * p, 1175 * p, 1480 * p, 1047 * p, 1661 * p), .13, 350), -6, 0), (crumble(r, 1.2, 1500, 4500, 24), -9, .05)]),
     "AngelHeaven": (-4, lambda r, p: [(notes(r, "bell", (294, 440, 587, 740, 880), .07, 2200), -6, 0), (sweep(r, 300, 3400, 1.4, .8, "rise"), -9, 0), (thump(100, 45, 900), -7, 0)]),
-    # Severine: a thin blade. Isveig: iron on chains and ice. Nashira: glass tones out of the dark.
+    # Severine: a thin blade. Isveig: iron on chains and ice. Solenne: glass tones out of the dark.
     "SevBlade": (-4, lambda r, p: [(contact(r, 3800, 9000, 4), -5, 0), (sweep(r, 4600 * p, 1800, .10, .45, "fall"), -5, 0), (ring(r, "steel", 1568 * p, 170), -11, 0), (thump(175, 95, 45), -10, 0)]),
     "SevParry": (-4, lambda r, p: [(contact(r, 3200, 9000, 6), -3, 0), (ring(r, "steel", 1480 * p, 650), -4, 0), (ring(r, "bell", 1976 * p, 500), -12, 0), (thump(180, 100, 50), -12, 0)]),
     "SevCut": (-3, lambda r, p: [(sweep(r, 5200, 1500, .14, .5, "fall"), -6, 0), (contact(r, 3000, 8500, 10), -3, 0), (thump(150 * p, 48, 280), -3, 0), (ring(r, "steel", 1175 * p, 450), -8, 0)]),

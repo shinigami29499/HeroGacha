@@ -69,7 +69,7 @@ public partial class Hero
         p.hip.y -= .10f * drop; p.chest += 12 * drop;
     }
 
-    /// <summary>Nashira: swings lazily from hip to hip; every round a long stretch with both arms over her head.</summary>
+    /// <summary>Solenne: swings lazily from hip to hip; every round a long stretch with both arms over her head.</summary>
     static void Stretches(Pose p, float c, float t, float w)
     {
         float up = Act_(c, 0, .9f, .8f, .8f) * w, swing = Mathf.Sin(t * 1.5f) * w * (1 - up);
@@ -107,7 +107,7 @@ public partial class Hero
         hand = To(hand, .30f, .16f, -.06f * side, smell); elbow = To(elbow, 0, -1, -.6f * side, smell); p.chest += -3 * smell; p.hip.y += .020f * smell; p.leadHeel += 8 * smell; p.rearHeel += 8 * smell;
     }
 
-    /// <summary>Her stride: Lin short and quick on wide feet, Lielle long leaps on one line, Severine small smooth steps, Isveig slow wide stamps, Nashira slow floating steps, the sister with the blades quick, the one with the bow long and flat.</summary>
+    /// <summary>Her stride: Lin short and quick on wide feet, Lielle long leaps on one line, Severine small smooth steps, Isveig slow wide stamps, Solenne slow floating steps, the sister with the blades quick, the one with the bow long and flat.</summary>
     protected override (float every, float lift, float wide) Strides => Fences ? (1.18f, 1.15f, .2f) : Slices ? (.80f, .45f, 1f) : Hews ? (1.14f, 1.2f, 2.6f) : Conjures ? (1.28f, .60f, .5f)
         : Armed ? Angelic ? (1, 1, 1) : Cutter ? (.82f, .75f, 1) : (1.08f, .70f, 1.4f) : job == Job.Warrior ? (.84f, 1.05f, 2f) : (1, 1, 1);
 

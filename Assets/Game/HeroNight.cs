@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-/// <summary>Nashira, the first mage (Teams/confirmed/mage.md, Design/MAGE.md). She stands far behind and points, and stars fall on groups. Whoever they hit carries night stars: defense stacks down, so the whole team hits harder. Dark Star draws a group together, Nightfall bursts all night stars. While nobody comes near her she hits harder herself.
+/// <summary>Solenne, the first mage (Teams/confirmed/mage.md, Design/MAGE.md). She stands far behind and points, and stars fall on groups. Whoever they hit carries night stars: defense stacks down, so the whole team hits harder. Dark Star draws a group together, Nightfall bursts all night stars. While nobody comes near her she hits harder herself.
 /// She has no poses of her own yet (Motion) and her stars are not drawn yet (VFX): every moment that needs a pose or an effect is one named call of Acts.</summary>
 public partial class Hero
 {
@@ -18,7 +18,7 @@ public partial class Hero
         Dark_ = new() { name = "dark star", damage = 18, freeze = .08f, push = 0, weight = 1 },
         Nightfall_ = new() { name = "nightfall", great = true, damage = 20, freeze = .05f, push = 0, weight = 1 };          // for each night star
 
-    /// <summary>Nashira wears her own body (Assets/Nashira, Setup.Night). Off: she borrows Lin's. Whether players get her is another switch: Amounts.Nashira.</summary>
+    /// <summary>Solenne wears her own body (Assets/Solenne, Setup.Night). Off: she borrows Lin's. Whether players get her is another switch: Amounts.Solenne.</summary>
     public static bool NightBody = true;
     /// <summary>The mage.</summary>
     bool Starry => job == Job.Mage;

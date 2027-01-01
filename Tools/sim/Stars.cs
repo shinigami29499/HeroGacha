@@ -1,5 +1,5 @@
 using System;using System.Collections.Generic;using System.Linq;using UnityEngine;
-// stars [seeds] [first seed]: each rule of Nashira (Design/MAGE.md), one after the other, in a real fight that is arranged for it.
+// stars [seeds] [first seed]: each rule of Solenne (Design/MAGE.md), one after the other, in a real fight that is arranged for it.
 public static partial class Sim{static bool DBG=Environment.GetEnvironmentVariable("DBG")=="1";
  static void Stars_(string[] a){int seeds=a.Length>1?int.Parse(a[1]):3,first=a.Length>2?int.Parse(a[2]):1;wrongs_=0;
   for(int s=first;s<first+seeds;s++){Console.WriteLine($"seed {s}");Team_(Job.Mage,Job.Warrior,Job.Healer);Start(s,true);Ready();for(int i=0;i<60+(s%30+1)*17||i<3000&&(!Hero.Team[0].Alive||Fighter.All.Count(f=>f is Foe{Alive:true,Giant:false,Safe:false})<4);i++)World.Frame(1/60f);
@@ -9,7 +9,7 @@ public static partial class Sim{static bool DBG=Environment.GetEnvironmentVariab
    void Free(){for(int i=0;i<1200&&(!l.Alive||l.Casting||l.Stunned||l.Safe);i++){Nurse();World.Frame(1/60f);}}
    float Gap(Vector3 x,Vector3 y){x-=y;x.y=0;return x.magnitude;}
    foreach(var f in Fighter.All)if(f is Foe)f.maxHealth=1e6f;Nurse();var hits=new List<(Fighter f,Fighter by,string name,float damage,float at)>();Fighter.Landed=(f,b,k)=>hits.Add((f,b,k.name,k.critical?k.damage/l.Kit.times:k.damage,Time.time));
-   Rule_("class",l.Class==Job.Mage&&l.Kit.hero=="Nashira"&&Mathf.Abs(l.Kit.health-90)<.1f&&l.Kit.Far,$"{l.Class}, {l.Kit.health} health, reach {l.Kit.reach}, shot {l.Kit.shot:0.0}");
+   Rule_("class",l.Class==Job.Mage&&l.Kit.hero=="Solenne"&&Mathf.Abs(l.Kit.health-90)<.1f&&l.Kit.Far,$"{l.Class}, {l.Kit.health} health, reach {l.Kit.reach}, shot {l.Kit.shot:0.0}");
    // night stars are defense stacks down: at most three, renewed together, gone after 8 s
    Hero.Held=l;Go(9);var x=foes.First(f=>f.Alive&&!f.Safe);x.Star_(0);int d0=x.DefenseStacks;x.Star_(1);int d1=x.DefenseStacks;x.Star_(9);int most=x.NightStars,d3=x.DefenseStacks;Go(5);x.Star_(1);Go(5);int still=x.NightStars;Go(3.2f);
    Rule_("night stars",d0-d1==1&&most==Fighter.NightMost_&&d0-d3==most&&still==most&&x.NightStars==0,$"one takes {d0-d1} defense, at most {most} take {d0-d3}, renewed after 5 s: 5 s later {still}, 8.2 s later {x.NightStars}");

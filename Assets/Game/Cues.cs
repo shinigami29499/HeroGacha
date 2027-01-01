@@ -131,7 +131,7 @@ public static class Cues
             Job.Frost => s.name is "ice shards" or "frost ring" ? null : Cue.IsvAxe,
             Job.Guard => Cue.RnhBlade,
             Job.Wanderer => Cue.SuyBlade,
-            _ => null          // Nashira's stars sound by themselves (Moves)
+            _ => null          // Solenne's stars sound by themselves (Moves)
         };
     }
     /// <summary>What a landed blow of Evamor sounds like. None: its move sounds by itself when it lands (Moves), also when it meets nobody.</summary>
@@ -156,7 +156,7 @@ public static class Cues
             switch (move) { case "shards": At(Cue.IsvShards, lands); break; case "haul": At(Cue.IsvHaul); break; case "hauled": At(Cue.IsvHauled); break; case "ring": At(Cue.IsvRing); break; case "turn": At(Cue.IsvTurn); break; case "crash": At(Cue.IsvCrash, lands); break; default: return false; }
             return true;
         }
-        if (hero == Job.Mage)          // Nashira (HeroNight.cs)
+        if (hero == Job.Mage)          // Solenne (HeroNight.cs)
         {
             switch (move) { case "point" or "sweep": At(Cue.NashCall); break; case "star": At(Cue.NashStar); break; case "dark": At(Cue.NashDark); break; case "draws": At(Cue.NashDraws); break; case "bursts": At(Cue.NashBurst); break; case "burst": At(Cue.NashStarburst); break; case "dawn": At(Cue.NashDawn); break; default: return false; }
             return true;

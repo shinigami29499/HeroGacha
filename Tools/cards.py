@@ -47,10 +47,8 @@ HEROES = {
     # No skill pictures yet: their places on the sheet stay dark.
     "celestia": dict(faces=[head(415, 263, 55)], eyes=[("card", (275, 212, 280, 103))], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872), cards=[]),
     "anselm": dict(faces=[head(360, 263, 58)], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872), cards=[]),
-    # Takes Nashira's place. Until her own skill pictures (fire) are painted the squares are Nashira's.
+    # Takes Solenne's place. Until her own skill pictures (fire) are painted the squares are Solenne's.
     "solenne": dict(faces=[head(394, 263, 58)], eyes=[("card", (254, 212, 280, 103))], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
-        cards=[("../nashira/rain-square", (0, 0, 512, 512)), ("../nashira/darkstar-square", (0, 0, 512, 512)), ("../nashira/reach-square", (0, 0, 512, 512)), ("../nashira/nightfall-square", (0, 0, 512, 512))], ultimate=("../nashira/nightfall-square", (84, 0, 344, 512))),
-    "nashira": dict(faces=[head(360, 265, 66)], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
         cards=[("rain-square", (0, 0, 512, 512)), ("darkstar-square", (0, 0, 512, 512)), ("reach-square", (0, 0, 512, 512)), ("nightfall-square", (0, 0, 512, 512))], ultimate=("nightfall-square", (84, 0, 344, 512))),
     "isveig": dict(faces=[head(360, 263, 57)], eyes=[MARK_EYES], portrait=("card", (0, 0, 720, 1008)), shape=(1336, 1872),
         cards=[("frostbite-square", (0, 0, 512, 512)), ("haul-square", (0, 0, 512, 512)), ("shatter-square", (0, 0, 512, 512)), ("ring-square", (0, 0, 512, 512))], ultimate=("ring-square", (84, 0, 344, 512))),

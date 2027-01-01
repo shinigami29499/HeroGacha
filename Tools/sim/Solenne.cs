@@ -1,5 +1,5 @@
 using System;using System.Collections.Generic;using System.Linq;using UnityEngine;
-// night <nashira.bin> [button,...] [loud]: Nashira's two empty hands in the real game code, both ways, every button of the playground and what is done to her. Judged in every picture in which she is on her feet:
+// night <solenne.bin> [button,...] [loud]: Solenne's two empty hands in the real game code, both ways, every button of the playground and what is done to her. Judged in every picture in which she is on her feet:
 // aim: degrees between her first finger and the place of the star when it lands (attack 1, at most 10); up: how near the finger comes to straight up in Nightfall (at most 20 degrees off); face, trunk, hair: how deep a joint or a tip of a hand gets into the head as it is modelled (with the hair on it), into the trunk, into the long hair; wrist: how far a hand is bent against its forearm and turned about it; leap: how far a hand travels against her shoulders from one picture to the next, and how far it turns (not in the picture in which she changes her side, nor in the jolt of a blow and the quick raising of a block).
 public partial class Doll{
  /// how far the head reaches from its middle, for directions ten degrees apart, seen from the head bone in the rest pose; horns, flower and butterfly are left out: they stand out of it like thorns

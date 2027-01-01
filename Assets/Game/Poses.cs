@@ -22,7 +22,7 @@ public class Pose
     public Vector3 palm = new(1, 0, 0); public float ward;
     // Isveig only (IsveigMoves.cs, AxeHands.cs): where the heads of her two axes point, that of the leading hand and that of the other; the length says how much that counts, 0: the axe is only carried.
     public Vector3 leadAxe, rearAxe;
-    // Nashira only (NashiraMoves.cs, NightHands.cs): where the fingers of each hand point, the length says how much that counts; where the palm looks, zero: by itself, down when she points ahead; 1 = only the first finger is stretched. brow, yawn: how far the leading hand is at her brow or before her mouth.
+    // Solenne only (SolenneMoves.cs, NightHands.cs): where the fingers of each hand point, the length says how much that counts; where the palm looks, zero: by itself, down when she points ahead; 1 = only the first finger is stretched. brow, yawn: how far the leading hand is at her brow or before her mouth.
     public Vector3 leadFingers, rearFingers, leadPalm, rearPalm; public float leadOne, rearOne, brow, yawn;
 
     /// <summary>The same pose told from the other side: the other foot leads, the viewer stands on the other hand.</summary>
@@ -341,7 +341,7 @@ public class Poser
     public readonly SpiritHand Spirit;
     /// <summary>The two axes of Isveig; null: none.</summary>
     public readonly AxeHands Axes;
-    /// <summary>The empty hands of Nashira; null: this is not her body.</summary>
+    /// <summary>The empty hands of Solenne; null: this is not her body.</summary>
     public readonly NightHands Night;
     /// <summary>She fights with something in her hands that is long enough by itself.</summary>
     public bool Holds => Blade != null || Spirit != null || Axes != null;

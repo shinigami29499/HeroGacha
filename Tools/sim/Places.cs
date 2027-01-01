@@ -15,6 +15,6 @@ public static partial class Sim{
   foreach(var team in new[]{new[]{Job.Warrior,Job.Knight,Job.Assassin,Job.Mage,Job.Healer,Job.Guard,Job.Frost},new[]{Job.Warrior,Job.Supporter,Job.Knight,Job.Mage,Job.Healer,Job.Guard}}){Team_(team);Start(1,true);Hero.Auto=false;Ready();var want=Formation.Stand(Array.ConvertAll(team,j=>(Job?)j));
    int Want(Hero h)=>want.Find(b=>b.place==h.Slot&&b.half==h.half).column;Ok($"on the field: {string.Join(" ",Hero.Team.Select(h=>(h.half==Hero.Half.None?h.job.ToString():h.half.ToString())+":"+h.Column))}",Hero.Team.Count==want.Count&&Hero.Team.All(h=>h.Column==Want(h)));
    Ok("each stands in her place before the round",Till_(()=>Hero.Team.All(h=>(h.transform.position-h.Spot).magnitude<1.2f),300));while(!Arena.Fighting)World.Frame(1/60f);foreach(var h in Hero.Team)h.Leave(1);
-   Ok($"no stacks from a column: {string.Join(" ",Hero.Team.Select(h=>h.AttackStacks+"/"+h.DefenseStacks))}",Hero.Team.All(h=>h.DefenseStacks==0&&h.AttackStacks==0||h.AttackStacks==2&&(h.Bows||h.job==Job.Mage)));}          // Eva and Nashira have two by themselves (Slip Away, Out of Reach)
+   Ok($"no stacks from a column: {string.Join(" ",Hero.Team.Select(h=>h.AttackStacks+"/"+h.DefenseStacks))}",Hero.Team.All(h=>h.DefenseStacks==0&&h.AttackStacks==0||h.AttackStacks==2&&(h.Bows||h.job==Job.Mage)));}          // Eva and Solenne have two by themselves (Slip Away, Out of Reach)
   Console.WriteLine(wrong==0?"places: ok":$"places: {wrong} WRONG");}
 }

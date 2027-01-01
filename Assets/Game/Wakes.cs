@@ -31,7 +31,7 @@ public sealed class Wake
         // Severine: copies of ink that sink a little and get thin evenly; a few steel sparks.
         new() { name = "ink", whose = h => h.job == Job.Knight && h.half == Hero.Half.None, old = C(.05f, .04f, .08f, .72f), young = C(.20f, .20f, .30f, .86f), line = C(.02f, .01f, .04f, .9f), heart = C(.80f, .84f, .94f), ends = Ends.Fade, swell = -.04f,
             bit = Bit.Spark, bits = 2, size = .03f, stays = .4f, wild = .45f, way = new(0, .5f, 0), weight = .5f, dark = C(.45f, .48f, .60f), light = C(.92f, .94f, 1) },
-        // Nashira: violet copies of the night that rise and get thin, with small lights.
+        // Solenne: violet copies of the night that rise and get thin, with small lights.
         new() { name = "night", whose = h => h.job == Job.Mage, old = C(.14f, .06f, .36f, .74f), young = C(.55f, .34f, .95f, .90f), line = C(.06f, .02f, .16f, .85f), heart = C(.90f, .82f, 1), ends = Ends.Fade, rise = .10f,
             bit = Bit.Spark, bits = 4, size = .028f, stays = .7f, wild = .30f, way = new(0, .45f, 0), weight = -.3f, flutter = .04f, dark = C(.50f, .28f, .95f), light = C(.92f, .84f, 1) },
         // Lin, and whoever has no entry: round holes with glowing edges eat the copies from the head down (from the feet up the hood was left last, as an arch that looked like an arrowhead), sparks rise.
