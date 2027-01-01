@@ -42,7 +42,7 @@ public partial class Hero
                 "parry" => t < .42f ? AmaranteMoves.Turns(momentFrom, Right, t) : null,
                 "riposte" => t < .40f ? AmaranteMoves.Answers(momentFrom, Right, t) : null,
                 "stance" => t < .40f ? AmaranteMoves.Calls(momentFrom, Right, t) : null,
-                "sheathe" => AmaranteMoves.Sheathes(momentFrom, Right, t, SeverDraws),
+                "sheathe" => AmaranteMoves.Gathers(momentFrom, Right, t, SeverDraws),
                 _ => AmaranteMoves.Severs(momentFrom, Right, t, SeverSheathes),
             };
         }
