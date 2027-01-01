@@ -73,7 +73,7 @@ public partial class Cloth : MonoBehaviour
             float others = 0; for (int c = 1; c < s.chains; c++) others += s.side[c * s.rows - 1] / (s.chains - 1);
             s.open = cloak || skirt && s.side[^1] > others * 1.4f;          // a closed skirt has the same gap everywhere
             // Reinhart's coat, eighteen chains from one front edge to the other: open over his right leg, but it swings and lies on the legs like a closed skirt. As a coat of loose strips its hem never came to rest.
-            bool parted = skirt && s.open && (s.chains == 18 || s.chains == 22); if (parted) for (int k = 0; k < legs.Length; k++) legs[k].radius += .015f;
+            bool parted = skirt && s.open && (s.chains == 18 || s.chains == 22); if (parted) for (int k = 0; k < legs.Length; k++) legs[k].radius += s.chains == 22 && k == 0 ? .003f : .015f;          // over Solenne's bent left thigh the front panel stood out like a bump
             if (skirt && !s.open || parted)
             {
                 var back = Quaternion.Inverse(s.anchor.rotation); var mid = Vector3.zero; for (int c = 0; c < s.chains; c++) mid += s.now[c * s.rows] / s.chains;
