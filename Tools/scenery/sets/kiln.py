@@ -17,7 +17,7 @@ def dark_line(k, points, w=.008):
 
 def hound(k, r, tone, fine):
     """Sitting, a good broad head, and no ears."""
-    n = 10 if fine else 6; T = lambda p, a, b: k.tube(p, a, b, tone, n - 2, 'clay', steps=2); P = [ball(k, .15, .24, .17, tone, n).at(0, .24, .03, 0, -18), ball(k, .115, .13, .12, tone, n).at(0, .46, -.06), ball(k, .105, .10, .115, tone, n).at(0, .60, -.10), ball(k, .062, .055, .10, tone, n).at(0, .575, -.21), ball(k, .024, .02, .02, '3c2620', 6, 3).at(0, .595, -.305)]
+    n = 10 if fine else 5; T = lambda p, a, b: k.tube(p, a, b, tone, n - 2, 'clay', steps=2); P = [ball(k, .15, .24, .17, tone, n).at(0, .24, .03, 0, -18), ball(k, .115, .13, .12, tone, n).at(0, .46, -.06), ball(k, .105, .10, .115, tone, n).at(0, .60, -.10), ball(k, .062, .055, .10, tone, n).at(0, .575, -.21), ball(k, .024, .02, .02, '3c2620', 6, 3).at(0, .595, -.305)]
     for g in (-1, 1):
         P += [T([(g * .085, .40, -.08), (g * .09, .2, -.15), (g * .085, .01, -.16)], .045, .036), ball(k, .045, .03, .07, tone, n).at(g * .088, .02, -.185), ball(k, .075, .10, .12, tone, n).at(g * .125, .11, .03), ball(k, .045, .03, .08, tone, n).at(g * .14, .02, -.06), ball(k, .012, .014, .01, '2f1e1a', 5, 3).at(g * .043, .63, -.195)]
     P.append(T([(0, .08, .18), (.10, .05, .30), (.20, .07, .28)], .030, .018)); return k.join(*P)
@@ -25,7 +25,7 @@ def hound(k, r, tone, fine):
 
 def bird(k, r, tone, fine):
     """A round bird with wings like spoons, much too heavy."""
-    n = 11 if fine else 6; P = [ball(k, .24, .23, .25, tone, n).at(0, .26, 0), ball(k, .12, .115, .12, tone, n).at(0, .52, -.12), k.lathe([(.04, 0), (.025, .05), (0, .09)], k.mix(tone, 'e9c39a', .5), 7, 'clay').at(0, .51, -.22, 0, -84), k.sheet(lambda u, v: ((u - .5) * (.10 + .10 * v), .28 + .12 * v, .20 + .18 * v), 4, 2, tone, 'clay')]
+    n = 11 if fine else 5; P = [ball(k, .24, .23, .25, tone, n).at(0, .26, 0), ball(k, .12, .115, .12, tone, n).at(0, .52, -.12), k.lathe([(.04, 0), (.025, .05), (0, .09)], k.mix(tone, 'e9c39a', .5), 7, 'clay').at(0, .51, -.22, 0, -84), k.sheet(lambda u, v: ((u - .5) * (.10 + .10 * v), .28 + .12 * v, .20 + .18 * v), 4, 2, tone, 'clay')]
     for g in (-1, 1):
         P += [ball(k, .05, .15, .13, k.mix(tone, '000000', .08), n).at(g * .235, .27, .03, 0, 20, g * 14), ball(k, .012, .014, .01, '2f1e1a', 5, 3).at(g * .05, .55, -.22)] + [k.tube([(g * .08, .05, -.02), (g * .09 + d, .015, -.13)], .018, .012, tone, 5, 'clay', steps=1) for d in (-.04, 0, .04)]
     return k.join(*P)
@@ -33,7 +33,7 @@ def bird(k, r, tone, fine):
 
 def boy(k, r, tone, fine):
     """A small figure of clay that sits on the edge, a crack across him."""
-    n = 11 if fine else 6; T = lambda p, a, b: k.tube(p, a, b, tone, n - 3, 'clay', steps=2); P = [ball(k, .11, .16, .085, tone, n).at(0, .17, 0), ball(k, .115, .125, .11, tone, n).at(0, .42, -.01), k.tube([(0, .29, 0), (0, .34, 0)], .045, .045, tone, n - 3, 'clay', steps=1)]
+    n = 11 if fine else 5; T = lambda p, a, b: k.tube(p, a, b, tone, n - 3, 'clay', steps=2); P = [ball(k, .11, .16, .085, tone, n).at(0, .17, 0), ball(k, .115, .125, .11, tone, n).at(0, .42, -.01), k.tube([(0, .29, 0), (0, .34, 0)], .045, .045, tone, n - 3, 'clay', steps=1)]
     for g in (-1, 1):
         P += [T([(g * .10, .27, 0), (g * .165, .17, -.04), (g * .10, .08, -.12)], .036, .030), T([(g * .055, .05, -.03), (g * .07, .065, -.19), (g * .07, -.10, -.22)], .046, .036), ball(k, .04, .03, .06, tone, n).at(g * .07, -.13, -.245), ball(k, .013, .018, .01, '2f1e1a', 5, 3).at(g * .042, .435, -.115)]
     P.append(dark_line(k, [(-.075, .50, -.085), (-.02, .45, -.122), (.005, .39, -.122), (.03, .31, -.075), (.0, .24, -.088), (.05, .17, -.083), (.03, .08, -.075)])); return k.join(*P)
@@ -41,17 +41,17 @@ def boy(k, r, tone, fine):
 
 def horse(k, r, tone, fine):
     """Three legs, one of them too short."""
-    n = 9 if fine else 6; T = lambda p, a, b: k.tube(p, a, b, tone, n - 2, 'clay', steps=2); return k.join(ball(k, .25, .12, .12, tone, n).at(0, .36, 0), T([(-.19, .40, 0), (-.28, .56, 0), (-.32, .66, 0)], .07, .05), ball(k, .11, .05, .045, tone, n).at(-.38, .66, 0, 0, 0, 22), T([(-.15, .30, -.06), (-.16, .0, -.07)], .04, .03), T([(.16, .30, -.06), (.17, .0, -.07)], .04, .03), T([(.15, .30, .06), (.15, .14, .06)], .04, .03), T([(.24, .40, 0), (.33, .32, 0), (.34, .2, 0)], .03, .015), *(k.box(.03, .05, .02, k.mix(tone, '000000', .2), 'clay', .004).at(-.20 - i * .035, .50 + i * .055, 0) for i in range(3)))
+    n = 9 if fine else 5; T = lambda p, a, b: k.tube(p, a, b, tone, n - 2, 'clay', steps=2); return k.join(ball(k, .25, .12, .12, tone, n).at(0, .36, 0), T([(-.19, .40, 0), (-.28, .56, 0), (-.32, .66, 0)], .07, .05), ball(k, .11, .05, .045, tone, n).at(-.38, .66, 0, 0, 0, 22), T([(-.15, .30, -.06), (-.16, .0, -.07)], .04, .03), T([(.16, .30, -.06), (.17, .0, -.07)], .04, .03), T([(.15, .30, .06), (.15, .14, .06)], .04, .03), T([(.24, .40, 0), (.33, .32, 0), (.34, .2, 0)], .03, .015), *(k.box(.03, .05, .02, k.mix(tone, '000000', .2), 'clay', .004).at(-.20 - i * .035, .50 + i * .055, 0) for i in range(3)))
 
 
 def jar(k, r, tone, fine):
     """Half a jar and half a man: two arms and no head."""
-    n = 13 if fine else 7; return k.join(k.lathe([(.09, 0), (.15, .10), (.19, .26), (.15, .42), (.09, .48), (.115, .53), (.08, .53), (.06, .46), (0, .44)], tone, n, 'clay'), *(k.tube([(g * .17, .32, 0), (g * .28, .24, -.03), (g * .18, .14, -.14)], .036, .026, tone, n - 5 if fine else 4, 'clay', steps=2) for g in (-1, 1)))
+    n = 13 if fine else 6; return k.join(k.lathe([(.09, 0), (.15, .10), (.19, .26), (.15, .42), (.09, .48), (.115, .53), (.08, .53), (.06, .46), (0, .44)], tone, n, 'clay'), *(k.tube([(g * .17, .32, 0), (g * .28, .24, -.03), (g * .18, .14, -.14)], .036, .026, tone, n - 5 if fine else 4, 'clay', steps=2) for g in (-1, 1)))
 
 
 def fish(k, r, tone, fine):
     """A fish that was given feet."""
-    n = 10 if fine else 6; return k.join(ball(k, .24, .12, .08, tone, n).at(0, .24, 0), k.sheet(lambda u, v: (.20 + .16 * u, .24 + (v - .5) * (.06 + .26 * u), 0 * u), 2, 2, tone, 'clay'), ball(k, .014, .016, .012, '2f1e1a', 5, 3).at(-.16, .27, -.06), *(k.tube([(g * .07, .15, 0), (g * .08, .03, 0), (g * .08 - .06, .015, -.03)], .028, .022, tone, 5, 'clay', steps=1) for g in (-1, 1)))
+    n = 10 if fine else 5; return k.join(ball(k, .24, .12, .08, tone, n).at(0, .24, 0), k.sheet(lambda u, v: (.20 + .16 * u, .24 + (v - .5) * (.06 + .26 * u), 0 * u), 2, 2, tone, 'clay'), ball(k, .014, .016, .012, '2f1e1a', 5, 3).at(-.16, .27, -.06), *(k.tube([(g * .07, .15, 0), (g * .08, .03, 0), (g * .08 - .06, .015, -.03)], .028, .022, tone, 5, 'clay', steps=1) for g in (-1, 1)))
 
 
 def hand(k, r, tone, fine):
@@ -97,7 +97,7 @@ def build(s, k):
     s.add('back', k.lathe([(6.6, 0), (4, .12), (0, .2)], 'a59c94', 40, 'clay').at(CX, -6.85, CZ))
     for i in range(90):
         a = R(0, 6.28); q = math.sqrt(r.random()) * 2.7; y = -6.7 + 2.5 * (1 - q / 2.7); s.add('back', k.box(R(.3, .7), R(.14, .32), R(.3, .6), mix(tone(), ASH, .35), 'clay', .04, 2, foot=False).at(CX + math.cos(a) * q, y, CZ + .3 + math.sin(a) * q * .8, R(0, 360), R(-35, 35), R(-35, 35)))
-    b = np.linspace(0, math.tau, 29); s.add('back', k.tube(np.stack([np.cos(b) * .58, 0 * b, np.sin(b) * .58], 1), .055, .055, '8b919b', 6, 'metal', steps=1).at(CX, -4.02, CZ + .2, 0, -24, 8))
+    b = np.linspace(0, math.tau, 29); s.add('back', k.tube(np.stack([np.cos(b) * .58, 0 * b, np.sin(b) * .58], 1), .055, .055, '8b919b', 6, 'metal', steps=1).at(CX, -4.45, CZ + .1, 0, -24, 8))
     def rock(u, v):          # the wall of the cavern behind it, only at the back and the sides
         a = (u - .5) * math.radians(240); return CX + np.sin(a) * 17.5, -12 + 21 * v, CZ + np.cos(a) * 17.5
     dark = k.sheet(rock, 40, 3, '4a342e', 'clay')
