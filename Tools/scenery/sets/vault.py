@@ -26,6 +26,7 @@ def build(s, k):
             if not (abs(c - DX) < 1.25 and y < 2.7):
                 s.add('back', k.box(w - .02, .42, .5, mix(STONE, DARK, R(.05, .5)), 'clay', .03, 2, along=0).at(c, y, BACK + .25 + R(-.015, .015)))
             x += w
+    s.add('back', k.box(19.3, 3.6, .1, '2f2420', 'clay', 0).at(-6.6, 0, BACK + .30), k.box(10.6, 3.6, .1, '2f2420', 'clay', 0).at(10.85, 0, BACK + .30))
     s.add('back', k.box(33, 1.4, .5, DARK, 'clay', .02, along=0).at(0, 3.5, BACK + .35))
     for x in (-9.2, -2.55, 2.65, 6.15, 10.2, -13.2, 13.6):
         s.add('court', k.lathe([(.44, 0), (.44, .14), (.36, .20), (.38, .28), (.30, .34), (.275, .42), (.255, 2.9), (.30, 2.96), (.36, 3.2), (.44, 3.45)], mix(STONE, PALE, .28), 20, 'marble').at(x, 0, BACK - .08), *(k.lathe([(.282 - i * .008, y), (.300 - i * .008, y + .02), (.282 - i * .008, y + .04)], GOLD, 20, 'metal').at(x, 0, BACK - .08) for i, y in enumerate((.46, 1.5, 2.8))))

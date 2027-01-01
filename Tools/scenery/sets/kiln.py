@@ -7,7 +7,7 @@ CLAY, LIGHT, DARK, ASH, BRICK, WOOD, IRON = 'b0694a', 'd39a74', '7c4636', 'a49d9
 CX, CZ = .6, 15.2          # the middle of the pit
 
 
-def ball(k, a, h, b, tone, sides=9, rows=5):
+def ball(k, a, h, b, tone, sides=9, rows=4):
     u = np.linspace(-math.pi / 2, math.pi / 2, rows + 1); q = k.lathe([(max(math.cos(v), 0), math.sin(v)) for v in u], tone, sides, 'clay'); d = np.array([a, h, b]); q.p = q.p * d; q.n = k.unit(q.n / d); q.o = q.n.copy(); return q
 
 
@@ -69,31 +69,33 @@ def build(s, k):
     # ---------------------------------------------------------------- the edge: worn bricks, and the pit under it, tier upon tier
     for i in range(58):
         x = -14.3 + i * .5; z = float(lip(np.float64(x))); s.add('court', k.box(.485, .16, .30, mix(BRICK, DARK, R(0, .7)), 'clay', .025, 2, jitter=.008, rng=r).at(x, -.09 + R(-.01, .012), z + .02, R(-3, 3))); s.add('back', k.box(.52, 5, .2, mix(DARK, '3b2722', R(0, .6)), 'clay', 0).at(x, -5.1, z + .10))
-    lows = [kind(k, r, tone(), False) for kind in KINDS for _ in range(3)]; tiers = 11
+    lows = [kind(k, r, tone(), False) for kind in KINDS for _ in range(3)]; tiers = 9
     for j in range(tiers):          # from the bottom upwards, each ring wider than the one below
-        rad = 5.6 + j * .74; y = -10.6 + j * .98; a0, a1 = math.radians(-112), math.radians(112); n = int((a1 - a0) * rad / .9); far = .14 * (tiers - j) / tiers
+        rad = 5.6 + j * .74; y = -6.7 + j * .98; a0, a1 = math.radians(-112), math.radians(112); n = int((a1 - a0) * rad / .9); far = .14 * (tiers - j) / tiers
         def board(u, v, rad=rad, y=y):
             a = a0 + u * (a1 - a0); q = np.interp(v, [0, .34, .5, 1], [0, .0, .74, .76]); h = np.interp(v, [0, .34, .5, 1], [-.14, 0, 0, .98]); return CX + np.sin(a) * (rad + q), y + h, CZ + np.cos(a) * (rad + q) * .86
         q = k.sheet(board, 90, 9, mix(BRICK, '5a4038', .25 + far), 'clay', False, (a1 - a0) * rad, 1.9); inward = (q.n * (q.p - [CX, y + 3, CZ])).sum(1).mean()
         if inward > 0:
             q.n *= -1; q.o *= -1
+        lit = np.repeat(np.linspace(0, 1, 10), 91); q.c[(lit > .3) & (lit < .42), :3] = mix(LIGHT, BRICK, .25 + far)[:3]; q.c[lit < .3, :3] *= .62          # the edge of each board catches the light
         s.add('back', q)
         for i in range(n):
             a = a0 + (i + .5) / n * (a1 - a0) + R(-.02, .02); x, z = CX + math.sin(a) * (rad + .36), CZ + math.cos(a) * (rad + .36) * .86
-            if math.cos(a) < -.25 or abs(x) > 17:
+            if math.cos(a) < -.25 or abs(x) > 17 or y + .7 < 8.7 - (z + 6.85) * .72:          # not behind the edge of the court
                 continue
             if r.random() < .14:          # an empty place
                 continue
             s.add('back', r.choice(lows).tinted(.96 - far).at(x, y + .01, z, math.degrees(a) + R(-25, 25), 0, 0, R(.85, 1.2)))
         for i in range(0, n * 2):          # posts under the boards
             a = a0 + i / (n * 2) * (a1 - a0); x, z = CX + math.sin(a) * (rad + .03), CZ + math.cos(a) * (rad + .03) * .86
-            if i % 4 == 0 and math.cos(a) > -.25:
+            if i % 4 == 0 and math.cos(a) > -.25 and y + .9 > 8.7 - (z + 6.85) * .72:
                 s.add('back', k.box(.12, .98, .12, mix(BRICK, LIGHT, .25), 'clay', .015).at(x, y, z, math.degrees(a)))
     # the bottom: cold ash, the heap of broken moulds, the iron hoop on top of it
-    s.add('back', k.lathe([(6.6, 0), (4, .12), (0, .2)], 'a59c94', 40, 'clay').at(CX, -10.75, CZ))
+    s.add('back', k.lathe([(6.6, 0), (4, .12), (0, .2)], 'a59c94', 40, 'clay').at(CX, -6.85, CZ))
     for i in range(90):
-        a = R(0, 6.28); q = math.sqrt(r.random()) * 2.7; y = -10.6 + 1.9 * (1 - q / 2.7); s.add('back', k.box(R(.3, .7), R(.14, .32), R(.3, .6), mix(tone(), ASH, .35), 'clay', .04, 2, foot=False).at(CX + math.cos(a) * q, y, CZ - 2.2 + math.sin(a) * q * .8, R(0, 360), R(-35, 35), R(-35, 35)))
-    b = np.linspace(0, math.tau, 29); s.add('back', k.tube(np.stack([np.cos(b) * .58, 0 * b, np.sin(b) * .58], 1), .055, .055, '8b919b', 6, 'metal', steps=1).at(CX, -8.45, CZ - 2.3, 0, -24, 8))
+        a = R(0, 6.28); q = math.sqrt(r.random()) * 2.7; y = -6.7 + 2.5 * (1 - q / 2.7); s.add('back', k.box(R(.3, .7), R(.14, .32), R(.3, .6), mix(tone(), ASH, .35), 'clay', .04, 2, foot=False).at(CX + math.cos(a) * q, y, CZ - 2.2 + math.sin(a) * q * .8, R(0, 360), R(-35, 35), R(-35, 35)))
+    b = np.linspace(0, math.tau, 29); s.add('back', k.tube(np.stack([np.cos(b) * .58, 0 * b, np.sin(b) * .58], 1), .055, .055, '8b919b', 6, 'metal', steps=1).at(CX, -4.02, CZ - 2.3, 0, -24, 8))
+    dark = k.lathe([(17.5, -12), (17.5, 9)], '4a342e', 40, 'clay').at(CX, 0, CZ); dark.n *= -1; dark.o *= -1; s.add('back', dark.shaded((.5, .5, .55), (1, 1, 1), -8, 2))
 
     # ---------------------------------------------------------------- near us: low shelves with the ones that were nearly right
     def shelf(x, z, w, yaw, who):
