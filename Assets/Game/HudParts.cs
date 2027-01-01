@@ -128,7 +128,7 @@ public partial class Hud
         if (sign == "") { if (text != "") size = (int)Mathf.Min(size, size * (w - 40) / Wide(text, size)); word = Word(At(cell, 0, more, w, h), text, size, ink, TextAnchor.MiddleCenter, true, false); return cell; }
         float room = w - face - gap - (main ? 60 : 40), said = Wide(text, size); if (said > room) { size = (int)(size * room / said); said = Wide(text, size); }
         float from = (w - face - gap - said) / 2; var s = At(cell, from, more + (h - face) / 2, face, face); if (menu) MenuSign(s, sign, ink); else Sign(s, sign, ink);
-        word = Word(At(cell, from + face + gap, more, said, h), text, size, ink, thick: true, dark: false); return cell;
+        word = Word(At(cell, from + face + gap, more, said + 6, h), text, size, ink, thick: true, dark: false); return cell;
     }
     RectTransform Orange(Transform on, float x, float y, bool main, string place, string text, Action act, string sign = "", bool menu = false, bool can = true) => Orange(on, x, y, main, place, text, act, out _, out _, sign, menu, can);
     /// <summary>The same button in orange, or in another colour while it is not what is meant.</summary>
