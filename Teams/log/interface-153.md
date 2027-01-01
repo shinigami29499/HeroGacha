@@ -36,3 +36,10 @@ The owner's three pictures of the Playground, through the coordinator (Design/UI
 - For the Fight lead: the writer says the Evamor mana bonus in `Hero.cs` (line 471, looks for `Job.Supporter`) never applies; not verified by me.
 - For the Story lead: `chapters.txt` 667, `scenes.txt` 1147 and 1165, `voices.txt` 15 and 113 still give the sisters their old weapons.
 - For the UI writer: Nashira, Isveig and Severine have no playground lines; `Design/WORDS.md` still speaks of columns.
+
+## 1 January: READY
+
+- 1.52 is out with `1285be27`. Everything after it on this branch is this log.
+- 2000x923: no WRONG. 1920x1080: five playground lines WRONG with exactly doubled blow counts, only when that size runs second in one Unity session; the same check alone at 1920x1080 on `1285be27` has no WRONG (`.../interface-153/wide-alone`). The check counts twice after a second play: for whoever owns `PlayCheck.cs`.
+- Released 1.51 fails: the mail's missing Back (the check's fault, mended) and the help card "Columns" 35 too high (the card is gone).
+- Before and after pairs at both sizes: `D:/AnimeArt/HeroGacha/work/interface-153/compare/`.
