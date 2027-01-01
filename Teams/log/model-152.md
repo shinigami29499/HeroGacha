@@ -239,3 +239,11 @@
 - **Still under the rule:** face boyish and smooth, hair a stylised cap, tassets plain, pauldron slope, the capes without scrolls, the arms in T-pose (the sheet has an A-pose). Three rounds of a Sonnet worker plateaued at the face and hair; a fourth round at this model tier would likely gain 1 to 2 points.
 - **Decision for the coordinator/owner:** either accept Anselm at about 84 ("acceptable", the owner's words for faces on 1 January) or wait for a stronger model or a hand fix in Blender. I do not ship under 90 on my own.
 - **Next if go:** join `claude/model-152-anselm` here, film in Unity, Anselm's own spear and sword moves (a pose worker), then the twins and Isveig.
+
+## READY: Anselm, build o (1 January 2027, night)
+
+**Take `claude/model-152-suyin-in`** (`b0e8feeb` plus this note; it holds Solenne, Amarante, Suyin, Celestia and Anselm). Goes into 1.56, not 1.55 (coordinator).
+
+- Accepted at about 84 under the owner's relaxed standard of 1 January ("just acceptable"). Film `anselm-o/`, sheet `work/model-152/anselm-o-look.jpg`: stand, run, both attacks, heavy hit, both ways, both cameras. Armour, tabard, capes, spear and face read fine from the game camera; no holes seen.
+- He plays Reinhart's guard moves with the spear; his own spear and sword moves are not written (pose worker). Arms are modelled in T-pose. Not checked: hero page, a phone, his fall with the sword.
+- Hook for the film is the word `anselm` (`Arena.Paladin`); the game is unchanged without it. Fight adds his kit; his card waits in `Assets/UI/Waiting`.
