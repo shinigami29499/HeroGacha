@@ -16,3 +16,14 @@
 - Tansy, Herb Screen: now cleanses all heroes and gives them +3 defense stacks for 5 s.
 - Tansy, Herb Screen: it no longer has a push back, knockdown or stun on enemies nearby.
 - Tansy, Herb Screen: a crushing blow under it now takes 30% less, no longer half.
+
+## Patch lines for 1.52 (no heading)
+
+- Evamor's sisters now count as two heroes, both stronger, each with her own health and card in the fight.
+- The sisters have changed weapons: Mor now fights up close, and Eva shoots the bow.
+- Heroes now take their best place in the team by themselves, and places no longer give stats.
+- Tap a hero to put her in the team or take her out. There is no more dragging.
+- New battle places in the story: Lin's home, the mountain yard, the silver city, the lamp road and Vellamar's quay.
+- Reinhart has a new model.
+- The hero list now shows tall cards, with a class filter at the left.
+- Lin's fringe now looks right.
