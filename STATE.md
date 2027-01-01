@@ -46,7 +46,7 @@ Owner:
 > 1 row is knight
 > 1 row is knight
 
-**Fight task:** active under Copilot Auto Fight lead `b2a8d54c-47a6-4efb-8b58-d5d57308c124`, named `Copilot - HeroGacha - Fight lead formation`; branch `claude/fight-formation-range` at `b24394f8`. The lead withdrew READY while closing fixed-range skills, later-wave run-in and balance gaps. Unity review is coordinated for a detached project worktree after the code is ready and compile/simulator checks pass; the dirty main checkout stays untouched. Brief: `Teams/briefs/fight-formation-range-2027-01-02.md`.
+**Fight task:** active under Copilot Auto Fight lead `b2a8d54c-47a6-4efb-8b58-d5d57308c124`, named `Copilot - HeroGacha - Fight lead formation`; WIP branch `claude/fight-formation-range` at `8ea1a3a1`. Game/editor compile passed; simulator checked 2,839 teams, 22 reinforcements entered without fading within 1.1 seconds, and Sun Well/Nightfall reach 8.75 m. Angel range and balance remain pending. Not READY. Visible Unity review is planned in an isolated worktree after checks finish; main stays untouched. Brief: `Teams/briefs/fight-formation-range-2027-01-02.md`.
 
 
 ## 1.47 is out (31 December, build 53)
