@@ -48,7 +48,7 @@ public static class Glossary
         E("defup", "Defense up", "guard", Event, "Take [n:@stackworth%] less damage from hits for each defense stack."),
         // health
         E("heal", "Heal", "healer", Heal, "Restore lost health."),
-        E("rejuv", "Rejuvenation", "healer", Heal, "Restore [n:@rejuv] health every second for each stack. Each stack runs out on its own, after [n:@rejuvtime s]. At most [n:@rejuvmost] stacks."),
+        E("rejuv", "Rejuvenation", "healer", Heal, "[heal:Heal] [n:@rejuv] health/sec for each stack. Each stack runs out on its own, after [n:@rejuvtime s]. Up to [n:@rejuvmost] stacks on one hero."),
         E("regen", "Healing", "aura", Heal, "Restore health every second."),
         E("leech", "Life steal", "heart", Heal, "Restore health from the damage you deal."),
         E("revive", "Revive", "rebirth", Heal, "Return a fallen hero to the fight."),
