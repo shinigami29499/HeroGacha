@@ -28,7 +28,7 @@ Rules the owner gave "for now", "for this session", "for this run" or the like l
 
 - **Step 1 READY:** base bodies and `Tools/proportions.py` pass at `claude/proportions-base` `8e97a966`. They are about 8% taller on screen than today's bodies. Details: `Teams/log/model-proportions.md`.
 - **Step 2 stopped:** Lin and Reinhart meet body measurements, but both face comparisons fail. Branch `claude/proportions-pair` `f3a41dec`; neither model is READY or installed. The saved log records widths of 25.93 cm and 23.74 cm, eye spacing of 12.84 cm and 9.05 cm, and topology mismatches. Weapons and Unity are unchecked. Task log: `Teams/log/model-proportions-pair.md`.
-- **Model face task:** active under Copilot Auto Model lead `bce9351b-78d7-4e9f-b4d5-8d0f09451461`, named `Copilot - HeroGacha - Model lead proportions`; branch `claude/proportions-face-fix` at `bc2450e6`. It is rebuilding the current base before comparing Lin and Reinhart. No model install before Build 3 support and Unity checks pass. Task log: `Teams/log/model-proportions-pair.md`.
+- **Model face task:** active under Copilot Auto Model lead `bce9351b-78d7-4e9f-b4d5-8d0f09451461`, named `Copilot - HeroGacha - Model lead proportions`; branch `claude/proportions-face-fix`. The current canonical female base was rebuilt and passes Build 3 body proportions: head 30 cm, height 168 cm, torso 49 cm, neck 8 cm, legs 81 cm, floor 0 cm. Lin and Reinhart face comparisons are next. No model install before both pass Build 3 and Unity checks. Task log: `Teams/log/model-proportions-pair.md`.
 
 ## New request (2 January 2027)
 
