@@ -23,18 +23,18 @@ public static class SceneryCheck
         string Ok(bool good) => good ? "ok" : "WRONG"; int level = Quality.Held, sky = Weather.Kind;
         foreach (string id in Scenery.Names)
         {
-            Scenery.Held = id; Arena.Return(0); yield return Frames(200); log.WriteLine($"place {id}: {Ok(Stands(id))}, its own light {Ok(Weather.Own_ != null)}"); yield return shot("place-" + id);
+            Weather.Set(0); Scenery.Held = id; Arena.Return(0);          // the weather of the menu is kept on the computer: only dry evenings show the light of the place yield return Frames(200); log.WriteLine($"place {id}: {Ok(Stands(id))}, its own light {Ok(Weather.Own_ != null && Weather.Kind == 0)}"); yield return shot("place-" + id);
             CamDrag.Zoom = 1.6f; yield return Frames(90); yield return shot("place-" + id + "-far"); CamDrag.Zoom = 1; yield return Frames(40);
             foreach (int l in new[] { 0, Quality.Count - 1 }) { Quality.Hold(l); yield return Frames(45); yield return shot($"place-{id}-level{l}"); }
             Quality.Hold(level);
             foreach (int kind in new[] { 1, 3, 4 }) { Weather.Set(kind); yield return Frames(80); yield return shot($"place-{id}-weather{kind}"); }
-            Weather.Set(sky);
+            Weather.Set(0);
         }
         Scenery.Held = null; Arena.Return(0); yield return Frames(120); log.WriteLine($"the endless fight is on the court: {Ok(Scenery.Here == "" && Court && Weather.Own_ == null && !Object.FindAnyObjectByType<Scenery>())}"); yield return shot("place-court");
         foreach (var (chapter, id) in new[] { (1, "lin-village"), (2, "mountain-yard"), (3, ""), (14, "silver-city"), (31, "lamp-road"), (53, ""), (60, "vellamar-quay"), (102, "mountain-yard") })
         {
             Story(chapter, true); Arena.Return(0); yield return Frames(90); log.WriteLine($"the fight of chapter {chapter} is at \"{Scenery.Here}\": {Ok(id == "" ? Scenery.Here == "" && Court : Stands(id))}"); yield return shot("place-chapter-" + chapter);
         }
-        Story(1, false); Arena.Return(0); yield return Frames(120); log.WriteLine($"after the story the court is back: {Ok(Scenery.Here == "" && Court)}");
+        Weather.Set(sky); Story(1, false); Arena.Return(0); yield return Frames(120); log.WriteLine($"after the story the court is back: {Ok(Scenery.Here == "" && Court)}");
     }
 }
