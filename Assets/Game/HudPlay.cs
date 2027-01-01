@@ -9,7 +9,7 @@ using UnityEngine.UI;
 /// The lines stand in Resources/playground.txt and are the UI writer's. Every button is at least Finger high and wide, a row of the list RowOf (HudSize.cs).</summary>
 public partial class Hud
 {
-    const float PanelW = 4 * Finger + 24, Margin = 12, Across = PanelW - 2 * Margin, HeadY = 8, TabsY = HeadY + Finger, RowsY = TabsY + Finger, HeadH = 44, RowH = RowOf, PlayW = RowOf, LineW = PanelW - 250, SkillW = PanelW - Margin - PlayW - 130, Aside = 40;          // Aside: the panel stands this far from the right edge; PlayW: the column of the play button of a skill
+    const float PanelW = 4 * Finger + 24, Margin = 12, Across = PanelW - 2 * Margin, HeadY = 8, TabsY = HeadY + Finger, RowsY = TabsY + Finger, HeadH = 44, RowH = RowOf, PlayW = RowOf, LineW = PanelW - 250, SkillW = PanelW - Margin - PlayW - 150, Aside = 40;          // Aside: the panel stands this far from the right edge; PlayW: the column of the play button of a skill
     float panelH = PageH;          // as high as the skills of this hero need, the page at the most
     /// <summary>What the panel takes of the right side, in units, for the camera (FollowCam.cs).</summary>
     public const float Covered_ = PanelW + Aside + 10;
@@ -215,8 +215,9 @@ public partial class Hud
         var disc = At(r, middle - 34, up, 68, 68); lamp.disc = Flat(disc, Ink).Capsule(34); Sign(At(disc, 20, 18, IconS, IconS), "play", White); lamps.Add(lamp);
         if (number != null)          // what it costs, as the page of the skill writes it: on a dark chip, for which the colours of the words are made
         {
-            var (own_, s) = skill.Value; var unit = Passage.Lay(Greater(own_, s) ? "[mana:mana]" : "[wait:sec]", own_, 200, TextNote, ruler); float digits = Measure(number, Sized(TextNote)), wide = 14 + digits + 8 + unit.wide + 14;
-            var chip = At(r, middle - wide / 2, up + 72, wide, 38); Flat(chip, Deep).Capsule(19); Word(At(chip, 14, 0, digits + 4, 38), number, TextNote, White, thick: true, dark: false); Say(chip, 14 + digits + 8, (38 - unit.high) / 2, unit);
+            var (own_, s) = skill.Value; var unit = Passage.Lay(Greater(own_, s) ? "[mana:mana]" : "[wait:sec]", own_, 200, TextNote, ruler); float digits = Measure(number, Sized(TextNote)), wide = 10 + digits + 6 + unit.wide + 10;
+            var chip = At(r, Mathf.Min(middle - wide / 2, PanelW - Margin - 6 - wide), up + 72, wide, 38);          // never past the card of the row
+            Flat(chip, Deep).Capsule(19); Word(At(chip, 10, 0, digits + 4, 38), number, TextNote, White, thick: true, dark: false); Say(chip, 10 + digits + 6, (38 - unit.high) / 2, unit);
         }
         Action run = () => { playPicked = a.name; Untip(); a.run?.Invoke(); };
         if (skill is { } full)
