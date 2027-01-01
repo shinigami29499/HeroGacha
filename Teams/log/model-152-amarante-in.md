@@ -17,3 +17,15 @@ The team's log is `Teams/log/model-152.md` on `claude/model-152-solenne-in`.
 - **Build `u3`** (`a6d19e32`, her builder's average 90.05, six of twenty parts at 89) joined (`2d2b162e`). Checks: compiles, `katana` with `SWORD=long` 0 of 50 WRONG, `coat` ok, `attacks 4` 0 WRONG. Film `amarante-u3/` (stand, run, both attacks, Answer in Kind, Come Closer, heavy hit), pictures `j1.jpg`, `j2.jpg`. **Body accepted:** fringe brown with strands, fur soft, bow full, hair brown from both cameras and both sides. Cause of the black fringe: the outline grows along the normals, so the back of a thin lock must have normals that look inwards (holds for every hero with thin hair or cloth).
 - **Still missing for READY:** her left hand through her belly in Attack 1 to the left (sword worker), then one more film of both attacks. Not checked: hero pages, phone, the ultimate's camera, defeat.
 - The effects around her are still Severine's (pale and dark): for the Fight and VFX leads with her kit.
+
+## READY: Amarante (1 January 2027)
+
+Branch `claude/model-152-amarante-in`, 1.54 merged in. Model `u3` and long-sword poses (`0ecda0df`).
+
+- **Score against the sheet:** 90.05 on average by her builder's eye over twenty parts; compared with the sheet by the lead, no second score given. At 89: fur, long hair, gloves and guards, shoulder plates, sash, lace.
+- **Differences from the sheet:** fur rim calmer, its shade more violet; hair ends straighter from behind; engraving of the plates flatter; belt clasps closed instead of openwork; fingers shorter; from the steep game camera the fringe tips are a little darker.
+- **Checked after the merge:** compiles; `katana` with `SWORD=long` 50 runs 0 WRONG; `coat` ok; `attacks 4` 0 WRONG; nothing borrowed and no secret in the branch.
+- **Seen in Unity before the merge** (`amarante-v/`, pictures `l1.jpg`, `l2.jpg`, `m1.jpg` to `m4.jpg`; `amarante-u3/`): stand, walk, run, both attacks, all four skills, heavy hit, victory, defeat, both ways, both cameras. The left hand no longer goes through her. The hand that seems loose behind her in Attack 2 to the right is attached: a white light of the blow covers the sleeve.
+- **Known and left:** the right hand goes 4.5 to 6.5 cm into her in Attack 2 and Third Lesson and up to 13.5 cm in the falls by measure; it does not show in the frames looked at. After her defeat one hand stays a little raised.
+- **Not checked:** hero pages, phone, the ultimate's own camera, the other graphics levels.
+- **For others:** Fight lead: her kit, Severine out, a player with Severine gets Amarante (read in code: saves name heroes by class; not tested). Until then her skills and effects are Severine's. Story text `claude/story-154-4a4490`, its `eaf7b4de` only in the release that holds her. UI writer: `role.` line, patch notes, and the Severine lines in `playground.txt` (12), `notes.txt` (5), `screens.txt` (3). Joining with Solenne's branch touches `Vrm.cs` on both sides.
