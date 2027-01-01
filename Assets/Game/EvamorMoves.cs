@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>Evamor's own key poses. Eva, the elder, fights with two swords like an assassin: one blade before her, one low behind her, and every blow lets the other blade follow. Mor, the younger, stands upright and light behind her and draws a bow of smoke; nothing in her hurries. Eva alone is the angel, upright and wide, with spear and shield or with a bow of light. Mor alone is the wolf (WolfMoves.cs).
+/// <summary>Evamor's own key poses, named after the bodies they were drawn on. Since 1 January 2027 the weapons have changed hands (the owner's new art): what is called Eva's here moves Mor, and what is called Mor's moves Eva (TwinFighter.cs). Eva, the elder, fights with two swords like an assassin: one blade before her, one low behind her, and every blow lets the other blade follow. Mor, the younger, stands upright and light behind her and draws a bow of smoke; nothing in her hurries. Eva alone is the angel, upright and wide, with spear and shield or with a bow of light. Mor alone is the wolf (WolfMoves.cs).
 /// The bow is always in the hand nearer to the enemy and each of the two swords stays in its own hand (SpiritHand.cs), so every pose stands here once. Counted as in Poses.cs: x to the enemy, y up, z to the viewer. No wide splits and nothing that lifts a skirt.</summary>
 public static class EvamorMoves
 {

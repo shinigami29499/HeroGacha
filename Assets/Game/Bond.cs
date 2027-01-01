@@ -20,7 +20,7 @@ public class Bond : MaskableGraphic
     /// <summary>For this fighter now; life: how much of the bar is full, 0 .. 1.</summary>
     public void Show(Hero h, float life, float dt)
     {
-        bool on = h && h.half != Hero.Half.None && h.Alive; if (enabled != on) { enabled = on; ripple = 1; seen = SpiritShow.Passes; } if (!on) return; black = h.half == Hero.Half.Mor; fill = life;
+        bool on = h && h.half != Hero.Half.None && h.Alive; if (enabled != on) { enabled = on; ripple = 1; seen = SpiritShow.Passes; } if (!on) return; black = h.Darkly; fill = life;
         if (seen != SpiritShow.Passes) { seen = SpiritShow.Passes; ripple = 0; rippleBlack = !SpiritShow.Heals; } ripple = Mathf.Min(1, ripple + dt / Runs); SetVerticesDirty();
     }
 

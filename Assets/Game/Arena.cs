@@ -78,26 +78,20 @@ public class Arena : MonoBehaviour
     void Awake()
     {
         here = this; story = StoryRun.Number; Trial.Begin(); Voice.Begin();
-        Physics.IgnoreLayerCollision(8, 8); Foe.Left = 0; Foe.Seen = false; Round = 0; Coming = 0; Hero.Clear(); Fighting = false; Over = 0; Formation.Load(); var stands = Trial.Field(Trial.Now); var team = Playground.On ? Playground.Team : Mixed ? Mix : Lins ? System.Array.ConvertAll(Team, _ => Job.Warrior) : System.Array.ConvertAll(System.Array.FindAll(stands, j => j != null), j => j.Value); bool even = Playground.On || Mixed || Lins; var count = new int[Formation.Columns + 1]; var next = new int[Formation.Columns + 1];
-        var slot = new int[team.Length]; field = even ? System.Array.ConvertAll(team, j => (Job?)j) : stands; for (int i = 0, s = 0; i < team.Length; i++, s++) { while (field[s] == null) s++; slot[i] = s; } laid = null;
-        for (int i = 0; i < team.Length; i++) { count[Stands(slot[i])]++; if (team[i] == Job.Supporter) count[Stands(Formation.Mor)]++; }
+        Physics.IgnoreLayerCollision(8, 8); Foe.Left = 0; Foe.Seen = false; Round = 0; Coming = 0; Hero.Clear(); Fighting = false; Over = 0; var stands = Trial.Field(Trial.Now); var team = Playground.On ? Playground.Team : Mixed ? Mix : Lins ? System.Array.ConvertAll(Team, _ => Job.Warrior) : System.Array.ConvertAll(System.Array.FindAll(stands, j => j != null), j => j.Value); bool even = Playground.On || Mixed || Lins;
+        var slot = new int[team.Length]; var field = even ? System.Array.ConvertAll(team, j => (Job?)j) : stands; for (int i = 0, s = 0; i < team.Length; i++, s++) { while (field[s] == null) s++; slot[i] = s; } var bodies = Formation.Stand(field);
         for (int i = 0; i < team.Length; i++)
         {
-            int c = Stands(slot[i]); var at = Formation.Spot(c, next[c]++, count[c], -1);
+            var b = bodies.Find(x => x.place == slot[i] && x.half != Hero.Half.Mor); int c = b.column; var at = Formation.Spot(c, b.index, b.count, -1);
             var h = Instantiate(Of(team[i], team[i] == Job.Supporter ? Hero.Half.Eva : Hero.Half.None), at, Quaternion.LookRotation(Vector3.right)); h.Blank = Playground.On && Playground.Plain; h.name = h.Blank ? "Plain" : Mixed && !Playground.On ? team[i] + " " + (i + 1) : team[i] == Job.Healer ? "Celeste" : (team[i] == Job.Frost ? "Isveig " : team[i] == Job.Mage ? "Nashira " : "Lin ") + (i + 1); h.job = team[i] == Job.Supporter ? Job.Knight : team[i]; h.half = team[i] == Job.Supporter ? Hero.Half.Eva : Hero.Half.None; h.Column = c; h.Slot = slot[i]; h.home = at.z + i; h.level = even ? 1 : Progress.Level(team[i]); h.stars = even ? 0 : Progress.Stars(team[i]); h.gameObject.SetActive(true);
         }
         // The second body of Evamor comes after everybody else, so the places of the others stay.
         for (int i = 0; i < team.Length; i++) if (team[i] == Job.Supporter && Hero.Team[i] is { half: Hero.Half.Eva } eva)
         {
-            int c = Stands(Formation.Mor); var at = Formation.Spot(c, next[c]++, count[c], -1); var m = Instantiate(Of(Job.Ranger, Hero.Half.Mor), at, eva.transform.rotation); m.name = "Mor"; eva.name = "Eva"; m.job = Job.Ranger; m.half = Hero.Half.Mor; m.Column = c; m.Slot = eva.Slot; m.home = at.z + team.Length; m.level = eva.level; m.stars = eva.stars; m.gameObject.SetActive(true); Hero.Pair(eva, m);
+            var b = bodies.Find(x => x.half == Hero.Half.Mor); int c = b.column; var at = Formation.Spot(c, b.index, b.count, -1); var m = Instantiate(Of(Job.Ranger, Hero.Half.Mor), at, eva.transform.rotation); m.name = "Mor"; eva.name = "Eva"; m.job = Job.Ranger; m.half = Hero.Half.Mor; m.Column = c; m.Slot = eva.Slot; m.home = at.z + team.Length; m.level = eva.level; m.stars = eva.stars; m.gameObject.SetActive(true); Hero.Pair(eva, m);
         }
         if (Trial.Now.ready) Hero.Team[0].Begin_(); Fought = into = 0; Hero.One = Hero.Team[0]; if (again > 0) { Round = again - 1; again = 0; foreach (var h in Hero.Team) h.Resume(life[h.Place], power[h.Place]); if (!Hero.One.Alive) Hero.One = Hero.Team.Find(h => h.Alive) ?? Hero.One; }
     }
-
-    // Who stands on the field, by the places of the team, empty ones too, and the columns they have.
-    static Job?[] field; static int[] laid; static int laidAt;
-    /// <summary>The column this place of the team on the field has between the rounds; Formation.Mor: that of the second sister.</summary>
-    public static int Stands(int slot) { if (laid == null || laidAt != Formation.Stamp) { laid = Formation.Lay(field); laidAt = Formation.Stamp; } return laid[slot]; }
 
     static Hero healer, assassin, frost, night, knight, guard, wanderer, common, sister, other;
     /// <summary>Only for checks: the plain model has its own body, not Lin's.</summary>
@@ -126,10 +120,7 @@ public class Arena : MonoBehaviour
 
     // How every hero was when the round began, and the round that is to begin again.
     static readonly float[] life = new float[10], power = new float[10]; static int again;
-    /// <summary>The same round once more, with the places the player has chosen. Health, mana and the fallen are as they were when it began, so nobody is healed by it.</summary>
-    public static void Redo() { again = Round; Restart(); }
-
-    /// <summary>Back from the playground: this round begins again as Redo does it; 0: a new game.</summary>
+    /// <summary>Back from the playground: this round begins again. Health, mana and the fallen are as they were when it began, so nobody is healed by it; 0: a new game.</summary>
     public static void Return(int round) { again = round; Restart(); }
 
 

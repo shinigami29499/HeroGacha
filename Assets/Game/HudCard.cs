@@ -25,16 +25,16 @@ public partial class Hud
         var glow = Blocks_[Own(cardHero)].Item1; float half = ((RectTransform)pages).rect.width / 2; Flat(At(all, PageW / 2 - half, 0, half, PageH), A(glow, 0)).Far(A(glow, .2f)).free = true; Flat(At(all, PageW / 2, 0, half, PageH), A(glow, .2f)).Far(A(glow, 0)).free = true;
 
         // The card, 5:7.
-        const float H = PageH - 76, W = H * 5 / 7; var r = At(all, PageW / 2 - W / 2, 38, W, H); Slide(r, 50); Flat(At(r, 0, 10, W, H), A(Color.black, .6f)).Round(18).Soft(40); Flat(At(r, 0, 0, W, H), Night).Round(18);
-        var s = Draw(At(r, 0, 0, W, H), null, new Rect(0, 0, 1, 1), Color.white).Round(18); larges.Add(cardOn = new Large { page = "card", on = s, file = "Cards/" + cardArt + "/portrait", part = s.part, window = W / H, old = () => OldFace(0, W / H) });
-        loopOn = Draw(At(r, 0, 0, W, H), null, new Rect(0, 0, 1, 1), A(Color.white, 0)).Round(18); loopOn.enabled = false; Flat(At(r, 0, 0, W, H), A(Color.white, .85f)).Round(18).Line(3);
+        const float H = PageH - 76, W = H * 5 / 7; var r = At(all, PageW / 2 - W / 2, 38, W, H); Slide(r, 50); Flat(At(r, 0, 10, W, H), A(Color.black, .6f)).Round(CornerM).Soft(40); Flat(At(r, 0, 0, W, H), Night).Round(CornerM);
+        var s = Draw(At(r, 0, 0, W, H), null, new Rect(0, 0, 1, 1), Color.white).Round(CornerM); larges.Add(cardOn = new Large { page = "card", on = s, file = "Cards/" + cardArt + "/portrait", part = s.part, window = W / H, old = () => OldFace(0, W / H) });
+        loopOn = Draw(At(r, 0, 0, W, H), null, new Rect(0, 0, 1, 1), A(Color.white, 0)).Round(CornerM); loopOn.enabled = false; Flat(At(r, 0, 0, W, H), A(Color.white, .85f)).Round(CornerM).Line(3);
 
         // A tap anywhere leads back. A pane of its own: what is touched becomes smaller for a moment, and the ground must not.
         OnTap(Flat(Whole(root, "Close"), Clear), () => Open(cardFrom)); all = Box(root, Mid, 0, 0, PageW, PageH); all.localScale = Vector3.one * Fitting;
 
         // The way back and the name.
         BackOn(root, "cardback", "", () => Open(cardFrom)); float x = EdgeL + 156;
-        Word(At(root, x, EdgeT, 560, 72), cardHero, 48, Color.white, thick: true, dark: false); Flat(At(root, x, EdgeT + 74, 56, 6), Fire).Capsule(3); TitleOf(root, cardHero, x, EdgeT + 90, 520, 34, TextAnchor.MiddleLeft);
+        Word(At(root, x, EdgeT, 560, 72), cardHero, TextHead, Color.white, thick: true, dark: false); Flat(At(root, x, EdgeT + 74, 56, 6), Fire).Capsule(3); TitleOf(root, cardHero, x, EdgeT + 90, 520, 34, TextAnchor.MiddleLeft);
 
         string file = "Cards/" + cardArt + "/loop"; loopFile = broken.Contains(file) || Saving ? null : file;
     }
@@ -42,7 +42,7 @@ public partial class Hud
     /// <summary>A small sign on a page that tells of the card behind a tap on the hero.</summary>
     void CardWay(RectTransform all, float x, float y, string place, string hero, string art)
     {
-        var r = At(all, x, y, 88, 88); Flat(At(r, 0, 5, 88, 88), new Color(.1f, .1f, .18f, .3f)).Capsule(44).Soft(16); Flat(At(r, 0, 0, 88, 88), Color.white).Capsule(44); MenuSign(At(r, 20, 20, 48, 48), "cards", Ink);
+        var r = At(all, x, y, 88, 88); Flat(At(r, 0, 5, 88, 88), Shade).Capsule(44).Soft(16); Flat(At(r, 0, 0, 88, 88), Color.white).Capsule(44); MenuSign(At(r, 22, 22, IconM, IconM), "cards", Ink);
         var tap = Flat(At(r, (88 - Finger) / 2, (88 - Finger) / 2, Finger, Finger), Clear); OnTap(tap, () => ShowCard(hero, art)); places[place] = tap.rectTransform;
     }
 

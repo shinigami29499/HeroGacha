@@ -21,7 +21,7 @@ The real code of `Assets/Game` with a small stand-in for Unity (`Unity.cs`, `Gam
 - `bash Tools/sim/run.sh strikes`: what reaches the enemy when a blow counts: how far ahead fists, blade points and feet are, every hero with a blade. `strikes fight`: the same distances in whole fights.
 - `bash Tools/sim/run.sh lielle 8`: every rule of Lielle and of bleed, silence and defense break, eight seeds. `classes 32 400 Assassin` (or another class, or `all`; add `alone`): the class in the place of one Lin; rounds, damage, falls (`Design/LIELLE.md`).
 - `bash Tools/sim/run.sh blow 6`: every rule of the crushing blow. `fights endless 24 all`, or `fights 0..7 24 all 4` for a chapter with heroes of level 4: whole fights, untouched, on AUTO and played well. A sixth number shifts the seeds: check a choice on fights it was not made on.
-- `bash Tools/sim/run.sh places 6`: what each column of the team gives (`Design/COLUMNS.md`): who gets it, when it goes, the shared front.
+- `bash Tools/sim/run.sh places 6`: where every body of a team stands, for all teams (`Design/COLUMNS.md`), that no position gives anything, and that the sisters take two places.
 - `bash Tools/sim/run.sh view 3`: who stands outside the picture when a round begins, for every hero as the leader, without and with the rule that aims between both teams (`Arena.Between`).
 - `bash Tools/sim/run.sh edge 4 120`: whole fights; who runs against the edge of the court, on the spot, and how long. `hall`: Walk and Run of the training hall, how far she goes and whether she meets the edge.
 - `bash Tools/sim/run.sh night 16`: the first story fight is Lin's alone, whoever is in the team; the saved team and columns stay; how often her dome, her steps aside and her ultimate are seen.

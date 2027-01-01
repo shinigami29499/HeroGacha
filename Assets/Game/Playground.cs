@@ -110,7 +110,7 @@ public static partial class Playground
                 Skill(1, Dome); Skill(2, Counters); Skill(3, Ultimate); Skill(0, () => Blows(12));
                 Tab("Actions", "Close"); Move("Attack 1", () => Blows(3)); Move("Attack 2", () => Blows(3, true));
                 head = "Dash attack"; Move("Dash", Dash); Move("Flying knee", Knee);
-                head = "Her own way"; Move("Threat", Threaten);
+                head = "Targeting"; Move("Threat", Threaten);
                 Tab("Defense", "Block"); Move("Only block", OnlyBlock); Move("Block a shot", BlockShot); Move("Deflect a shot", () => Struck(Hero.Fate.Dome, Foe.Order.Star)); Move("Dome breaks", Breaks);
                 head = "Evade"; Move("Only evade", OnlyEvade); Move("Evade a shot", () => Struck(Hero.Fate.Evade, Foe.Order.Star));
                 head = "Counter"; Move("Block and counter", () => Struck(Hero.Fate.Block), "All in front"); Move("Evade and counter", () => Struck(Hero.Fate.Evade), "Weak point");
@@ -159,12 +159,12 @@ public static partial class Playground
                 Tab("Defense", "Reactions"); Light(); Pushed(); Stun();
                 Poses();
                 break;
-            case Job.Supporter:          // Eva is the star, Mor the ally; a true form needs the other one down for a while
-                Tab("Eva"); Skill(0, Dash); Skill(1, () => Struck(Hero.Fate.Parry)); Skill(2, () => Calls(0)); Move(kit.Own.name, Shadow);
-                Tab("Mor"); var her = Kit.MorPair; Move(her.First.name, () => Arrows(Hero.MarkEvery + 1)); Move(her.Other.name, () => Now(_ => Hero.Team[1].AskSlip())); Move(her.Ultimate.name, () => Calls(1));
+            case Job.Supporter:          // Eva is the star, Mor the ally; Eva shoots, Mor fights by hand; a true form needs the other one down for a while
+                Tab("Eva"); Skill(0, () => Arrows(Hero.MarkEvery + 1)); Skill(1, () => Now(_ => Hero.Team[0].AskSlip())); Skill(2, () => Calls(0)); Move(kit.Own.name, Shadow);
+                Tab("Mor"); var her = Kit.MorPair; Move(her.First.name, Darts); Move(her.Other.name, () => Struck(Hero.Fate.Parry, Foe.Order.Blow, Hero.Team[1])); Move(her.Ultimate.name, () => Calls(1));
                 Tab("Wolf"); her = Kit.Wolf; Move(her.First.name, () => Alone_(true, h => Drills(h, 3))); Move(her.Other.name, () => Alone_(true, h => Struck(Hero.Fate.Evade, Foe.Order.Blow, h))); Move(her.Ultimate.name, () => Alone_(true, h => { foreach (var d in dummies) if (d && d.Alive) d.Bleed(h, 4); return Great(h); })); Move(her.Active.name, () => Alone_(true, Own));
                 Tab("Angel"); her = Kit.Spear; Move(her.First.name, () => Alone_(false, h => Swaps(h, 0))); Move(her.Other.name, () => Alone_(false, Bash)); Move(Kit.Bow.Other.name, () => Alone_(false, h => Swaps(h, 4))); Move(her.Ultimate.name, () => Alone_(false, h => Great(h))); Move(her.Active.name, () => Alone_(false, Own)); Move(Kit.Bow.Active.name, () => Alone_(false, Star_));
-                Tab("Actions", "Eva"); Move("Attack 1", () => Blows(5)); head = "Mor"; Move("Arrows", () => Arrows(3));
+                Tab("Actions", "Eva"); Move("Arrows", () => Arrows(3)); head = "Mor"; Move("Attack 1", () => Cuts());
                 Tab("Defense", "Reactions"); Light(); Pushed(); Stun();
                 Poses();
                 break;
@@ -234,7 +234,10 @@ public static partial class Playground
     static IEnumerator Both(float eva, float mor) { foreach (var h in Hero.Team) if (!h.Alive) { h.Rise(1, false); yield return Wait(.8f); } Hero.Team[0].Leave(eva); Hero.Team[1].Leave(mor); yield return Wait(.5f); }
     /// <summary>A blow at Eva, of which Mor takes a part.</summary>
     static IEnumerator Shadow() { yield return Both(1, 1); yield return Struck(Hero.Fate.None, Foe.Order.Blow, Hero.Team[0]); }
-    static IEnumerator Arrows(int many) { yield return Both(1, 1); yield return Drills(Hero.Team[1], many); }
+    static IEnumerator Arrows(int many) { yield return Both(1, 1); yield return Drills(Hero.Team[0], many); }
+    static IEnumerator Cuts() { yield return Both(1, 1); yield return Drills(Hero.Team[1], 5); }
+    /// <summary>Mor's low dash to the nearest dummy, then back to her post.</summary>
+    static IEnumerator Darts() { yield return Both(1, 1); var h = Hero.Team[1]; h.Sprint(Near(h)); for (float t = 0; t < 2 && h.Alive && h.Sprinting; t += Time.deltaTime) yield return null; yield return Wait(.3f); h.Await(Beside); yield return Wait(.8f); }
     /// <summary>One of the two falls, the other takes her true form and shows this, then both stand again.</summary>
     static IEnumerator Alone_(bool mor, Func<Hero, IEnumerator> what)
     {

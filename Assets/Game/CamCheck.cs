@@ -41,7 +41,7 @@ public static class CamCheck
 
         yield return Swipe(from, from + Vector2.right * w * .15f); yield return Pass(1.8f); yield return Swipe(from, from + Vector2.up * h * .1f); yield return Pass(1.8f);
         log.WriteLine($"camera: a new drag starts the time again {Say(CamDrag.Held)}");
-        jump = 0; var card = Hud.Where("face" + Mathf.Max(0, Hero.Team.IndexOf(Hero.One))); CamDrag.Down(Finger, card); yield return Frame();
+        jump = 0; var card = Hud.Where("face" + Mathf.Max(0, Hero.Row.IndexOf(Hero.One))); CamDrag.Down(Finger, card); yield return Frame();
         bool back = !CamDrag.Held; CamDrag.Up(Finger); yield return Pass(3);
         log.WriteLine($"camera: the card of the leader brings it back at once {Say(back && jump < .4f)}");
 

@@ -1,5 +1,18 @@
 # Release lead
 
+## 1.52 is out (1 January 2027, build 58)
+
+- **Out:** built from `38d02af7`, version commit `8aa2036e` on `origin/main`, APK 307 MB, Windows 326 MB, small updates from 1.51 (26.8 MB), 1.50 and 1.49; the download address answers 1.52 from outside. On the Drive (`Latest` and `App versions/1.52 (2027-01-01)`). Released by Fight lead 154.
+- **In:** Fight `2baaad60` (heroes place themselves, no position bonuses, the sisters as two heroes with their new weapons), Interface `1285be27`, Environment `39baaf14` (seven battle places; only five are used by a chapter, not yet the red fortress and the hidden village), Reinhart's new model `b1ef7916`, Lin's fringe `954d229d`. Evamor's two voice lines and the patch lines by a UI writer worker (`Teams/log/words-152.md`).
+- **Reinhart needed more than the recipe below says:** his grip, shield, skill poses and short hair also live in `BladeFighter.cs`, `Fighter.cs`, `HeroOath.cs`, `ReinhartMoves.cs` and `Sway.cs`, and in two simulator files. All of it is in (`3c9f392c`).
+- **Not in, still on the Model branch:** the cards of Solenne, Anselm and Celestia, and the new cards of the twins and Isveig with the places of their faces in `HudBook.cs`.
+- **Checked:** compile, old saves, one demo fight in silent batch Unity (`0a4a3c1e`, the same game), update download; 25 s of fight with seven heroes, both sisters and Reinhart, in Lin's village and on the quay (`D:/AnimeArt/HeroGacha/work/release-152/lin-village.jpg`, `vellamar-quay.jpg`).
+- **Not verified, faults go into 1.53 (Interface's rerun is under way):** the layout fixes of 1 January: home rows, banner title, filter rail, team grid, Evamor's stats and face tile, the word on the Draw button. Also its two mended checks (saved teams, mail).
+- **Not checked:** phone, Windows self-update, Lin's fringe close up, the other three battle places with seven heroes, Evamor's new voice lines on screen.
+- **Known and shipped:** teams of five are clearly weaker without the position bonuses, most in chapters 8, 15 and 29 (table in `Teams/fight.md`); `chapters.txt` line 667 still gives Mor the bow (Story); the simulator's `oath` has one WRONG, as in 1.51.
+- **Trap:** `ship.py` takes the motion recordings from the `Assets/Moves` of the folder it runs from. Without them it stops before the build; copy them from the main folder.
+- **How it ran:** `D:/AnimeArt/HeroGacha/work/release-152/turn.sh` (with "look" also seven heroes at two places) and `ship.py`, from `.claude/worktrees/fight-154-6d73d8` (branch `claude/release-152-6d73d8`). The main folder was not pulled: its uncommitted Unity files were left alone.
+
 ## 1.51 is out (1 January 2027, build 57)
 
 - **Out:** built from `90b53de`, version commit `d744a56b` on `origin/main`, APK 272 MB, Windows 298 MB, small updates from 1.50 (48.9 MB), 1.49 and 1.48; `three.sh update` answers 1.51. On the Drive (`Latest` and `App versions/1.51 (2027-01-01)`).

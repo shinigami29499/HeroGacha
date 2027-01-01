@@ -52,8 +52,8 @@ Tansy | Defeated | Lose all health and fall.
 Evamor | Unseen Step | Dash unseen to an enemy. Her hits lower its defense.
 Evamor | Shared Breath | One sister is hit, and the other is hurt a little too.
 Evamor | Turned Blade | Parry a blow, then strike from behind and knock down.
-Evamor | Black Veil | Hold an enemy in place while Mor rains black arrows around it.
-Evamor | Follow My Arrow | Mark an enemy with an arrow, and Eva dashes straight to it.
+Evamor | Black Veil | Mor holds an enemy while Eva rains black arrows around it.
+Evamor | Follow My Arrow | Mark an enemy with an arrow, and Mor dashes straight to it.
 Evamor | Slip Away | Dash out of reach unseen, then shoot faster.
 Evamor | Call Her Down | Mark a place, and Eva comes down there as an angel.
 Evamor | Red Trail | Make an enemy bleed, and take health back from it.
@@ -68,9 +68,9 @@ Evamor | Under Her Wings | Make every hero invulnerable for a while.
 Evamor | Falling Star | Drop a spear of light to hurt and stun where it lands.
 Evamor | Attack 1 | Strike five blows up close.
 Evamor | Arrows | Shoot three arrows from afar.
-Evamor | Light hit | Take a light blow in her own way.
-Evamor | Push back | Move back without falling, in her own way.
-Evamor | Stun | Stand unable to act, in her own way.
+Evamor | Light hit | Eva takes a light blow in her own way.
+Evamor | Push back | Eva moves back without falling, in her own way.
+Evamor | Stun | Eva stands unable to act, in her own way.
 Evamor | Idle | Stand ready, side by side.
 Evamor | Victory | Celebrate a win.
 Evamor | Defeated | Lose all health and fall, one sister after the other.
@@ -100,7 +100,23 @@ Reinhart | Iron Rim | End an attack to weaken the enemy and mini stun it.
 Reinhart | Stand Fast | Shield himself and the most hurt, and draw nearby enemies.
 Reinhart | Sworn Word | Put a barrier on an ally whose health runs low.
 Reinhart | Unbroken Wall | Stun nearby enemies, draw them and shield the whole team.
+Reinhart | Attack 1 | Chop down, sweep across, then cut upward.
+Reinhart | Attack 2 | Sweep, chop down, then thrust with his greatsword.
+Reinhart | Light hit | Take a light blow in his own way.
+Reinhart | Push back | Move back without falling, in his own way.
+Reinhart | Stun | Stand unable to act, in his own way.
+Reinhart | Idle | Stand ready.
+Reinhart | Victory | Celebrate a win.
+Reinhart | Defeated | Lose all health and fall.
 Suyin | Measured Cut | End an attack to lower the defense of the enemy.
 Suyin | Still Water Draw | Cut and silence all enemies close by.
 Suyin | Unwatched Blade | Hit harder whoever is fighting another hero.
 Suyin | Three Crossings | Cross the thickest group three times and stun it.
+Suyin | Attack 1 | Cut down, cut across, then thrust with her sword.
+Suyin | Attack 2 | Thrust, cut across, then cut down with her sword.
+Suyin | Light hit | Take a light blow in her own way.
+Suyin | Push back | Move back without falling, in her own way.
+Suyin | Stun | Stand unable to act, in her own way.
+Suyin | Idle | Stand ready.
+Suyin | Victory | Celebrate a win.
+Suyin | Defeated | Lose all health and fall.

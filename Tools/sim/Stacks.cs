@@ -2,7 +2,7 @@ using System;using System.Collections.Generic;using System.Linq;using UnityEngin
 // stacks [seeds]: the rules of attack and defense in stacks (Assets/Game/Stacks.cs), one by one, with five Lins and without the columns, so that nobody else gives any.
 public static partial class Sim{
  static void Heat_(Hero h,int n){var ends=(float[])typeof(Hero).GetField("ends",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).GetValue(h);for(int i=0;i<ends.Length;i++)ends[i]=i<n?Time.time+4:0;}          // Rising Flame as after so many hits
- static void Stacks_(string[] a){Formation.Gives=false;int seeds=a.Length>1?int.Parse(a[1]):4,wrong=0;void Ok(string what,bool good){if(!good)wrong++;Console.WriteLine($"  {what} {(good?"ok":"WRONG")}");}
+ static void Stacks_(string[] a){int seeds=a.Length>1?int.Parse(a[1]):4,wrong=0;void Ok(string what,bool good){if(!good)wrong++;Console.WriteLine($"  {what} {(good?"ok":"WRONG")}");}
   bool Is(double x,double y,double e=.0005)=>Math.Abs(x-y)<e;const Fighter.Trait At=Fighter.Trait.Attack,De=Fighter.Trait.Defense;
   for(int s=1;s<=seeds;s++){Console.WriteLine("seed "+s);Team_(Job.Warrior,Job.Warrior,Job.Warrior,Job.Warrior,Job.Warrior);Start(s,false);Ready();Hero.Auto=false;Arena.Jump(3);Run_until(()=>Arena.Fighting);
    var f=Fighter.All.OfType<Foe>().First(x=>x.Alive&&!x.Giant&&x.job==Job.Warrior);Hero h=Hero.Team[0],g=Hero.Team[1];foreach(var q in Hero.Team){q.Leave(1);Heat_(q,0);}f.maxHealth*=50;f.Leave(1);          // so that no blow of the others ends the check

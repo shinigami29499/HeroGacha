@@ -21,7 +21,7 @@ public partial class Hero
     /// <summary>For the screen: seconds until the vow holds again at line 1 or 2.</summary>
     public float VowWait(int line) => Healer ? Rules.Wait(line, Time.time) : 0;
 
-    static readonly Color Leaf = new(.45f, .82f, .34f), Water = new(.24f, .56f, .95f), Glassy = new(.74f, .88f, 1), Smoke = new(.40f, .36f, .52f); protected override Color Tone => job == Job.Frost ? new Color(.55f, .80f, 1) : job == Job.Mage ? new Color(.62f, .38f, 1) : job == Job.Knight && half == Half.None ? new Color(.62f, .66f, .80f) : Healer ? Leaf : Assassin ? Water : Armed ? half == Half.Eva ? Glassy : Smoke : base.Tone;          // Glassy and Smoke: what the weapons of Eva and Mor are made of (Spirits.cs)
+    static readonly Color Leaf = new(.45f, .82f, .34f), Water = new(.24f, .56f, .95f), Glassy = new(.74f, .88f, 1), Smoke = new(.40f, .36f, .52f); protected override Color Tone => job == Job.Frost ? new Color(.55f, .80f, 1) : job == Job.Mage ? new Color(.62f, .38f, 1) : job == Job.Knight && half == Half.None ? new Color(.62f, .66f, .80f) : Healer ? Leaf : Assassin ? Water : Armed ? Darkly ? Smoke : Glassy : base.Tone;          // Glassy and Smoke: what the weapons of the two sisters are made of (Spirits.cs)
     // Return to Light: hands together, then both open to the sky.
     static readonly Strike Calls_ = new() { name = "hit1", pose = "rebirth", windup = Celeste.Calling, hold = .45f, recover = .4f, stay = true, art = Art.Call };
 

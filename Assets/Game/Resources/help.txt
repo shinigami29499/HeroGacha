@@ -13,8 +13,8 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 = A fallen hero stays down until a skill can [revive:revive] them.
 = If every hero falls, the fight is lost.
 - Heroes still standing [heal:heal] 25% health.
-- They go back to their columns.
-! Tap Heroes in the pause menu to change their columns.
+- They go back to their places.
+! Tap Heroes in the pause menu to change your team for the next fight.
 
 # classes Classes
 & Range, Hits first, Moves | Has
@@ -26,9 +26,9 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 = Fights up close and protects the others.
 = With nobody on the back line, goes for the nearest enemy.
 = An assassin within [n:@guards m] counts as [n:@nearer m] closer.
-- Starts in column 1 or 2.
+- Stands in front, or in the middle when the front is full.
 - Can [block:block] and [evade:evade], see Defense.
-! Put a warrior in column 1 to meet the enemies first.
+! Take a warrior into your team to meet the enemies first.
 
 ## Healer | support
 ^ job:Healer
@@ -37,18 +37,18 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Moves: walks
 = Keeps the team alive from afar.
 = Held up close, can only hit by hand, for 33% damage.
-- Starts in column 2 or 3.
+- Stands at the back, or in the middle when the back is full.
 - Can [heal:heal] the team.
-! Put your healer in column 3, behind the others.
+! Take a warrior along to stand in front of your healer.
 
 ## Twinsoul | supporter
 ^ job:Supporter
 + Range: melee and long
 + Hits first: each sister her own way
 + Moves: runs, dashes
-= Two sisters fight as one hero, in one place of the team.
-= Eva stands in column 1 or 2, and Mor in column 2 or 3.
-= Eva goes for those who fight from afar. Mor shoots assassins first.
+= Two sisters fight as a pair and take two places in the team.
+= Mor stands in the middle or in front, Eva at the back or in the middle.
+= Mor goes for those who fight from afar. Eva shoots assassins first.
 = When one falls, the other takes her true form: wolf or angel.
 - Both steal life, and a hit on one also hurts the other.
 ! Each sister fills her own mana for her own ultimate.
@@ -63,7 +63,7 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 = Goes for a knight only when nobody else is left.
 = Appears from chapter [n:@secondfight].
 - [safe:Invulnerable] while it dashes.
-! Put a warrior in column 2 to guard your healer.
+! Take a warrior along. A warrior can stop an assassin's dash.
 
 ## Thrower | ranger
 ^ job:Ranger
@@ -162,7 +162,8 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 + Used for: the [ultimate:ultimate]
 = Fills over time while enemies are on the field.
 = Fills more with every hit.
-- In column 3 it fills [n:@colback%] faster.
+- Some heroes fill it faster than others.
+- [interrupt:Interrupt] a crushing blow to get [n:@crushmana%] [mana:mana] at once.
 ! Nothing special
 
 # actions Actions
@@ -508,19 +509,6 @@ The help book. The pattern and the rules stand in Design/WORDS.md, "The help car
 
 # states States
 & Starts, Ends | Changes
-## Columns | melee
-+ Starts: with each round
-+ Ends: with the round
-= Column 1: [n:+@colfront] [defup:defense stacks], shared by the heroes in it.
-= Column 2: [n:+@colmiddle] [atkup:attack stacks] for each hero.
-= Column 3: [mana:mana] fills [n:@colback%] faster.
-= Columns 2 and 3 give it only while a hero lives in a column before them.
-= A column holds [n:@colmost] at most. Each sister of Evamor counts as one.
-= With seven melee fighters in the team, one column takes a fourth.
-= Each sister takes the bonus of her own column, in every form.
-- Defense, attack or [mana:mana].
-! Keep a warrior in column 1, so that the heroes behind get their share.
-
 ## In combat | melee
 + Starts: an enemy in reach, or a lock
 + Ends: no lock and no enemy in reach

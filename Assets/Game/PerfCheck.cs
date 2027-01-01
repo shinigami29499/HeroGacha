@@ -56,14 +56,14 @@ public static class PerfCheck
         }
         if (weather < 0) weather = 0;
         bool all = !words.Contains("fight") && !words.Contains("crowd") && !words.Contains("pages");
-        int rate = Time.captureFramerate, best = Arena.Best, sky = Weather.Kind; bool auto = Hero.Auto, plain = Hero.Plain, sisters = words.Contains("evamor"), mixed = Arena.Mixed; float speed = Fx.Speed; var places = Formation.Saved(); var mix = Arena.Mix;
+        int rate = Time.captureFramerate, best = Arena.Best, sky = Weather.Kind; bool auto = Hero.Auto, plain = Hero.Plain, sisters = words.Contains("evamor"), mixed = Arena.Mixed; float speed = Fx.Speed; var mix = Arena.Mix;
         if (words.Contains("nopack")) Foe.InPacks = false; if (words.Contains("seven")) { Arena.Mix = new[] { Job.Warrior, Job.Knight, Job.Assassin, Job.Mage, Job.Healer, Job.Guard, Job.Frost }; Arena.Mixed = true; }
         int crowd = 0; foreach (var w in words) if (w.StartsWith("round") && int.TryParse(w.Substring(5), out int n_)) crowd = n_;
         if (sisters) { Arena.Mix = new[] { Job.Supporter, Job.Warrior, Job.Assassin, Job.Warrior, Job.Healer }; Arena.Mixed = true; } SpiritDraw.Hidden = words.Contains("nospirit");
         for (int i = 0; i < Quality.Count; i++) if (words.Contains("level" + i)) Quality.Hold(i);          // "level0" to "level3": that level of the picture
         where = words.Contains("where") && Application.isEditor; Open(); taken = new float[Stats.Length + Own.Length][]; for (int i = 0; i < taken.Length; i++) taken[i] = new float[Room];
         UnityEngine.Events.UnityAction<Scene, LoadSceneMode> seed = (_, _) => UnityEngine.Random.InitState(Seed);
-        Time.captureFramerate = Rate; yield return null; Formation.Restore(new int[5]); Tell(log, words);
+        Time.captureFramerate = Rate; yield return null; Tell(log, words);
         log.WriteLine($"measurement weather: {Weather.Names[weather]}");
         Sway.Proving = words.Contains("sway"); Sway.Forget();
 
@@ -79,7 +79,7 @@ public static class PerfCheck
         {
             SceneManager.sceneLoaded += seed; Arena.Restart(); yield return null; yield return null; SceneManager.sceneLoaded -= seed;
             Begin(words, crowd > 0 ? crowd : words.Contains("squad8") ? Foe.WatchFrom : words.Contains("squad10") ? Foe.WatchFrom + Foe.WatchEvery : 12, weather); for (int i = 0; i < Warm + 3 * Rate; i++) { Heavy(i); yield return null; }          // until both teams have met
-            log.WriteLine($"enemies on the field: {Foe.Left}"); yield return Measure(log, "crowd with domes, Dragon Flame, cold fire and Sanctuary", 30 * Rate, n => Heavy(Warm + 3 * Rate + n)); Mark(log);
+            log.WriteLine($"enemies on the field: {Foe.Left}, place: {(Scenery.Here == "" ? "the court" : Scenery.Here)}"); yield return Measure(log, "crowd with domes, Dragon Flame, cold fire and Sanctuary", 30 * Rate, n => Heavy(Warm + 3 * Rate + n)); Mark(log);
             yield return Shot("crowd", words);
         }
         if (all || words.Contains("pages"))
@@ -101,7 +101,7 @@ public static class PerfCheck
         Sway.Proving = false; Weather.Free(); Memory(log);
 
         for (int i = 0; i < recorders.Length; i++) if (recorders[i].Valid) recorders[i].Dispose();
-        taken = null; lasting = false; Foe.Watches = true; Foe.InPacks = true; SpiritDraw.Hidden = false; if (Quality.Held >= 0) Quality.Hold(-1); Arena.Mix = mix; Arena.Mixed = mixed; Formation.Restore(places); Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = rate; Arena.Restart();
+        taken = null; lasting = false; Foe.Watches = true; Foe.InPacks = true; SpiritDraw.Hidden = false; if (Quality.Held >= 0) Quality.Hold(-1); Arena.Mix = mix; Arena.Mixed = mixed; Arena.Forget(best); Hud.SetAuto(auto); Hero.Plain = plain; Fx.Speed = speed; Weather.Set(sky); Time.captureFramerate = rate; Arena.Restart();
         log.WriteLine("--- end");
     }
 

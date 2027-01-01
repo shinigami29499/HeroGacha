@@ -3,12 +3,14 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>The screen of the playground (Playground.cs has the mode and the list of the buttons): the fight stays in sight, the hero is chosen at the top, or the plain model with the moves every hero shares, and the dummies stand at the top; what is shown is in one board at the right.
-/// A list with play buttons (owner, 28 December 2026: "detail list with play button like epic seven"; Design/UI.md, "The Playground as a list"): tabs, below them a row for each move with its sign or skill picture, its name, one line and the play button; the keys at the foot. The whole row takes the finger. A tap plays once; with "Repeat" on it goes on.
+/// <summary>The screen of the playground (Playground.cs has the mode and the list of the buttons): the fight stays in sight, the dummies are chosen from two lists that drop down at the top, and what is shown is in one board at the right.
+/// At the head of the board the hero who is tried, as a card with the name: pressed, the list of all heroes drops over the board, the plain model with the moves every hero shares among them (owner, 1 January 2027).
+/// A list with play buttons (owner, 28 December 2026: "detail list with play button like epic seven"; Design/UI.md, "The Playground as a list"): tabs, below them a row for each move with its sign or skill picture, its name, one line and the play button; the keys at the foot. A move plays wherever its row is tapped; a skill plays from its play button, the rest of its row opens its whole text.
 /// The lines stand in Resources/playground.txt and are the UI writer's. Every button is at least Finger high and wide, a row of the list RowOf (HudSize.cs).</summary>
 public partial class Hud
 {
-    const float PanelW = 4 * Finger + 24, PanelH = PageH, Margin = 12, Across = PanelW - 2 * Margin, RowsY = 40 + Finger, FootY = PageH - Finger, HeadH = 44, RowH = RowOf, LineW = PanelW - 250, Aside = 40;          // Aside: the panel stands this far from the right edge
+    const float PanelW = 4 * Finger + 24, Margin = 12, Across = PanelW - 2 * Margin, HeadY = 8, TabsY = HeadY + Finger, RowsY = TabsY + Finger, HeadH = 44, RowH = RowOf, PlayW = RowOf, LineW = PanelW - 250, SkillW = PanelW - Margin - PlayW - 150, Aside = 40;          // Aside: the panel stands this far from the right edge; PlayW: the column of the play button of a skill
+    float panelH = PageH;          // as high as the skills of this hero need, the page at the most
     /// <summary>What the panel takes of the right side, in units, for the camera (FollowCam.cs).</summary>
     public const float Covered_ = PanelW + Aside + 10;
     RectTransform play; readonly List<Lamp> lamps = new();
@@ -24,60 +26,121 @@ public partial class Hud
 
     void Yard()
     {
-        Forget("play", ref play); lamps.Clear(); foreach (var gone in new List<string>(places.Keys)) if (gone.StartsWith("act:")) places.Remove(gone); play = Whole(pages, "Playground");
+        Forget("play", ref play); lamps.Clear(); foreach (var gone in new List<string>(places.Keys)) if (gone.StartsWith("act:") || gone.StartsWith("tip:")) places.Remove(gone); play = Whole(pages, "Playground"); skillTip = null; tipped = null; drops.Clear(); catcher = null;
+        ruler = Prose.Ruler(this.plain, heavy, pages.GetComponent<Canvas>().scaleFactor);
         var tried = Playground.Who; bool plain = Playground.Plain; var all = Playground.Actions(tried);
-        YardTop(all, tried, plain); YardBoard(all, Kit.Of(tried), plain); if ((playNext ?? playPicked) is { } last) PlayTab(last); Lamps();
+        dropped = ""; YardTop(all); YardBoard(all, Kit.Of(tried), plain); catcher = Whole(play, "Beside"); var beside = Flat(catcher, Clear); beside.raycastTarget = true; OnTap(beside, () => Drop(dropped)); catcher.gameObject.SetActive(false);
+        catcher.SetAsLastSibling(); places["playpanel"].SetAsLastSibling(); foreach (var d in drops) if (d.list.parent == play) d.list.SetAsLastSibling();
+        if ((playNext ?? playPicked) is { } last) PlayTab(last); Lamps();
     }
 
-    RectTransform faces_;          // the row of who can be tried
-    /// <summary>Brings this face of the row into sight, as near the middle as the ends allow.</summary>
-    public static void PlayFace(string place) { if (!one.faces_ || !one.places.TryGetValue(place, out var cell)) return; var row = one.faces_; float wide = ((RectTransform)row.parent).rect.width; row.anchoredPosition = new Vector2(-Mathf.Clamp(cell.anchoredPosition.x - (wide - cell.rect.width) / 2, 0, row.rect.width - wide), row.anchoredPosition.y); }
+    // ---------------------------------------------------------------- the lists that drop down
 
-    /// <summary>The way back, who is tried, and the dummies. On narrow glass the dummies stand in a second row.</summary>
-    void YardTop(List<Playground.Act> all, Job tried, bool plain)
+    readonly List<(string name, RectTransform list, RectTransform under)> drops = new(); RectTransform catcher; string dropped = "";          // under: the button a list hangs from, null: the list has its own place
+
+    /// <summary>A list that drops down is opened, the one that was open goes; the same again closes it.</summary>
+    void Drop(string name)
     {
-        var head = Box(play, Corner, EdgeL - 40, 20 - EdgeT, 1280, 2 * Finger, Corner); BackOn(play, "playback", "", Quit); float x = 202, edge = PageH * Screen.width / Screen.height - Aside - PanelW;
-        // More heroes than room beside the board: the row is pushed sideways, and the last face in sight is half cut.
-        var everybody = Everybody(); float full = (everybody.Count + 1) * Finger, room_ = edge - x, seen_ = full <= room_ ? full : (Mathf.Floor(room_ / Finger - .5f) + .5f) * Finger;
-        var view = At(head, x, 0, seen_, Finger); Flat(view, Clear).raycastTarget = true; view.gameObject.AddComponent<RectMask2D>(); var row = At(view, 0, 0, full, Finger); faces_ = row;
-        var push = view.gameObject.AddComponent<ScrollRect>(); push.content = row; push.viewport = view; push.vertical = false; push.scrollSensitivity = 40; push.movementType = ScrollRect.MovementType.Clamped; x += seen_; float in_ = 0;
-        foreach (var job in everybody)
-        {
-            var cell = At(row, in_, 0, Finger, Finger); in_ += Finger; places["play" + job] = cell; var j = job; bool mine = !plain && job == tried; var hit = Flat(cell, Clear); OnTap(hit, () => { if (j != Playground.Who || Playground.Plain) Try(j); }); hit.GetComponent<Tap>().late = true;
-            var f = At(cell, (Finger - 92) / 2, 20, 92, 92); Flat(f, mine ? Fire : Color.white).Capsule(46); Draw(At(f, 5, 5, 82, 82), Head(Kit.Of(job)), mine ? Color.white : new Color(.7f, .7f, .72f)).Capsule(41);
-        }
-        var common = At(row, in_, 0, Finger, Finger); places["playcommon"] = common; var hit_ = Flat(common, Clear); OnTap(hit_, () => { if (!Playground.Plain) Plainly(); }); hit_.GetComponent<Tap>().late = true;
-        PlayFace(plain ? "playcommon" : "play" + tried);
-        var tile = At(common, (Finger - 104) / 2, 14, 104, 104); Flat(tile, plain ? Fire : Color.white).Round(26); var ink = plain ? Color.white : Ink;
-        Flat(At(tile, 42, 12, 20, 20), ink).Capsule(10); Flat(At(tile, 36, 35, 32, 30), ink).Round(8); Word(At(tile, 0, 70, 104, 30), "Everyone", (int)Mathf.Min(20, 20 * 98 / Wide("Everyone", 20)), ink, TextAnchor.MiddleCenter, true, false);
+        Untip(); dropped = dropped == name ? "" : name; foreach (var d in drops) { d.list.gameObject.SetActive(d.name == dropped); if (d.under && d.name == dropped) { var page = (RectTransform)play; var at = page.InverseTransformPoint(d.under.TransformPoint(new Vector3(d.under.rect.xMin, d.under.rect.yMin))); d.list.anchoredPosition = new Vector2(at.x - page.rect.xMin, at.y - page.rect.yMax); } }
+        if (catcher) catcher.gameObject.SetActive(dropped != "");
+    }
+    /// <summary>The way back closes what lies over the screen first: true if there was something.</summary>
+    bool Shut() { if (tipped != null) { Untip(); return true; } if (dropped == "") return false; Drop(dropped); return true; }
 
-        var dummies = all.FindAll(a => a.group == Playground.Group.Dummies); float need = 16; float Room(Playground.Act a) => Mathf.Max(Finger, a.name is "Bright Guard" or "The Vigil" ? Wide(a.Label, 27) * 1.08f + 60 : 0); foreach (var a in dummies) need += Room(a);          // a word is never made smaller than can be read, so its button grows
-        float left = x + 16, top = 0; if (left + need > edge) { left = 40; top = Finger; }
-        Word(At(head, left + 4, top + 6, 200, 28), "Dummies", 22, White, thick: true);
-        float next = left; for (int i = 0; i < dummies.Count; i++)
+    /// <summary>A sheet that drops down, over everything that was made before it; a finger beside it closes it.</summary>
+    RectTransform Sheet_(string name, RectTransform on, float x, float y, float w, float h, RectTransform under = null)
+    {
+        var r = At(on, x, y, w, h); Flat(At(r, 0, 10, w, h), A(Shade, .4f)).Round(CornerL).Soft(30); var back = Flat(At(r, 0, 0, w, h), Paper).Round(CornerL); back.raycastTarget = true; drops.Add((name, r, under)); r.gameObject.SetActive(false); return r;
+    }
+
+    /// <summary>The way back and the two lists of the dummies: which of them stand there, and what they do.</summary>
+    void YardTop(List<Playground.Act> all)
+    {
+        BackOn(play, "playback", "", Quit);
+        var head = Box(play, Corner, EdgeL - 40, 20 - EdgeT, 1280, 2 * Finger, Corner);
+        var dummies = all.FindAll(a => a.group == Playground.Group.Dummies); const float Which = 340, What = 340, Left_ = 218;
+        Word(At(head, Left_ + 8, 6, 200, 28), "Dummies", TextNote, White, thick: true);
+        Picker("playdummies", Left_, Which, dummies.FindAll(a => !Mood(a)), 2);
+        Picker("playmood", Left_ + Which + Gap3, What, dummies.FindAll(Mood), 1);
+
+        static bool Mood(Playground.Act a) => a.name is "Stand still" or "Fight back";
+        // A button that says what is chosen; pressed, all the choices stand below it, a finger high each.
+        void Picker(string name, float x, float w, List<Playground.Act> of, int columns)
         {
-            var a = dummies[i]; float room = Room(a); var cell = At(head, next + (a.name is "Stand still" or "Fight back" ? 16 : 0), top, room, Finger); next += room; places["act:" + a.name] = cell; OnTap(Flat(cell, Clear), () => a.run?.Invoke());
-            var r = At(cell, 4, 46, room - 8, 72); var plate = Flat(At(r, 0, 0, room - 8, 72), Color.white).Capsule(36);
-            float size = a.name is "Stand still" or "Fight back" or "Bright Guard" or "The Vigil" ? 27 : 34; var word = Word(At(r, 0, 0, room - 8, 72), a.Label, (int)Mathf.Min(size, size * (room - 38) / Wide(a.Label, size)), Ink, TextAnchor.MiddleCenter, true, false);
-            lamps.Add(new Lamp { plate = plate, word = word, on = a.on, can = a.can, chosen = Fire });
+            var cell = At(head, x, 34, w, Finger); places[name] = cell; OnTap(Flat(cell, Clear), () => Drop(name));
+            var r = At(cell, 0, (Finger - 88) / 2 - 20, w, 88); var plate = Flat(r, Color.white).Capsule(44); var word = Word(At(r, 20, 0, w - 40, 88), "", TextBody, Ink, TextAnchor.MiddleCenter, true, false);
+            lamps.Add(new Lamp { plate = plate, word = word, on = () => dropped == name, says = () => of.Find(a => a.on())?.Label ?? "" });
+            int rows = (of.Count + columns - 1) / columns; const float Pad = 10; var list = Sheet_(name, play, 0, 0, columns * w + 2 * Pad, rows * Finger + 2 * Pad, r);
+            for (int i = 0; i < of.Count; i++)
+            {
+                var a = of[i]; var item = At(list, Pad + i % columns * w, Pad + i / columns * Finger, w, Finger); places["act:" + a.name] = item; OnTap(Flat(item, Clear), () => { a.run?.Invoke(); Drop(name); });
+                var plate_ = Flat(At(item, 6, 10, w - 12, Finger - 20), Color.white).Round(CornerM); var word_ = Word(At(item, 6, 10, w - 12, Finger - 20), a.Label, Into(a.Label, TextBody, w - 44), Ink, TextAnchor.MiddleCenter, true, false);
+                lamps.Add(new Lamp { plate = plate_, word = word_, on = a.on, can = a.can, chosen = Fire });
+            }
         }
     }
+
+    // ---------------------------------------------------------------- who is tried
+
+    /// <summary>The drawing of a hero as a small card, cut to its shape.</summary>
+    void Card_(RectTransform on, Job job, float x, float y, float w, float h)
+    {
+        var k = Kit.Of(job); var r = At(on, x, y, w, h); Flat(r, new Color(.045f, .02f, .035f)).Round(CornerM);
+        Late("play", Draw(At(r, 0, 0, w, h), null, new Rect(0, 0, 1, 1), Color.white).Round(CornerM), k, "portrait", () => OldFace(0, w / h), false);
+    }
+    /// <summary>The same for the plain model: the sign of people on a dark card.</summary>
+    void Plain_(RectTransform on, float x, float y, float w, float h) { var r = At(on, x, y, w, h); Flat(r, Ink).Round(CornerM); float s = Mathf.Min(w, h) * .6f; Sign(At(r, (w - s) / 2, (h - s) / 2, s, s), "heroes", White); }
+
+    /// <summary>The head of the board: the card and the name of who is tried. Pressed, the list of all heroes drops over the board.</summary>
+    void Chosen(RectTransform side, Kit k, bool plain)
+    {
+        var cell = At(side, Margin, HeadY, Across, Finger); places["playpick"] = cell; OnTap(Flat(cell, Clear), () => Drop("playwho"));
+        Flat(At(cell, 0, 0, Across, Finger - 4), Color.white).Round(CornerM); const float CardH = Finger - 20, CardW = CardH * 5 / 7;
+        if (plain) Plain_(cell, 8, 8, CardW, CardH); else Card_(cell, Playground.Who, 8, 8, CardW, CardH);
+        float x = CardW + 30, room = Across - x - IconM - 44; string name = plain ? "Everyone" : k.hero, kind = plain ? "Shared moves" : k.Name;
+        Word(At(cell, x, 28, room, 58), name, Into(name, TextHead, room), Ink, thick: true, dark: false); Word(At(cell, x, 90, room, 40), kind, Into(kind, TextNote, room), Lead, thick: true, dark: false);
+        Sign(At(cell, Across - IconM - 26, (Finger - 4 - IconM) / 2, IconM, IconM), "heroes", Ink);
+    }
+
+    /// <summary>All heroes and the plain model as cards, over the board.</summary>
+    void Who_(RectTransform side, bool plain)
+    {
+        var everybody = Everybody(); int count = everybody.Count + 1, columns = 4; const float Pad = 14; float w = (Across - 2 * Pad - (columns - 1) * Gap3) / columns, h = w * 7 / 5 + 48; int rows = (count + columns - 1) / columns;
+        float whole = 2 * Pad + rows * (h + Gap3) - Gap3, high = Mathf.Min(whole, panelH - TabsY - 12); var list = Sheet_("playwho", side, Margin, TabsY, Across, high); places["playheroes"] = list;
+        var on = list; if (whole > high) { var view = At(list, 0, 0, Across, high); Flat(view, Clear).raycastTarget = true; view.gameObject.AddComponent<RectMask2D>(); on = At(view, 0, 0, Across, whole); var push = view.gameObject.AddComponent<ScrollRect>(); push.content = on; push.viewport = view; push.horizontal = false; push.scrollSensitivity = 40; push.movementType = ScrollRect.MovementType.Clamped; }
+        for (int i = 0; i < count; i++)
+        {
+            bool common = i == everybody.Count; var job = common ? default : everybody[i]; bool mine = common ? plain : !plain && job == Playground.Who;
+            var cell = At(on, Pad + i % columns * (w + Gap3), Pad + i / columns * (h + Gap3), w, h); places[common ? "playcommon" : "play" + job] = cell;
+            Flat(At(cell, -4, -4, w + 8, h + 8), mine ? Fire : A(Ink, .14f)).Round(CornerM);
+            if (common) Plain_(cell, 0, 0, w, h - 48); else Card_(cell, job, 0, 0, w, h - 48);
+            string name = common ? "Everyone" : Kit.Of(job).hero; Flat(At(cell, 0, h - 48, w, 48), Color.white); Word(At(cell, 4, h - 48, w - 8, 48), name, Into(name, TextNote, w - 8), Ink, TextAnchor.MiddleCenter, true, false);
+            var tap = Flat(At(cell, 0, 0, w, h), Clear); OnTap(tap, () => { if (mine) Drop("playwho"); else if (common) Plainly(); else Try(job); }); tap.GetComponent<Tap>().late = true;
+        }
+    }
+
+    // ---------------------------------------------------------------- the board
 
     /// <summary>The board at the right: who it is, the tabs, the list of the open tab, and the keys.</summary>
     void YardBoard(List<Playground.Act> all, Kit k, bool plain)
     {
-        var side = Box(play, new Vector2(1, .5f), -Aside, 0, PanelW, PanelH, new Vector2(1, .5f)); places["playpanel"] = side;          // no scaling: the pages are always PageH units high, and just after the scene loads their height is not yet set
-        var sheet = Flat(At(side, 0, 0, PanelW, PanelH), A(Paper, .96f)).Round(28); sheet.raycastTarget = true;          // a finger on the panel moves neither the hero nor the camera
-        Word(At(side, 36, 8, Across - 48, 54), plain ? "Everyone  ·  Shared moves" : k.hero + "  ·  " + k.Name, 32, Ink, thick: true, dark: false);
+        string board = plain ? "Everyone" : k.hero;
         var acts = all.FindAll(a => a.group != Playground.Group.Dummies); var tabs = new List<string>(); foreach (var a in acts) if (!tabs.Contains(a.tab)) tabs.Add(a.tab); if (!tabs.Contains(playTab)) playTab = tabs[0];
+        // As high as the first tab needs, four rows at the least.
+        float first = 0; string head = null; foreach (var a in acts) if (a.tab == tabs[0]) { if (a.head != head && (head = a.head) != null) first += HeadH; first += MoveHigh(a, k, board); }
+        panelH = Mathf.Min(PageH, RowsY + Mathf.Max(4 * RowH, first) + Finger); float footY = panelH - Finger;
+
+        var side = Box(play, new Vector2(1, .5f), -Aside, 0, PanelW, panelH, new Vector2(1, .5f)); places["playpanel"] = side;          // no scaling: the pages are always PageH units high, and just after the scene loads their height is not yet set
+        var sheet = Flat(At(side, 0, 0, PanelW, panelH), A(Paper, .96f)).Round(CornerL); sheet.raycastTarget = true;          // a finger on the panel moves neither the hero nor the camera
+        Chosen(side, k, plain);
         lists_.Clear(); mute.Clear(); float wide = Across / tabs.Count;
         for (int i = 0; i < tabs.Count; i++)
         {
-            string tab = tabs[i]; var cell = At(side, Margin + i * wide, 40, wide, Finger); places["playtab" + i] = cell; OnTap(Flat(cell, Clear), () => ShowTab(tab));
-            var r = At(cell, 4, 32, wide - 8, 100); var plate = Flat(r, Color.white).Cut(12); var sign = Sign(At(r, (wide - 8 - 36) / 2, 14, 36, 36), TabSigns.GetValueOrDefault(tab, "supporter"), Ink); if (tab == "Skills") sign.part = Star;
-            var word = Word(At(r, 0, 56, wide - 8, 36), tab, (int)Mathf.Min(24, 24 * (wide - 24) / Wide(tab, 24)), Ink, TextAnchor.MiddleCenter, true, false); var bar = Flat(At(r, (wide - 8) / 2 - 46, 92, 92, 4), Fire);
+            string tab = tabs[i]; var cell = At(side, Margin + i * wide, TabsY, wide, Finger); places["playtab" + i] = cell; OnTap(Flat(cell, Clear), () => ShowTab(tab));
+            var r = At(cell, 4, 24, wide - 8, 100); var plate = Flat(r, Color.white).Cut(CornerS); var sign = Sign(At(r, (wide - 8 - IconS) / 2, 16, IconS, IconS), TabSigns.GetValueOrDefault(tab, "supporter"), Ink); if (tab == "Skills") sign.part = Star;
+            var word = Word(At(r, 0, 56, wide - 8, 36), tab, Into(tab, TextNote, (wide - 24)), Ink, TextAnchor.MiddleCenter, true, false); var bar = Flat(At(r, (wide - 8) / 2 - 46, 92, 92, 4), Fire);
             lamps.Add(new Lamp { plate = plate, word = word, bar = bar, sign = sign, on = () => playTab == tab });
-            YardList(side, tab, acts.FindAll(a => a.tab == tab), k, plain ? "Everyone" : k.hero);
+            YardList(side, tab, acts.FindAll(a => a.tab == tab), k, board);
         }
         ShowTab(playTab);
 
@@ -86,16 +149,18 @@ public partial class Hud
             ("playslow", SpeedWord(), () => Playground.Speed = Playground.Speed > .9f ? .5f : Playground.Speed > .4f ? .25f : 1, () => Playground.Speed < .9f, SpeedWord),
             ("playrepeat", "Repeat", () => Playground.Repeat = !Playground.Repeat, () => Playground.Repeat, null)
         };
-        if (!plain) keys.Add(("playalone", "By herself", () => Playground.Alone = !Playground.Alone, () => Playground.Alone, null));
-        keys.Add(("playreset", "Reset", () => { Fx.Paused = false; playPicked = null; Playground.Reset(); }, null, null));
-        float w = Across / keys.Count; Flat(At(side, Margin, FootY + 4, Across, 2), Hair);
+        if (!plain) keys.Add(("playalone", "Auto fight", () => Playground.Alone = !Playground.Alone, () => Playground.Alone, null));
+        keys.Add(("playreset", "Reset", () => { Fx.Paused = false; playPicked = null; Untip(); Playground.Reset(); }, null, null));
+        float w = Across / keys.Count; Flat(At(side, Margin, footY + 4, Across, 2), Hair);
         for (int i = 0; i < keys.Count; i++)
         {
-            var (name, text, act, on, says) = keys[i]; var cell = At(side, Margin + i * w, FootY, w, Finger); places[name] = cell; OnTap(Flat(cell, Clear), act);
+            var (name, text, act, on, says) = keys[i]; var cell = At(side, Margin + i * w, footY, w, Finger); places[name] = cell; OnTap(Flat(cell, Clear), act);
             var r = At(cell, 4, 44, w - 8, 68); var plate = Flat(r, Plate).Capsule(34); var bar = Flat(At(r, (w - 8) / 2 - 40, 60, 80, 4), Fire); bar.enabled = false;
-            var word = Word(At(r, 0, 0, w - 8, 66), text, (int)Mathf.Min(25, 25 * (w - 24) / Wide(text, 25)), Ink, TextAnchor.MiddleCenter, true, false);
+            var word = Word(At(r, 0, 0, w - 8, 66), text, Into(text, TextNote, (w - 24)), Ink, TextAnchor.MiddleCenter, true, false);
             lamps.Add(new Lamp { plate = plate, bar = bar, word = word, on = on, says = says });
         }
+        // Over the board: what is pressed beside an open list closes it, and the list of the heroes.
+        Who_(side, plain);
         static string SpeedWord() => Playground.Speed > .9f ? "Speed 1x" : Playground.Speed > .4f ? "Speed 1/2" : "Speed 1/4";
     }
 
@@ -111,37 +176,78 @@ public partial class Hud
     /// <summary>The list of one tab. Longer than the board it is pushed; a row that is cut at the lower edge shows that it goes on.</summary>
     void YardList(RectTransform side, string tab, List<Playground.Act> acts, Kit k, string board)
     {
-        const float high = FootY - RowsY; var view = At(side, 0, RowsY, PanelW, high); Flat(view, Clear).raycastTarget = true; view.gameObject.AddComponent<RectMask2D>(); var list = At(view, 0, 0, PanelW, high); float y = 0; string head = null;
+        float high = panelH - Finger - RowsY; var view = At(side, 0, RowsY, PanelW, high); Flat(view, Clear).raycastTarget = true; view.gameObject.AddComponent<RectMask2D>(); var list = At(view, 0, 0, PanelW, high); float y = 0; string head = null;
         foreach (var a in acts)
         {
-            if (a.head != head && (head = a.head) != null) { Word(At(list, 20, y + 4, Across, 32), head, 25, Ink, thick: true, dark: false); Flat(At(list, 20, y + 38, PanelW - 40, 2), Hair); Flat(At(list, 20, y + 36, 40, 5), Fire); y += HeadH; }
+            if (a.head != head && (head = a.head) != null) { Word(At(list, 20, y + 4, Across, 32), head, TextNote, Ink, thick: true, dark: false); Flat(At(list, 20, y + 38, PanelW - 40, 2), Hair); Flat(At(list, 20, y + 36, 40, 5), Fire); y += HeadH; }
             y += MoveRow(list, y, a, k, board);
         }
         list.sizeDelta = new Vector2(PanelW, Mathf.Max(high, y)); var push = view.gameObject.AddComponent<ScrollRect>(); push.content = list; push.viewport = view; push.horizontal = false; push.scrollSensitivity = 40; push.movementType = ScrollRect.MovementType.Clamped; Thumb(push, PanelW - 9, 6, Lead); lists_.Add((tab, view, push));
     }
 
-    /// <summary>A skill of Evamor, whichever of her forms has it; null for everything else.</summary>
-    static (Kit kit, Skill skill)? Spirit_(Kit k, Playground.Act a) { if (Forms_(k) is { } forms) foreach (var (_, kit) in forms) foreach (var s in Told(kit)) if (s.name == a.name) return (kit, s); return null; }
+    /// <summary>The skill behind a row, with the kit that has it (Evamor's forms have their own); null: the row is a move.</summary>
+    static (Kit kit, Skill skill)? Skill_(Kit k, Playground.Act a)
+    {
+        if (a.skill >= 0) return (k, k.skills[a.skill]);
+        if (Forms_(k) is { } forms) { foreach (var (_, kit) in forms) foreach (var s in Told(kit)) if (s.name == a.name) return (kit, s); }
+        else foreach (var s in Told(k)) if (s.name == a.name) return (k, s);
+        return null;
+    }
 
-    /// <summary>One move or skill: its picture, its name, its line and the play button.</summary>
+    static float Width_(Playground.Act a, Kit k) => Skill_(k, a) != null ? SkillW : LineW;
+    /// <summary>How high the row of this move is: a third row of its line makes it higher.</summary>
+    float MoveHigh(Playground.Act a, Kit k, string board) => RowH + Mathf.Max(0, RowsOf(Line(board, a.Label.Replace('\n', ' ')), Sized(TextNote), Width_(a, k)) - 2) * Sized(TextNote) * 1.24f;
+
+    /// <summary>One move or skill: its picture, its name, its line and the play button; under the button of a skill its number.</summary>
     float MoveRow(RectTransform list, float y, Playground.Act a, Kit k, string board)
     {
-        string name = a.Label.Replace('\n', ' '), line = Line(board, name); const int size = 23; int rows = RowsOf(line, Sized(size)); if (line == "" || rows > 3) mute.Add($"{board}/{name}");          // counted with the size the letters really have
-        float step = Sized(size) * 1.24f, high = RowH + Mathf.Max(0, rows - 2) * step;          // a third row makes the row higher
-        var r = At(list, 0, y, PanelW, high); places["act:" + a.name] = r; Flat(At(r, Margin, 4, Across, high - 8), Color.white).Round(20); var bar = Flat(At(r, Margin + 6, 24, 6, high - 48), Fire).Capsule(3); bar.enabled = false; var lamp = new Lamp { bar = bar, can = a.can, on = () => playPicked == a.name, runs = () => playPicked == a.name && (Playground.Busy || a.on()) };
-        var tile = At(r, 28, (high - 92) / 2, 92, 92);
-        if (Spirit_(k, a) is { } own) lamp.picture = SpiritTile(tile, 92, own.kit, own.skill, 10);
+        var skill = Skill_(k, a); string name = a.Label.Replace('\n', ' '), line = Line(board, name); const int size = TextNote; float width = Width_(a, k); int rows = RowsOf(line, Sized(size), width); if (line == "" || rows > 3) mute.Add($"{board}/{name}");          // counted with the size the letters really have
+        float step = Sized(size) * 1.24f, high = MoveHigh(a, k, board);
+        var r = At(list, 0, y, PanelW, high); Flat(At(r, Margin, 4, Across, high - 8), Color.white).Round(CornerM); var bar = Flat(At(r, Margin + 6, 24, 6, high - 48), Fire).Capsule(3); bar.enabled = false; var lamp = new Lamp { bar = bar, can = a.can, on = () => playPicked == a.name, runs = () => playPicked == a.name && (Playground.Busy || a.on()) };
+        var tile = At(r, 24, (high - 88) / 2, 88, 88);
+        if (skill is { } own && Forms_(k) != null) lamp.picture = SpiritTile(tile, 88, own.kit, own.skill, 10);
         else if (a.skill >= 0) { var s = k.skills[a.skill]; lamp.picture = Draw(tile, null, new Rect(0, 0, 1, 1), Color.white).Cut(10); Late("play", lamp.picture, k, "skill" + a.skill, () => OldSkill(s, 1)); }
-        else { Flat(tile, Ink).Cut(10); string sign = MoveSigns.GetValueOrDefault(a.name, "fist"); var mark = Sign(At(tile, 17, 17, 58, 58), sign == "star" ? "supporter" : sign, White); if (sign == "star") mark.part = Star; }
-        float top = 4 + (high - 8 - 36 - rows * step) / 2; Word(At(r, 138, top, LineW, 34), name, (int)Mathf.Min(29, 29 * LineW / Wide(name, 29)), Ink, thick: true, dark: false);
-        if (line != "") Word(At(r, 138, top + 37, LineW + 2, rows * step), line, size, Lead, TextAnchor.UpperLeft, dark: false, wrap: true);
-        var disc = At(r, PanelW - 96, (high - 68) / 2, 68, 68); lamp.disc = Flat(disc, Ink).Capsule(34); Sign(At(disc, 18, 16, 35, 35), "play", White); lamps.Add(lamp);
-        var tap = Flat(At(r, Margin, 0, Across, high), Clear); OnTap(tap, () => { playPicked = a.name; a.run?.Invoke(); }); tap.GetComponent<Tap>().late = true;          // late: the list is pushed with the same finger
+        else { Flat(tile, Ink).Cut(10); string sign = MoveSigns.GetValueOrDefault(a.name, "fist"); var mark = Sign(At(tile, (88 - IconL) / 2, (88 - IconL) / 2, IconL, IconL), sign == "star" ? "supporter" : sign, White); if (sign == "star") mark.part = Star; }
+        float top = 4 + (high - 8 - 36 - rows * step) / 2; Word(At(r, 124, top, width, 34), name, Into(name, TextNote, width), Ink, thick: true, dark: false);
+        if (line != "") Word(At(r, 124, top + 37, width + 2, rows * step), line, size, Lead, TextAnchor.UpperLeft, dark: false, wrap: true);
+        string number = null; if (skill is { } told_) number = Greater(told_.kit, told_.skill) ? "100" : told_.kit.Cools && told_.skill == told_.kit.Active ? told_.kit.rest.ToString("0.#") : null;
+        float middle = PanelW - Margin - PlayW / 2f, up = number == null ? (high - 68) / 2 : (high - 110) / 2;
+        var disc = At(r, middle - 34, up, 68, 68); lamp.disc = Flat(disc, Ink).Capsule(34); Sign(At(disc, 20, 18, IconS, IconS), "play", White); lamps.Add(lamp);
+        if (number != null)          // what it costs, as the page of the skill writes it: on a dark chip, for which the colours of the words are made
+        {
+            var (own_, s) = skill.Value; var unit = Passage.Lay(Greater(own_, s) ? "[mana:mana]" : "[wait:sec]", own_, 200, TextNote, ruler); float digits = Measure(number, Sized(TextNote)), wide = 10 + digits + 6 + unit.wide + 10;
+            var chip = At(r, Mathf.Min(middle - wide / 2, PanelW - Margin - 6 - wide), up + 72, wide, 38);          // never past the card of the row
+            Flat(chip, Deep).Capsule(19); Word(At(chip, 10, 0, digits + 4, 38), number, TextNote, White, thick: true, dark: false); Say(chip, 10 + digits + 6, (38 - unit.high) / 2, unit);
+        }
+        Action run = () => { playPicked = a.name; Untip(); a.run?.Invoke(); };
+        if (skill is { } full)
+        {
+            var body = At(list, Margin, y, Across - PlayW, high); places["tip:" + a.name] = body; var tap = Flat(body, Clear); OnTap(tap, () => Tip_(a.name, full.kit, full.skill, body)); tap.GetComponent<Tap>().late = true;          // late: the list is pushed with the same finger
+            var key = At(list, PanelW - Margin - PlayW, y, PlayW, high); places["act:" + a.name] = key; var press = Flat(key, Clear); OnTap(press, run); press.GetComponent<Tap>().late = true;
+        }
+        else { var key = At(list, Margin, y, Across, high); places["act:" + a.name] = key; var press = Flat(key, Clear); OnTap(press, run); press.GetComponent<Tap>().late = true; }
         return high;
     }
 
+    // ---------------------------------------------------------------- the whole text of a skill
+
+    Pane skillTip; string tipped;          // tipped: the row whose text is open, null: none
+    void Untip() { if (skillTip != null) { skillTip.at.gameObject.SetActive(false); } tipped = null; }
+    /// <summary>The whole text of a skill beside the board, level with its row; the same row again, or a tap on the text, closes it.</summary>
+    void Tip_(string row, Kit kit, Skill s, RectTransform from)
+    {
+        if (tipped == row) { Untip(); return; }
+        if (skillTip == null) { skillTip = NewPane(play); skillTip.fade.alpha = 1; skillTip.fade.blocksRaycasts = true; var over = Flat(Whole(skillTip.at, "Close"), Clear); over.raycastTarget = true; OnTap(over, Untip); }
+        const float w = Pane.Wide - 2 * Pane.Side; var text = Passage.Lay(s.text, kit, w, TextNote, ruler, flat: true); bool great = Greater(kit, s);
+        var size = skillTip.Say(s.name, Cell(s.icon), great ? Glossary.Burn : Glossary.Event, text, Kind(kit, s)); if (great) { skillTip.sign.part = Star; skillTip.sign.SetVerticesDirty(); }
+        var page = (RectTransform)play; var at = page.InverseTransformPoint(from.TransformPoint(new Vector3(0, from.rect.yMax))); float y = Mathf.Clamp(page.rect.yMax - at.y, EdgeT, Mathf.Max(EdgeT, PageH - EdgeB - size.y));
+        skillTip.at.sizeDelta = size; skillTip.at.anchoredPosition = new Vector2(page.rect.width - Aside - PanelW - Gap4 - size.x, -y); skillTip.at.SetAsLastSibling(); skillTip.at.gameObject.SetActive(true); tipped = row;
+    }
+    /// <summary>Only for checks: the row whose whole text is open, "" for none, and whether that text lies inside the page and clear of the board.</summary>
+    public static (string row, bool inside) PlayTip { get { if (one.tipped == null) return ("", true); var c = new Vector3[4]; one.skillTip.at.GetWorldCorners(c); var p = Rect.MinMaxRect(c[0].x, c[0].y, c[2].x, c[2].y); return (one.tipped, p.xMin >= 0 && p.yMin >= -1 && p.yMax <= Screen.height + 1 && p.xMax <= Area("playpanel").xMin + 1); } }
+
     /// <summary>In how many rows a line stands, broken between words.</summary>
-    int RowsOf(string line, float size) { int rows = line == "" ? 0 : 1; string now = ""; foreach (string word in line.Split(' ')) { string next = now == "" ? word : now + " " + word; if (now != "" && Wide(next, size) > LineW) { rows++; now = word; } else now = next; } return rows; }
+    int RowsOf(string line, float size, float wide) { int rows = line == "" ? 0 : 1; string now = ""; foreach (string word in line.Split(' ')) { string next = now == "" ? word : now + " " + word; if (now != "" && Wide(next, size) > wide) { rows++; now = word; } else now = next; } return rows; }
 
     static Dictionary<string, string> lines; readonly List<string> mute = new();
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Lineless() => lines = null;
@@ -154,7 +260,7 @@ public partial class Hud
     /// <summary>Only for checks: the moves of this board without a line, or with one that has no room.</summary>
     public static string PlayMute => string.Join(", ", one.mute);
 
-    void ShowTab(string tab) { playTab = tab; foreach (var l in lists_) l.view.gameObject.SetActive(l.tab == tab); }
+    void ShowTab(string tab) { if (tab != playTab) Untip(); playTab = tab; foreach (var l in lists_) l.view.gameObject.SetActive(l.tab == tab); }
     /// <summary>Opens the tab with this move and brings its row into sight.</summary>
     public static void PlayTab(string move)
     {

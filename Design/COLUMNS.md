@@ -1,57 +1,45 @@
-# What a column gives
+# Where the heroes stand
 
-Fight lead, 29 December 2026. Code: `Assets/Game/Formation.cs` (the numbers), `Stacks.cs` (`Hero.Holds`, `Standing`), `Hero.cs` (mana). Checks: `places` in the simulator.
+Fight lead 154, 1 January 2027. Code: `Assets/Game/Formation.cs`. Check: `places` in the simulator.
 
-Until now it made no difference where a hero stood. Now every column gives something, as long as somebody living stands in a column before it.
+Owner: "remove drag drop. remove stat boos per position. hello picked now auto take best position / twin count as 2 hero."
 
-| Column | What it gives | Condition |
-|---|---|---|
-| 1, front | 40 defense stacks, shared by everybody who stands there | none |
-| 2, middle | 30 attack stacks for each hero in it | a living hero stands in column 1 |
-| 3, back | 25 % more mana | a living hero stands in column 1 or 2 |
+- **No position gives anything.** The 40 defense stacks of the front, the 30 attack stacks of the middle and the 25 % more mana of the back are gone everywhere.
+- **Nobody is placed by hand.** `Formation.Stand(team)` says where every body of a team stands. It looks only at who is in the team, so the whole team is placed anew when somebody joins or leaves. Nothing about it is saved, and the places of older saves are forgotten.
 
-- It holds during a round only, not in the playground. If the last hero in front falls, those behind lose theirs at once.
-- The stacks count against the same limits as all others (attack at most +100, defense at most +60). Lin already gives herself many, so the columns are worth less to a Lin with full stacks.
-- The front shares its defense. With 40 for each, "everybody in front" was the best answer to everything.
-- Allowed columns are as before: melee in 1 or 2, ranged and support in 2 or 3.
+## The rule
 
-## At most three in a column
+There are three columns, 1 nearest to the enemy, and at most three bodies in each.
 
-Owner, 29 December 2026: "Sllow max 3 per col only".
+1. Whoever fights by hand never stands behind somebody who shoots. Knights go to the front first, then warriors, three at most. Assassins and Mor stand behind them in the middle.
+2. If the team has neither a knight nor a warrior, one of the others who fight by hand stands in front, so that the front is not empty.
+3. Whoever shoots or heals stands at the back. If there are more than three of them, those with the shortest reach step forward to the middle.
+4. If the middle is full, more of those who fight by hand stand in front.
 
-- `Formation.Most`. What the player has chosen comes first, then the usual columns, in the order of the places. Whoever finds a column full stands in the nearest other one that is open to her. Old saved teams are put right by the same rule. The usual team stands 1, 1, 1, 2, 3 now.
-- The columns belong to the place in the team, empty places counted. Before, an empty place moved the columns of all who came after it.
-- When one hero is moved, everybody else keeps the column she stands in.
-- For the page: `Formation.Fits`, `Put`, `Swap`, `Of`.
+The two sisters are two bodies in two places: Mor by the rule for those who fight by hand, Eva by the rule for bows. They follow each other in the row of heroes along the lower edge.
 
-## The two sisters stand apart
+## For the pages
 
-Owner, 29 December 2026: "vermoe special. 2 sister can be put on diff position".
+- `Formation.Stand(team)` gives a list of bodies: place in the team, class, which sister, column, and who stands where in the column. `Formation.Spot(column, index, count, side)` is the point on the ground.
+- `Amounts.Places(job)`: 2 for Evamor, 1 for everybody else. `Progress.Taken`, `Fits`, `Join` and `Leave` count in places. A team has seven (`Amounts.TeamMost`).
+- A saved team that needs more than seven places loses its last other hero; Evamor stays.
 
-- Evamor is still one hero in one place of the team, but Eva and Mor each have a column of their own, chosen separately.
-- Each follows the rule of her weapon: Eva with her swords stands in 1 or 2, Mor with her bow in 2 or 3. As long as the player has not chosen, Eva stands in 2 and Mor in 3.
-- Each takes what the column she stands in gives, also in her true form: the column stays hers when the other sister has fallen.
-- Each counts as one of the three who fit into a column. Six bodies always find a place.
-- In the code the number of the place in the team means Eva and `Formation.Mor` means Mor, in `Of`, `Fits`, `Put`, `Swap`, `Allowed`, `Usual` and `Arena.Stands`. `Hero.Berth` is that number for a body on the field.
-- Saved teams from before have one column for both. Mor keeps it if she may stand there (2 or 3). Eva keeps it if it is 2; where it was 3, she moves to 2. The first change on the team page saves a column for each.
-- Not measured yet: what a front row with Eva is worth against two sisters in the back.
+## What the positions are worth
 
-## What it does to a fight
+Simulator, AUTO, 1 January 2027, without any bonus: chapter 15 at level 15 (32 fights, give or take 15) and the round reached in endless at level 20 (48 fights, give or take .5). The numbers are the columns.
 
-AUTO, chapters 3 to 8 with heroes at the level of the chapter, 64 new fights for each value, start values as in `CHAPTERS.md`. Read each value as give or take 12, the middle as give or take 5.
+| Team | Placed | Chapter 15 | Endless |
+|---|---|---|---|
+| Lin, Severine, Lielle, Nashira, Tansy | 1, 1, 2, 3, 3 (the rule) | 6 % | 11.3 |
+| | 1, 1, 1, 3, 3 | 3 % | 11.4 |
+| | 2, 1, 2, 3, 3 | 12 % | 11.4 |
+| | 1, 1, 2, 2, 3 | 12 % | 10.9 |
+| the same with Reinhart and Isveig | 1, 1, 2, 3, 3, 1, 2 (the rule) | 53 % | 14.8 |
+| | 2, 1, 2, 3, 3, 1, 2 | 56 % | 15.5 |
+| | 1, 1, 1, 3, 3, 2, 2 | 38 % | not finished |
 
-| Columns (four Lins, Celestia) | 3 | 4 | 5 | 6 | 7 | 8 | Middle |
-|---|---|---|---|---|---|---|---|
-| **1, 1, 1, 2, 3 (the usual one now)** | 78 | 61 | 62 | 56 | 56 | 56 | 61 % |
-| 1, 1, 1, 1, 3 (the usual one until now) | 78 | 67 | 77 | 56 | 53 | 50 | 64 % |
-| 1, 1, 2, 2, 3 | 80 | 70 | 70 | 67 | 59 | 64 | 68 % |
-| 2, 2, 2, 2, 3 (nobody in front) | 66 | 52 | 56 | 47 | 52 | 50 | 54 % |
+No difference is larger than chance could make it, so the rule follows sense: whoever can take blows stands in front.
 
-- **An empty front costs about 10 points.** That is certain.
-- **Filling the middle** is worth about 5 points, which may still be chance. It does no harm.
-- Well played (1, 1, 1, 1, 3): 100, 94, 91, 84, 94, 100 %. Never touched: 28, 16, 31, 6, 9, 12 %. So playing well is worth far more than any line-up.
-- The second and the fourth row can no longer be set since the limit below; they show what the columns are worth.
+## Before 1 January 2027
 
-## What did not need a rule
-
-An ultimate that is sent by hand is no better than a tap: the tap already finds the best place. That is a comfort for the player and was left alone.
+From 29 December 2026 the columns gave stacks and mana, and the player chose the column of each hero and of each sister. The numbers and what was measured are in Git: `git show d347bfae:Design/COLUMNS.md`.

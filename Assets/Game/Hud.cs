@@ -13,9 +13,6 @@ public partial class Hud : MonoBehaviour
 
     // The order of Tools/ui.py.
     static readonly string[] Names = "warrior knight assassin mage ranger healer supporter melee range support pause play again heroes back auto snapped skull cracked fist dome step dragon hammer taunt wall fangs vanish hunt ball burn rain arrow leap eye storm light heart aura rebirth spark song inner bless health power guard pace reach lock".Split(' ');
-    static readonly Color White = new(.97f, .98f, 1), Dim = new(.72f, .76f, .82f), Night = new(.03f, .035f, .055f), Clear = new(1, 1, 1, 0), Fire = new(1, .50f, .13f), Gold = new(1, .78f, .36f), Sky = new(.50f, .87f, 1), Ember = new(1, .60f, .06f),
-        Paper = new(.935f, .94f, .95f), Ink = new(.11f, .12f, .15f), Lead = new(.42f, .45f, .50f), Hair = new(.62f, .65f, .70f);
-    static Color A(Color c, float a) => new(c.r, c.g, c.b, a);
 
 
     // ---------------------------------------------------------------- the fight
@@ -40,19 +37,19 @@ public partial class Hud : MonoBehaviour
     void Top()
     {
         // Round, and the way to the next giant: five points on a line.
-        roundAt = At(fight, 64, 34, 120, 76); Word(At(roundAt, 0, 0, 120, 22), "ROUND", 19, Dim, thick: true); round = Number(At(roundAt, 0, 26, 120, 50), "1", White); wayAt = At(fight, 0, 0, 500, 100);
-        var way = At(wayAt, 150, 58, 300, 30); wayLine = Flat(At(way, 14, 13.5f, 204, 3), A(White, .28f)).rectTransform; for (int i = 0; i < 5; i++) { float d = i == 4 ? 34 : 18; nodes[i] = Flat(Box(way, Corner, 14 + i * 51, -15, d, d), White).Round(d / 2); } giant = Sign(Box(way, Corner, 218, -15, 25, 25), "skull", Night);
-        Balance_(); best = Word(At(wayAt, 316, 20, 220, 28), "", 21, Dim);
+        roundAt = At(fight, 64, 34, 120, 76); Word(At(roundAt, 0, 0, 120, 22), "ROUND", TextNote, Dim, thick: true); round = Number(At(roundAt, 0, 26, 120, 50), "1", White); wayAt = At(fight, 0, 0, 500, 100);
+        var way = At(wayAt, 150, 58, 300, 30); wayLine = Flat(At(way, 14, 13.5f, 204, 3), A(White, .28f)).rectTransform; for (int i = 0; i < 5; i++) { float d = i == 4 ? 34 : 18; nodes[i] = Flat(Box(way, Corner, 14 + i * 51, -15, d, d), White).Round(d / 2); } giant = Sign(Box(way, Corner, 218, -15, IconXS, IconXS), "skull", Night);
+        Balance_(); best = Word(At(wayAt, 316, 20, 220, 28), "", TextNote, Dim);
         RectTransform Button(float x, string name, Action act) { var r = Box(fight, Vector2.one, x - 24, -6, 144, 144, Vector2.one); places[name] = r; OnTap(Flat(r, Clear), act); return r; }
         var m = Button(0, "pause", () => Open("pause")); Sign(Box(m, Mid, 0, 0, 58, 58), "pause", White); fightMark = Flat(Box(m, Mid, 30, 26, 18, 18), Fire).Cut(9); fightMark.gameObject.SetActive(false); Flat(Box(fight, Vector2.one, -168, -78, 2, 34), A(White, .35f));
-        var a = Button(-144, "auto", () => SetAuto(!Hero.Auto)); autoGlow = Flat(Box(a, Mid, -40, 0, 42, 42), A(Sky, .75f)).Round(23).Soft(20); autoSign = Sign(Box(a, Mid, -40, 0, 50, 50), "again", White); autoPlay = Sign(Box(a, Mid, -39, 0, 18, 18), "play", White); autoWord = Word(Box(a, Mid, 29, 0, 82, 32), "AUTO", 22, White, TextAnchor.MiddleCenter, true);          // on one line with "x1"; only the arrow turns (owner, 30 December 2026: "fix miss place and not rotate")
+        var a = Button(-144, "auto", () => SetAuto(!Hero.Auto)); autoGlow = Flat(Box(a, Mid, -40, 0, 42, 42), A(Sky, .75f)).Round(23).Soft(20); autoSign = Sign(Box(a, Mid, -40, 0, 50, 50), "again", White); autoPlay = Sign(Box(a, Mid, -39, 0, 18, 18), "play", White); autoWord = Word(Box(a, Mid, 29, 0, 82, 32), "AUTO", TextNote, White, TextAnchor.MiddleCenter, true);          // on one line with "x1"; only the arrow turns (owner, 30 December 2026: "fix miss place and not rotate")
         var s = Button(-288, "speed", () => { Fx.Speed = Fx.Speed >= Speeds.Length ? 1 : (int)Fx.Speed + 1; Saved.Speed = (int)Fx.Speed; }); pace = Number(Box(s, Mid, 0, 0, 64, 32), "x1", White, .5f);
         // The new round, large in the middle for a moment.
         big = Box(fight, Mid, 0, 352 / Size, 900, 190); bigFade = big.gameObject.AddComponent<CanvasGroup>(); Flat(At(big, 0, 20, 450, 150), A(Night, 0)).Far(A(Night, .72f)).free = true; Flat(At(big, 450, 20, 450, 150), A(Night, .72f)).Far(A(Night, 0));
-        Word(At(big, 0, 26, 900, 30), "ROUND", 25, Dim, TextAnchor.MiddleCenter, true); bigRound = Number(At(big, 0, 58, 900, 72), "1", White, .5f); Flat(At(big, 250, 92, 110, 2), A(White, .6f)); Flat(At(big, 540, 92, 110, 2), A(White, .6f)); small = Word(At(big, 0, 136, 900, 30), "", 24, Gold, TextAnchor.MiddleCenter);
+        Word(At(big, 0, 26, 900, 30), "ROUND", TextNote, Dim, TextAnchor.MiddleCenter, true); bigRound = Number(At(big, 0, 58, 900, 72), "1", White, .5f); Flat(At(big, 250, 92, 110, 2), A(White, .6f)); Flat(At(big, 540, 92, 110, 2), A(White, .6f)); small = Word(At(big, 0, 136, 900, 30), "", TextNote, Gold, TextAnchor.MiddleCenter);
         // Who calls the ultimate: her eyes on a dark strip that shoots in from the left.
         call = Box(fight, Vector2.zero, 0, CallLow, 860, 150, Vector2.zero); call.localScale = Vector3.one * CallSize; callFade = call.gameObject.AddComponent<CanvasGroup>(); Flat(At(call, 0, 0, 860, 150), A(Night, .94f)).Far(A(Night, 0)); callFace = Draw(At(call, 0, 3, 390, 144), null, Face(0), Color.white).Far(Clear).Ramp(.60f, 1);
-        Flat(At(call, 0, 0, 860, 3), Fire).Far(A(Fire, 0)); Flat(At(call, 0, 147, 860, 3), Fire).Far(A(Fire, 0)); callName = Word(At(call, 404, 34, 420, 54), "", 48, White, thick: true); callWho = Word(At(call, 406, 90, 400, 30), "", 25, Gold); call.gameObject.SetActive(false);
+        Flat(At(call, 0, 0, 860, 3), Fire).Far(A(Fire, 0)); Flat(At(call, 0, 147, 860, 3), Fire).Far(A(Fire, 0)); callName = Word(At(call, 404, 34, 420, 54), "", TextHead, White, thick: true); callWho = Word(At(call, 406, 90, 400, 30), "", TextNote, Gold); call.gameObject.SetActive(false);
     }
 
     static readonly string[] Speeds = { "x1", "x2", "x3" };          // how fast the player may watch
@@ -63,16 +60,16 @@ public partial class Hud : MonoBehaviour
     public static void Choose(Hero h) { if (h && h.Alive) Hero.One = h; }
 
     /// <summary>The back key: into the menu, out of a page.</summary>
-    public static void Back() { if (!one) return; if (Page == "end") { one.ToHome(); return; } if (Page == "play") { Quit(); return; } if (Page == "scene") { one.SceneBack(); return; } if (one.sheet && Page == "pause") { one.Got(); return; } if (Page == "pause" && one.Skies(false)) return; if (Page == "help") { one.HelpUp(); return; } if (Page == "recruit" && one.RecruitUp()) return; if (Page is "title" or "home") { Background(); return; } Open(Page switch { "hero" => one.Back_Hero, "chapter" => "chapters", "ready" => "chapter", "pause" => "", "play" => "", "raise" or "skill" => "hero", "card" => one.cardFrom, "result" => "chapters", "chapters" or "recruit" or "items" or "shop" or "missions" or "mail" or "heroes" => one.Back_(Page), _ => one.hub }); }
+    public static void Back() { if (!one) return; if (Page == "end") { one.ToHome(); return; } if (Page == "play") { if (!one.Shut()) Quit(); return; } if (Page == "scene") { one.SceneBack(); return; } if (one.sheet && Page == "pause") { one.Got(); return; } if (Page == "pause" && one.Skies(false)) return; if (Page == "help") { one.HelpUp(); return; } if (Page == "recruit" && one.RecruitUp()) return; if (Page is "title" or "home") { Background(); return; } Open(Page switch { "hero" => one.Back_Hero, "chapter" => "chapters", "ready" => "chapter", "pause" => "", "play" => "", "raise" or "skill" => "hero", "card" => one.cardFrom, "result" => "chapters", "chapters" or "recruit" or "items" or "shop" or "missions" or "mail" or "heroes" or "team" => one.Back_(Page), _ => one.hub }); }
 
-    /// <summary>Shows a page: "pause", "heroes" (the team and all heroes; "team" is another name for it), "hero" (one of them), "end" or none.</summary>
+    /// <summary>Shows a page: "pause", "heroes" (all heroes), "team", "hero" (one of them), "end" or none.</summary>
     public static void Open(string what)
     {
-        if (!one) return; var h = one; string was = Page; if (what is "heroes" or "team") { if (h.came.Remove("hero")) h.built = default; } if (what == "home" && Newcomer) { h.hub = "home"; h.came.Clear(); h.chosen = 0; what = "chapter"; } if (what == "team") what = "heroes"; if (what == "help" && was != "help") h.helpFrom = was == "hero" ? "hero" : h.hub; if (what == "home") { h.hub = "home"; h.came.Clear(); } if (what is "pause" or "") { h.hub = "pause"; h.came.Clear(); } if (what != "recruit") { h.pulled = null; h.recruitNote = ""; h.EndDraw(); } if (what is "end" or "result" && was != what || what == "pause" && was is "" or "pause") h.Blur();
-        if (what == "pause") { if (!h.menu) h.Menu(); h.menuSub.text = StoryRun.On ? Said("story.pause", Numbered(StoryRun.Chapter), Mathf.Max(1, Arena.Round), StoryRun.Rounds(StoryRun.Chapter)) : $"Round {Mathf.Max(1, Arena.Round)}"; h.Skies(false); h.showSky(); h.PauseNow(); h.Fresh_(); } if (what == "title") h.Title(); if (what == "home") h.Home(); if (what == "chapters") h.ChapterList(); if (what == "chapter") h.ChapterPage(); if (what == "ready") h.ReadyPage(); if (what == "news") h.News(); if (what == "settings") h.Settings(); if (what == "legend") h.Legend(); if (what == "heroes") h.Gallery(); if (what == "hero") h.Book(); if (what == "help") h.Help(); if (what == "play") h.Yard(); if (what == "end" && !h.end) h.End(); if (what == "recruit") h.RecruitPage(); if (what == "items") h.ItemsPage(); if (what == "shop") h.ShopPage(); if (what == "missions") h.MissionsPage(); if (what == "mail") h.MailPage(); if (what == "raise") h.RaisePage(); if (what == "skill") h.SkillPage(); if (what == "card") h.CardPage(); if (what == "scene") h.ScenePage(); if (what == "result") h.ResultPage();
+        if (!one) return; var h = one; string was = Page; if (what is "heroes" or "team") { if (h.came.Remove("hero")) h.built = default; } if (what == "home" && Newcomer) { h.hub = "home"; h.came.Clear(); h.chosen = 0; what = "chapter"; } if (what == "help" && was != "help") h.helpFrom = was == "hero" ? "hero" : h.hub; if (what == "home") { h.hub = "home"; h.came.Clear(); } if (what is "pause" or "") { h.hub = "pause"; h.came.Clear(); } if (what != "recruit") { h.pulled = null; h.recruitNote = ""; h.EndDraw(); } if (what is "end" or "result" && was != what || what == "pause" && was is "" or "pause") h.Blur();
+        if (what == "pause") { if (!h.menu) h.Menu(); h.menuSub.text = StoryRun.On ? Said("story.pause", Numbered(StoryRun.Chapter), Mathf.Max(1, Arena.Round), StoryRun.Rounds(StoryRun.Chapter)) : $"Round {Mathf.Max(1, Arena.Round)}"; h.Skies(false); h.showSky(); h.PauseNow(); h.Fresh_(); } if (what == "title") h.Title(); if (what == "home") h.Home(); if (what == "chapters") h.ChapterList(); if (what == "chapter") h.ChapterPage(); if (what == "ready") h.ReadyPage(); if (what == "news") h.News(); if (what == "settings") h.Settings(); if (what == "legend") h.Legend(); if (what == "heroes") h.Gallery(); if (what == "team") h.TeamPage(); if (what == "hero") h.Book(); if (what == "help") h.Help(); if (what == "play") h.Yard(); if (what == "end" && !h.end) h.End(); if (what == "recruit") h.RecruitPage(); if (what == "items") h.ItemsPage(); if (what == "shop") h.ShopPage(); if (what == "missions") h.MissionsPage(); if (what == "mail") h.MailPage(); if (what == "raise") h.RaisePage(); if (what == "skill") h.SkillPage(); if (what == "card") h.CardPage(); if (what == "scene") h.ScenePage(); if (what == "result") h.ResultPage();
         h.Show(what);
         if (what == "heroes") h.places["back"] = h.galleryBack; if (what == "hero") h.places["back"] = h.bookBack; if (what == "help") h.places["back"] = h.helpBack; if (what == "settings") h.places["back"] = h.settingsBack; if (what == "legend") h.places["back"] = h.places["legendback"];
-        Fx.Paused = what is "title" or "home" or "chapters" or "chapter" or "ready" or "pause" or "settings" or "legend" or "news" or "heroes" or "hero" or "help" or "recruit" or "items" or "shop" or "missions" or "mail" or "raise" or "skill" or "card" or "scene" or "result"; if (what == "") h.fight.parent.gameObject.SetActive(true);
+        Fx.Paused = what is "title" or "home" or "chapters" or "chapter" or "ready" or "pause" or "settings" or "legend" or "news" or "heroes" or "team" or "hero" or "help" or "recruit" or "items" or "shop" or "missions" or "mail" or "raise" or "skill" or "card" or "scene" or "result"; if (what == "") h.fight.parent.gameObject.SetActive(true);
     }
 
     /// <summary>One small picture of the fight, made soft; it lies behind the pages.</summary>
@@ -95,13 +92,13 @@ public partial class Hud : MonoBehaviour
     void Update()
     {
         if (Hero.Team.Count == 0) return; if (blocks.Count == 0) Blocks(); if (!met) { met = true; FrameLog.Begin(); Greet(); } if (Playground.On && open == "") Open("play");          // every start of the playground loads the scene anew
-        float dt = Time.unscaledDeltaTime, beat = .5f + .5f * Mathf.Sin(Time.unscaledTime * 6); var lead = Hero.One; if (!lead) return; if (stage) { if (gallery && gallery.gameObject.activeSelf) Glide(dt); else EndStage(); }
+        float dt = Time.unscaledDeltaTime, beat = .5f + .5f * Mathf.Sin(Time.unscaledTime * 6); var lead = Hero.One; if (!lead) return; if (stage) { if (screens.TryGetValue("team", out var team_) && team_.gameObject.activeSelf) Glide(dt); else EndStage(); }
         if (fight.gameObject.activeInHierarchy)
         {
             int now = Mathf.Max(1, Arena.Round), step = (now - 1) % 5; Count(round, now); Weigh(dt); Rounds_(now); autoSign.color = autoPlay.color = autoWord.color = Hero.Auto ? White : A(White, .5f); autoGlow.enabled = Hero.Auto; if (Hero.Auto) autoSign.rectTransform.Rotate(0, 0, -180 * Time.unscaledDeltaTime); pace.Text = Speeds[Mathf.Clamp((int)Fx.Speed, 1, Speeds.Length) - 1]; pace.color = Fx.Speed > 1 ? Sky : A(White, .6f);
             for (int i = 0; i < 5; i++) nodes[i].color = i < step ? A(White, .75f) : i == step ? Color.Lerp(Fire, Gold, beat) : i == 4 ? A(Dim, .8f) : A(White, .28f);
             Fit_Row(); float fit = Mathf.Min(tight ? 1 : 1.04f, (fight.rect.width - 32) / row.sizeDelta.x); if (Mathf.Abs(row.localScale.x - fit) > .001f) row.localScale = Vector3.one * fit;       // narrow glass: smaller blocks
-            for (int i = 0; i < blocks.Count; i++) { var b = blocks[i] = Current(blocks[i], i); Live(b, lead && (b.who == lead || b.who.Twin == lead), dt); } Telling(dt); Shader.SetGlobalFloat(TurnId, Time.unscaledTime / Lap % 1);
+            for (int i = 0; i < blocks.Count; i++) { var b = blocks[i] = Current(blocks[i], i); Live(b, b.who == lead, dt); } Telling(dt); Shader.SetGlobalFloat(TurnId, Time.unscaledTime / Lap % 1);
             float since = Time.unscaledTime - Arena.Began; bool say = Arena.Round > 0 && since < 1.8f; if (big.gameObject.activeSelf != say) big.gameObject.SetActive(say);
             if (say) { Count(bigRound, Arena.Round); bigFade.alpha = Mathf.Min(since * 6, 1) * Mathf.Min(1, (1.8f - since) * 4); Headline(); big.localScale = new Vector3(1 + .25f * Mathf.Pow(1 - Mathf.Min(1, since * 5), 2), 1, 1); }
             Call(); Says(dt);
@@ -159,7 +156,7 @@ public partial class Hud : MonoBehaviour
         var r = Box(over, Vector2.zero, 0, 0, 100, 12); var b = new Bar { at = r, fade = r.gameObject.AddComponent<CanvasGroup>(), trough = Flat(At(r, -1.5f, -1.5f, 103, 15), A(Night, .85f)) }; b.late = Flat(At(r, 0, 0, 100, 12), White); b.life = Flat(At(r, 0, 0, 100, 12), White); b.toll = Segments(r, 0, 0, 100, 12); b.sheen = Sheened(r, 0, 0, 100, 12);
         b.mana = Shaded(Flat(At(r, 0, 14, 100, 4), Sky), Manaful); b.bond = Bond.Lay(r, 0, 0, 100, 12); b.edge = Flat(At(r, -4, -4, 108, 26), White).Line(2); b.edge.enabled = false;          // the hero the player leads has the white edge of the card
         b.dark = Flat(At(r, -1.5f, 14, 103, 11), A(Night, .85f)); b.crush = Flat(At(r, 0, 15.5f, 100, 8), new Color(1, .30f, .75f)); b.dark.enabled = b.crush.enabled = false;          // a crushing blow on its way; magenta stands for nothing else
-        b.disc = Flat(At(r, -42, -12, 36, 36), A(Night, .82f)).Round(18); b.sign = Sign(At(r, -37, -7, 26, 26), "warrior", White);          // enemies: the class
+        b.disc = Flat(At(r, -42, -12, 36, 36), A(Night, .82f)).Round(CornerM); b.sign = Sign(At(r, -37, -7, IconXS, IconXS), "warrior", White);          // enemies: the class
         b.ward = Warded(r, 0, -8, 100, 4.5f);          // between the health and the signs over it
         // Crowd control: a white bar of its own above the health, clearly shorter and thinner than that, a star at its end. The dark ground keeps it readable on snow and before fire.
         var c = At(r, 0, -11, 66, 4); b.held = c.gameObject.AddComponent<CanvasGroup>(); Flat(At(c, -2, -2, 70, 8), A(Night, .92f)); b.stun = Flat(At(c, 0, 0, 66, 4), Color.white); Flat(At(c, 69, -13, 22, 22), A(Night, .92f)).Round(11); Draw(At(c, 71.5f, -10.5f, 17, 16.5f), icons, Star, Texts.Dazed); b.signs = Signs(At(r, 0, Low, 170, 32), 32, 5); b.signs.more = false; bars.Add(b); return b;
@@ -177,7 +174,7 @@ public partial class Hud : MonoBehaviour
             float v = f.Health / f.maxHealth;
             if (b == null)
             {
-                b = idle ?? NewBar(); b.who = f; if (big_ && !b.name) b.name = Word(At(b.at, -100, -44, 300, 26), "", 17, White, TextAnchor.MiddleCenter, true); if (b.name) { b.name.enabled = big_; if (big_) b.name.text = GiantName; } b.late.Fill = v; b.toll.Clear(); b.sheen.Clear(); b.ward.Clear(); b.fade.alpha = b.held.alpha = 0; b.held.gameObject.SetActive(false); b.mana.enabled = h; b.edge.enabled = false; b.sign.enabled = b.disc.enabled = role; if (role) { b.sign.part = Cell(Names[(int)((Foe)f).job]); b.sign.SetVerticesDirty(); }
+                b = idle ?? NewBar(); b.who = f; if (big_ && !b.name) b.name = Word(At(b.at, -100, -44, 300, 26), "", TextNote, White, TextAnchor.MiddleCenter, true); if (b.name) { b.name.enabled = big_; if (big_) b.name.text = GiantName; } b.late.Fill = v; b.toll.Clear(); b.sheen.Clear(); b.ward.Clear(); b.fade.alpha = b.held.alpha = 0; b.held.gameObject.SetActive(false); b.mana.enabled = h; b.edge.enabled = false; b.sign.enabled = b.disc.enabled = role; if (role) { b.sign.part = Cell(Names[(int)((Foe)f).job]); b.sign.SetVerticesDirty(); }
                 Shaded(b.life, h ? Healthy : Hostile);          // a deep red, so that the orange of a burn stands out
                 b.at.gameObject.SetActive(true);
             }
@@ -196,7 +193,7 @@ public partial class Hud : MonoBehaviour
     /// <summary>Only for checks: shares of the bar over the head, or of the block below, as they are drawn. -1: not drawn.</summary>
     public static (float burn, float life, float stun) Drawn(Fighter f, bool below = false)
     {
-        if (below) { foreach (var b in one.blocks) foreach (var p in b.parts) if (p.who == f) return (p.toll.fire.Wide, p.life.Fill, -1); }
+        if (below) { foreach (var b in one.blocks) if (b.who == f) return (b.part.toll.fire.Wide, b.part.life.Fill, -1); }
         else foreach (var b in one.bars) if (b.who == f) return (b.toll.fire.Wide, b.life.Fill, b.held.gameObject.activeSelf ? b.stun.Fill : -1);
         return (0, -1, -1);
     }

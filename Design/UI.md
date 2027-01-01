@@ -1,5 +1,45 @@
 # The whole interface
 
+## One interface scale (owner, 1 January 2027): a lasting rule, it beats every size below
+
+Owner: "add rule for project global font. ui icon size, button size, blah blah blah. improve ui consistency", with "reduce + fontsize" on a picture of the home menu.
+
+Every screen takes these from `Assets/Game/HudScale.cs` and from nowhere else. A new need is added there first, and here. `python -I Tools/ui_scale.py` finds text sizes, fonts and shadows written as numbers.
+
+Sizes are units of the sheet: 1 unit is 0.8 points of 1080. No letters are drawn below 30 units (24 points).
+
+**Font.** Roboto Medium for reading, Roboto Bold for names, heads, buttons and numbers. No other font. Letters are made by `Word` only.
+
+| Text role | Units | For |
+|---|---|---|
+| `TextNote` | 30 | counts, times, levels, small labels |
+| `TextBody` | 32 | descriptions, explanations, second lines |
+| `TextRow` | 38 | names of rows and tiles, words on buttons |
+| `TextHead` | 44 | names of pages, heads of panels, heroes' names |
+| `TextTitle` | 54 | the one larger title; the chosen way of the home menu |
+| `TextGreat` | 64 | the large number or name a page is about |
+| `TextHuge` | 84 | Victory, Defeat, Paused |
+| `TextLogo` | 112 | the name of the game on the title page |
+
+Words that must stand in a width use `Into(words, role, width)`: the role's size, smaller only where they would not fit.
+
+**Icons:** `IconXS` 26 (marks inside the fight), `IconS` 32 (beside words), `IconM` 44 (in a button, pill or wallet), `IconL` 52 (a sign that is a button by itself), `IconXL` 64 (on a tile).
+
+**Buttons:** the main button `MainW` x `MainH` 450 x 120 and `SmallW` x `SmallH` 290 x 84; Back 128 x 80; head pills 128 x 72, wallet 212 x 72; home menu rings `RingChosen` 124 and `Ring` 100. What the finger can hit is `Finger` (132 points) or `RowOf` (108 points, a row). Only the home menu uses `Close` (`TouchClose`, 120 points, 48 dp without spare), so that it can stand tighter.
+
+**Spacing:** `Gap1` to `Gap4`: 8, 16, 24, 32. **Corners:** `CornerS` 12, `CornerM` 18, `CornerL` 26. **Colours:** the named ones in `HudScale.cs`; `Shade` under tiles and buttons. A hero's own colours stay with the hero.
+
+What is not in the scale: where things stand on a page, and the sizes of pictures and cards, which are laid out page by page ("Every size by its worth").
+
+## The heroes, the team, one hero (owner, 1 January 2027): counts before what is older about these three pages
+
+The owner gave pictures of another game for the layout only. Art, icons, colours and words are ours, no chevrons, no card art is repainted. Pictures: `D:/AnimeArt/HeroGacha/work/owner-feedback-2027-01-01/`.
+
+- **Heroes** (`Gallery`): all heroes as tall cards in a grid, standing still. On a card: the class tile at the upper left, the level large at the lower left, the name at the lower right, on a band of the hero's colour; a star for who is in the team. A column of filters at the left, all heroes first (the people sign, as there is no written word for it). Sorting and the team with its count at the upper right.
+- **Team** (`TeamPage`): the field at the left with the team as it will stand, the faces of all heroes at the right. A tap on a face puts the hero in or takes them out, a tap on a figure takes them out. Nothing is dragged and no place is chosen (`Formation.Stand`). Where heroes are picked as faces, they stay faces.
+- **A small head** is always cut from the fight sheet (`Head`), so that every head fills its square alike.
+- **One hero** (`Book`): Back and title, the faces of the heroes in a rail, beside it the list "Skills" and "Story" with the chosen one on a dark pill, the whole card in the middle on light paper with the three expressions at its foot, one dark panel at the right with name, class, level, numbers as a plain table, skills and "Level up". This replaces "48 % of the glass, cut at the foot" for this page.
+
 ## Shapes and motion (29 December 2026; counts before everything older in this file)
 
 The owner: "Not all stuff need to be sharp border box check all uu" and "Make the ui more alive. Onlick, bg motion stuff...". This replaces the straight cut corners of 27 December.
@@ -114,6 +154,14 @@ Owner, 28 December 2026: "still shit maybe detail list with play button like epi
 - What is the same for all heroes when they are hit stays on the board Everyone (owner, the same day: "A blank model or base model can be use for common stuff"); a hero's Defense has only her own reactions under "Reactions".
 - The tab and the heading of a move come from `Playground.cs` (fight lead, `f29ec660`), its line from `Assets/Game/Resources/playground.txt`, a copy of the writer's table.
 - A thin mark at the right edge shows how long a list is (`Hud.Thumb`).
+
+**Changed on 1 January 2027 (owner: "less height for this is okay", "skill should also show basic info. on press show tool tips", "show her card instead. or better show dropdown or combo box but in better position", "dummies also dropdown or combo box", "wording need to be more general"). This counts before what is above.**
+
+- The panel is only as high as the first tab needs (four rows at the least), not the whole page.
+- The head of the panel is the hero who is tried, as a card with name and class. Pressed, the list of all heroes and the plain model drops over the panel. The row of faces across the top is gone.
+- The dummies are two drop-down buttons at the top beside Back: which of them stand there, and whether they stand still or fight back.
+- A skill row shows its number under the play button (waiting time in seconds, or 100 mana for an ultimate; a passive has none). Only the play button plays it; a tap anywhere else on the row opens the whole text of the skill beside the panel, and a second tap or a tap on the text closes it. A move row still plays wherever it is tapped.
+- Words on keys and headings fit any hero: "Auto fight" (was "By herself"), "Targeting" (was "Her own way").
 
 ## The skill page
 
