@@ -1,0 +1,142 @@
+# Model 152: Solenne
+
+The owner's sheet and card: `D:/AnimeArt/HeroGacha/work/mage-owner-2027-01-01/`. Scripts: `Tools/make_solenne.py` (the build), `Tools/solenne_shape.py` (what was measured), `Tools/solenne_parts.py` (the parts). Work folder with pictures and helpers: `D:/AnimeArt/HeroGacha/work/model-152-solenne/`.
+
+- Measured from the sheet: one pixel is .00225 m of the fight body, she is 6.5 heads high, and her arms are a tenth shorter than those of the common body.
+- The first version of the three scripts is written.
+- The hero shader of the game draws no cloth that can be seen through. The sleeves are therefore closed cloth whose colour runs into that of the skin where the arm lies behind them.
+- The parts were drawn and compared with the sheet in plain Python (`mock/mock.py` in the work folder, last picture `mock/h-all.jpg`, head `mock/h-head.jpg`, camera of the game `mock/g-game30.jpg`). This preview has no real face, hands or light of the game. After it, the ends of the long hair, the crown, the fringe, the edge of the sleeves, the belt, the folds of the skirt and the heel straps were done again.
+- Numbers of the preview: 140,362 triangles grown and 78,434 in the fight for her own parts, no open edges, about 532 bones.
+- Her eyes and her mouth have entries in `Tools/paint_eyes.py` and `Tools/paint_face.py`. `Assets/Game/Cloth.cs` now also treats an open skirt with 22 chains as parted. `Tools/compile.sh` reports no error with it. No other hero has 22 chains: Angel 10, Nashira 10, Mor 10, Eva 10, Lin 10, Isveig 5, Lielle 24, Reinhart 18, Severine 4, Suyin 30, Tansy 24.
+- The right view of the sheet shows the skirt open over her right leg too, but the front view and the task show one opening, over her left leg. The model follows the front view.
+- After the lead's seven points the hair was made anew: one broad lock on each side of the face, braids behind the ears, a smooth long sheet, separate curls at the ends. `Assets/Game/NightHands.cs` now also knows Solenne, by the bone `Hair_knot0_0`, which only she has.
+- `origin/main` (version 1.51) was merged on 1 January 2027. In the conflict in `Assets/Reinhart` the version of our branch was kept.
+- The renderer and the game draw a thick dark outline round every thin piece. Fine lines are therefore painted now, in `Tools/solenne_paint.py`: the folds of the dress, the engraving, the strands of the hair and the braids. `palette.png` is 2048 wide for that reason. Its lower left corner holds the plain colours, and a table at the top of the script says where everything else lies.
+- The builds c to g ran in Blender. Changed after looking at each of them: smaller and calmer eyes below the fringe, a small smile, free ears, painted braids in the place of a tangle of strands, a lower heel, a broken band of light as on the sheet in the place of the straight one of the shader, and a flower that stays white.
+- First movement check with build f in the simulator, with the moves of Nashira: hair, skirt and sleeves swing well in idle, run and attack, and no leg comes through the dress in these pictures.
+- The builds i to q followed the lead's second list. Each side of the face now has one surface of hair that ends in three pointed locks, the cheek is free from the side, and single slim locks lie over the fringe. The two front braids come forward over the collarbones. Broad strands reach out beyond the upper arms. The hem is wider and waves, and the painted folds are long wedges that begin as a point and reach the hem. The edge of the sleeves runs in waves.
+- In the run the simulator showed her bare hip up to the belt when the skirt swung back. The short white cloth under the skirt therefore now covers both hips and leaves free only the place where the sheet shows skin in the opening.
+- Build q was refused, because the game camera looked into the neckline. The builds r to v followed.
+- Build v was installed first. The lead asked for one more round on hair and face, and the builds w to za followed.
+- Build za is installed in `Assets/Solenne/`. The `.meta` files are still missing, because Unity has to write them.
+
+## What changed from build v to build za
+
+- **Crown.** The even lines and the two dark smudges beside the parting are gone. The parting is clear, and on each side three broad strands of unequal width curve from it towards the braid, only a little darker than the rest.
+- **Fringe and side locks.** Two soft bows run from the parting over the fringe. The side lock ends in three points of clearly different length, the longest at the jaw, and the cheek stays free.
+- **Long hair.** From the side the main body grows narrower towards the waist, and separate curls leave it and end at different heights. From behind there are 14 strands in the place of 18, and those in the middle are broader. The thin strands from the crown braid bend smoothly, the small hook on her left side is gone, and flicked ends stand out beside the arms.
+- **Eyes.** The whites are narrower and the line of the upper lashes is lighter.
+- **Choker.** It is higher and carries the engraving of the belt.
+- **Opening of the skirt (not asked for).** In idle and in the attacks the bent front leg spread the opening up to her hip, in build v as well. In `Assets/Game/Cloth.cs`, `Swing` now draws the two front edges together in the two upper rows. It asks for `drapes`, so it counts for Solenne's skirt alone. Her hip is covered now.
+- `Tools/sim/run.sh` does not build by itself. After a change in `Assets/Game` it needs `run.sh build` first, or it shows the old code.
+
+## Scores of build za, by eye against the sheet
+
+| Piece | Score | What is still different |
+|---|---|---|
+| Face, eyes, smile | 88 | In profile the lashes stand as two small dark tufts, and the nose is flatter than drawn. |
+| Fringe and side locks | 89 | The outlines between the locks are thicker than drawn, and the outer pieces are rounder. |
+| Crown, crown braid, knot | 90 | The strands are fainter than on the sheet. |
+| Front braids | 88 | They lie before the shoulder from the left side too, where the sheet shows none. |
+| Long hair from behind | 88 | The strands begin lower than on the sheet, and the pink is darker in the shade. |
+| Long hair from the side | 87 | The curls are separate, but the lowest third is still crowded, because the thick outline of the game darkens the gaps. |
+| Long hair from the front | 86 | It is still a little thinner beside the upper arms, and less pink can be seen there. |
+| Flower | 91 | From the front it turns further to the side. |
+| Choker, straps, pendant, rosettes | 87 | The engraving is faint, and the pendant is simpler. |
+| Top of the dress | 87 | The V ends higher than on the sheet, on purpose. |
+| Belt | 92 | The engraving is simpler. |
+| Skirt | 87 | The top of the opening is closed, on purpose. The turned-over corner at the hem is only painted. |
+| Sleeves | 86 | They are not transparent, because the shader cannot draw that. |
+| Bands on arms, wrists and thigh | 90 | No clear difference. |
+| Sandals | 86 | Not touched in this round: from the front the crossings are rounder than drawn. |
+| Legs and feet | 90 | No clear difference. |
+
+The average is 88.3. Build v had 87.6, and the goal of 90 is not reached.
+
+Numbers of build za: 153,512 triangles grown, 83,972 in the fight, no open edges, 511 bones. The outlines cover each other by .90 from the front, .88 from the left, .88 from the right and .91 from behind.
+
+## Checks with build za, without Unity, with the moves of Nashira
+
+- Simulated pictures from the camera of the game: idle, run, both attacks and both falls, to both sides (`za-proof.png`, `za-idlerun.png`). In idle and run no single strand stands up like a horn. In Attack 2 the pink ends fly up behind her for a moment.
+- The opening of the skirt before and after: `za-open.png` (upper row build v) and `za-open4.png`.
+- `coat`: 7 of 12 runs are within the limits, as with build v. In Attack 2 to the right the skirt no longer sinks into the leg (2.4 cm before). For the closed opening the cloth stretches more for a moment: up to 50 % in Attack 2 and up to 79 % in "thrown up", where it was about 25 %.
+- `night` was run with build z, which differs from za only in the painting of the crown: 23 of 54 runs wrong with `BUILD=2` and 43 without it, as before. `attacks 4`: the one known line is wrong. Both ran before the change in `Cloth.cs`, which does not touch hands or attacks.
+- `Tools/compile.sh` reports no error.
+- While she gets up after "thrown away", ends of the long hair pass through her chest for a moment.
+- Not checked: the game itself, her colours in the light of the game, and the grown model in the menus.
+
+## What changed from build q to build v
+
+- **Neckline.** The edge lies on the skin and moves with the weights of the skin below it. The lowest point of the V is 3.6 cm higher than on the sheet. A closed layer of white cloth lies under both pieces of the top, and the skin below the edge is sunk behind it. The reddish shade and the painted line of the collarbone are gone.
+- **Opening of the skirt.** In her stance the skirt swings aside and showed more of the hip than the sheet does. The white cloth under the skirt now closes the top of the opening, about 4 cm, in the resting pose too. This is a small, deliberate difference from the sheet.
+- **Hair.** The fringe rises from the parting without the hard dark arch. Seen from above there are a parting and painted strands that run from it. The side hair begins under the crown braid and ends in five separate curls at different heights.
+- **Sandals.** The straps run straight when seen from the side.
+- **`Assets/Game/Cloth.cs`.** A sheet of cloth now has the mark `drapes`. Only Solenne gets it: her skirt has 22 chains and her sleeves have nine chains of five pieces, and the FBX files of the other heroes contain neither. Her sleeves hang down from a raised arm. In a fall `WrapLegs` lays the skirt round both legs in the place of `FitFallenRobe`.
+- **`Tools/sim/Draw.cs`.** There is a new view `above` (68 degrees), and the option `keep` writes the positions of all points, so that Blender can draw a simulated pose with the look of the game.
+
+## Older: scores of build v, by eye against the sheet
+
+| Piece | Score | What is still different |
+|---|---|---|
+| Face, eyes, smile | 87 | Unchanged: the whites of the eyes reach further out, and the upper lashes are heavier. |
+| Fringe and side locks | 88 | The hard arch is gone. The two soft dark bows of the sheet are only hinted at, and the outlines between the locks are thicker than drawn. |
+| Crown, crown braid, knot | 88 | The parting is there. From above the painted strands lie too evenly, like the ribs of a pumpkin. |
+| Front braids | 88 | They lie before the shoulder from the left side too, where the sheet shows none. |
+| Long hair from behind | 87 | The ends are more even in length, and the pink is darker in the shade. |
+| Long hair from the side | 84 | The curls are separate now, but they lie closer together than on the sheet. One small dark hook is left on her left side. |
+| Long hair from the front | 85 | It is thinner beside the arms than on the sheet. |
+| Flower | 91 | From the front it turns further to the side. |
+| Choker, straps, pendant, rosettes | 86 | The pendant is simpler, and the straps show a light gap beside their outline. |
+| Top of the dress | 87 | The V ends higher than on the sheet, on purpose. |
+| Belt | 92 | The engraving is simpler. |
+| Skirt | 87 | The top of the opening is closed with white cloth, on purpose. The turned-over corner at the hem is only painted. |
+| Sleeves | 86 | They are not transparent, because the shader cannot draw that. |
+| Bands on arms, wrists and thigh | 90 | No clear difference. |
+| Sandals | 86 | Straight from the side. From the front the crossings are rounder, and the band at the ankle is wider. |
+| Legs and feet | 90 | No clear difference. |
+
+Numbers of build v: 156,228 triangles grown, 85,728 in the fight, no open edges, 511 bones. The outlines of the builds r to u cover each other by .90 from the front, .88 from the left, .88 from the right and .91 from behind.
+
+## Older: checks with build v, without Unity, with the moves of Nashira
+
+- The neckline was looked at in 18 simulated pictures from 44 and 68 degrees: idle, both attacks, run and both falls, to both sides (`v-proofchest.png` in the work folder). Below the edge only cloth can be seen in all of them. Whole figures are in `v-proofwhole.png`, and the opening of the skirt before and after is in `v-slit.png`.
+- `coat`: 7 of 12 runs are within the limits, with build q it was 9. In the falls and in "thrown up" the skirt now stretches by 25 % in the place of 90 %, but it sinks up to 8.3 cm into the thick leg shapes of the check. The left or right sleeve sinks up to 9.2 cm into the trunk for a moment in a knock-down (6.7 cm with build q). Attack 2 to the right is as before: 2.4 cm.
+- While she gets up, the tip of one foot comes through the hem, and now and then a spot of skin of a few pixels shows on the thigh.
+- `night` (the hands) gives the same as with build q: 23 of 54 runs wrong with `BUILD=2` and 43 without it. That variable chooses the skills of Nashira.
+- `attacks 4`: one line is wrong, and it is a rule of Nashira, not of the model. `braid` looks for the single braid of Lin and says nothing about Solenne.
+- `Tools/compile.sh` reports no error.
+- Not checked: the game itself, her colours in the light of the game, and the grown model in the menus.
+
+## Older: scores of build q, by eye against the sheet
+
+| Piece | Score | What is still different |
+|---|---|---|
+| Face, eyes, smile | 87 | The whites of the eyes reach further out than on the sheet, and the upper lashes are heavier. |
+| Fringe and side locks | 88 | The dark outline between the locks is thicker than the drawn line. From the side the front edge falls straighter. |
+| Crown, crown braid, knot | 90 | The crown is a little smoother than drawn. |
+| Front braids | 88 | They lie before the shoulder from the left side too, where the sheet shows none. |
+| Long hair from behind | 87 | The ends are more even in length, and the pink is darker in the shade. |
+| Long hair from the side | 78 | The pink ends lie together as one mass instead of large separate curls, and the roots of a few strands show as small dark hooks. |
+| Long hair from the front | 85 | It reaches beyond the arms, but it is thinner there than on the sheet. |
+| Flower | 91 | From the front it turns further to the side. |
+| Choker, straps, pendant, rosettes | 86 | The pendant is made of five simple drops. The straps show a light gap beside their outline. |
+| Top of the dress | 88 | Less shade between the folds. |
+| Belt | 92 | The engraving is simpler. |
+| Skirt | 88 | The turned-over corner at the hem is only painted. |
+| Sleeves | 86 | They are not transparent, because the shader cannot draw that. |
+| Bands on arms, wrists and thigh | 90 | No clear difference. |
+| Sandals | 83 | From the side the straps run in curves, on the sheet in straight lines. |
+| Legs and feet | 90 | No clear difference. |
+
+Numbers of build q: 149,920 triangles grown, 82,716 in the fight, no open edges, 511 bones. The outlines cover each other by .90 from the front, .88 from the left, .88 from the right and .90 from behind.
+
+## Older: checks with build q, without Unity, with the moves of Nashira
+
+- `coat`: 9 of 12 runs are within the limits. Three are not: in Attack 2 to the right the skirt sinks 2.4 cm into a leg at picture 82 (3.2 cm with build i), and in the two knock-downs a sleeve sinks 6.7 cm into the trunk at picture 15 and the skirt stretches by about 90 %. Build i had the same stretch, so the wider hem did not cause it.
+- `skirt`: all 16 runs count as wrong, because this check counts every bare leg outside the cloth. It says nothing about a skirt that is open from the hip.
+- `night` (the hands): 23 of 54 runs are wrong with her body and 38 with Nashira's own. Hands in the face, the usual fault with Nashira's body, do not occur with hers.
+- `attacks 4`: one line is wrong, and it is a rule of Nashira (a star on full night stars weakens: 0), not of the model.
+- `braid` finds no braid on her, because it looks for the single braid of Lin.
+- Pictures in `simq/` of the work folder: idle, run, both attacks, knocked down, thrown away. Hair, skirt and sleeves swing. In falls the skirt swells like a bell, and in idle a sleeve stands off while the arm is raised. Both come from `Cloth.cs`.
+- `Tools/compile.sh` reports no error.
+- Not checked: the game itself, her colours in the light of the game, and the grown model in the menus.
