@@ -61,7 +61,7 @@ def coat(s, w, z, off=0):
         f, b, w_ = trunk_at(z); mid, d, o = (f + b) / 2, (b - f) / 2, .0095 - .0050 * step(.900, .925, z) + off; h = (abs(x) / (w_ + o)) ** (2 / ROUNDED) + (abs(y - mid) / (d + o)) ** (2 / ROUNDED)
         if 0 < h < 1: k = h ** (-ROUNDED / 2); x, y = x * k, mid + (y - mid) * k
     return T(s * x, y + OFFY, z)
-hem_front = lambda w: float(np.interp(w, (0, .14, .28, .42, .56, .69), (.510, .524, .541, .564, .600, .636))); hem_back = lambda w: float(np.interp(w, (.63, .70, .85, 1), (.545, .524, .495, .470)))
+hem_front = lambda w: float(np.interp(w, (0, .14, .28, .42, .56, .69), (.522, .535, .550, .572, .602, .632))); hem_back = lambda w: float(np.interp(w, (.63, .70, .85, 1), (.528, .512, .490, .470)))
 chain_low = lambda w: float(np.interp(w, (0, .25, .5, .75, 1), (.487, .530, .564, .522, .470)))
 WS = np.linspace(.02, .98, SIDECHAINS)
 def chain_no(s, i): return i if s > 0 else 2 * SIDECHAINS - 1 - i          # from the front edge at her left round the back to the front edge at her right

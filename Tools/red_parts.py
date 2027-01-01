@@ -232,7 +232,7 @@ for s in (1, -1):
     piece(s, .63, 1, hem_back, -.0035, 12 if LOW else 22, (True, True))          # the longer piece behind: its front edge shows under the hem of the other
     piece(s, 0, .69, hem_front, .0060, 15 if LOW else 26, (True, False))
     # the lattice sign in the lower front corner
-    def on_sign(x, y, off=0, s=s): z = .541 + y * .85; return coat(s, .075 + x / .30, z + .25 * x, .0062 + off)
+    def on_sign(x, y, off=0, s=s): z = .550 + y * .90; return coat(s, .060 + x / .28, z + .25 * x, .0062 + off)
     for pts in ([(.004, .002), (.004, .034)], [(.013, -.002), (.013, .040)], [(.022, .010), (.022, .034)], [(-.001, .010), (.024, .010)], [(-.003, .021), (.026, .021)], [(.004, .031), (.022, .031)]): ribbon(on_sign, pts, .0013, "gold", coatw(s), up=.0014, thick=.003)
 # ornaments: a cord out of the corset, a clover of gold wire, a bead and a red tassel
 for name, (_, s, w0, points) in CHARMS.items():
@@ -276,7 +276,7 @@ for s in (1, -1):
     leather([[on_fore(x, math.pi / 2 + u * h, .0040) for u in np.linspace(-1, 1, 7)] for x, h in ((.3720, .20), (.3755, .42), (.383, .56), (.396, .60))], .0040, "brown", fore, light=lambda i, j: .66)          # the round tab over the belt
     cuff_(.3960, .4270, on_fore, .0048); cuff_(.4900, .5120, on_fore, .0038); cuff_(.5170, .5400, lambda x, a, off=0: on_fore(x + .0045 * max(0, math.cos(2 * a + math.pi)) ** 2 * (x > .53), a, off + .0030 * step(.525, .540, x)), .0026)
     buckle(outside(.4115, on_fore, .0060), 0, 0, .0125, .0155, fore, up=.0040)
-    leather([[on_fore(x, math.pi / 2 + u * h, .0010 + .0017 * i) for u in np.linspace(-1, 1, 9)] for i, (x, h) in enumerate(((.534, 1.15), (.552, 1.04), (.565, .84), (.575, .60), (.583, .34), (.587, .10)))], .0040, "brown", there(lambda p, k=k: {f"J_Bip_{k}_LowerArm": .75, f"J_Bip_{k}_Hand": .25}, "arm"), light=lambda i, j: .62 - .2 * i)          # the flap on the back of the hand
+    leather([[on_fore(x, math.pi / 2 + u * h, .0010 + .0009 * i) for u in np.linspace(-1, 1, 9)] for i, (x, h) in enumerate(((.534, 1.15), (.552, 1.04), (.565, .84), (.575, .60), (.583, .34), (.587, .10)))], .0040, "brown", there(lambda p, k=k: {f"J_Bip_{k}_LowerArm": .75, f"J_Bip_{k}_Hand": .25}, "arm"), light=lambda i, j: .62 - .2 * i)          # the flap on the back of the hand
 
 # ---------------------------------------------------------------- hair
 SMOOTHED = {}
@@ -291,7 +291,7 @@ def lock(points, wide, colour="hair", thick=.34, weight=HEADW, centre=None, shap
     for i in range(n):
         u = i / (n - 1); p = U(q[i]); d = U(q[min(i + 1, n - 1)] - q[max(i - 1, 0)]).normalized(); out = p - (centre or MID); out = (out - d * out.dot(d)).normalized(); a = d.cross(out); r = max(.0008, wide * shape(u))
         rings.append([p + a * math.cos(g) * r + out * math.sin(g) * r * thick for g in np.linspace(0, math.tau, fine or 8, False)])
-    first = len(V); loft(rings, colour, weight, "HAIR"); one_light(first, LIE); shade(first, n, fine or 8, lambda u, g: max(0, (.20 * math.cos(g * fine / 2) * min(1, 3 * u) if fine else 0) + .56 - dark + shine * math.exp(-((u - streak) / .09) ** 2) * (math.sin(g) > .3) - .42 * max(0, math.cos(g)) ** 1.5 - .12 * u))
+    first = len(V); loft(rings, colour, weight, "HAIR"); one_light(first, LIE); shade(first, n, fine or 8, lambda u, g: max(0, (.28 * math.cos(g * fine / 2) * min(1, 3 * u) if fine else 0) + .56 - dark + shine * math.exp(-((u - streak) / .09) ** 2) * (math.sin(g) > .3) - .42 * max(0, math.cos(g)) ** 1.5 - .12 * u))
 lock = whole(lock); LIE = "head"
 N = 40 if LOW else 56; AZ = np.linspace(-math.pi, math.pi, N, False)
 def hairline(az): return math.radians(float(np.interp(abs(math.degrees(az)), (0, 30, 50, 68, 82, 104, 125, 180), (40, 38, 27, 10, 2, -4, -30, -44))))
@@ -372,32 +372,32 @@ def leaves(way, wide, deep, pitch, span, weight):
     """The long braid as the sheet shows it from behind and from both sides: round, full leaves that overlap and run down in pairs into the seam in the middle of every view. At each of the four corners of the braid two leaves begin side by side with a round head, one for each seam beside it, and end there in a point. Their strands are painted, not made.
     way(t): the middle; wide, deep: half the width and half the depth; pitch(t): from one leaf to the next below it, in parts of the length; span: the length in metres."""
     m, sides = (8, 10) if LOW else (13, 14); core = np.linspace(0, 1, 14 if LOW else 24)
-    def frame_at(t): t = min(1, max(0, t)); d = (way(min(1, t + .01)) - way(max(0, t - .01))).normalized(); out = weight_out(way(t), d); return way(t), d, out, d.cross(out).normalized()
+    def frame_at(t): t = min(1, max(-.12, t)); d = (way(min(1, t + .01)) - way(max(-.12, t - .01))).normalized(); out = weight_out(way(t), d); return way(t), d, out, d.cross(out).normalized()
     def on(t, a, k=1): c, d, out, side = frame_at(t); x, y = math.sin(a), math.cos(a); return c + side * math.copysign(abs(x) ** .65, x) * wide(t) * k + out * math.copysign(abs(y) ** .65, y) * wide(t) * deep * k
     first = len(V); loft([[on(t, a, .62) for a in np.linspace(0, math.tau, 8, False)] for t in core], "deep", weight, "HAIR"); one_light(first, "side"); shade(first, len(core), 8, lambda u, g: .25)
     for corner in range(4):
         t0 = (corner % 2 - 1) * .5 * pitch(0)
-        while t0 + 1.30 * pitch(t0) < 1.01:
+        while t0 + 1.05 * pitch(t0) < 1.01:
             long_ = pitch(t0)
             for way_ in (1, -1):
-                place = lambda u: on(t0 + 1.62 * long_ * u, math.pi / 4 + corner * math.pi / 2 + way_ * math.radians(-2 + 48 * u), .84 - .24 * u ** 1.5); rings = []
+                place = lambda u: on(t0 + 1.14 * long_ * u, math.pi / 4 + corner * math.pi / 2 + way_ * math.radians(-2 + 48 * u), .88 - .26 * u ** 1.4); rings = []
                 for u in np.linspace(0, 1, m):
-                    c, d, out, side = frame_at(t0 + 1.62 * long_ * u); mid = place(u); along_ = (place(min(1, u + .04)) - place(max(0, u - .04))).normalized(); ray = mid - c; ray = (ray - along_ * ray.dot(along_)).normalized(); low = along_.cross(ray); low = low if low.dot(d) > 0 else -low
+                    c, d, out, side = frame_at(t0 + 1.14 * long_ * u); mid = place(u); along_ = (place(min(1, u + .04)) - place(max(0, u - .04))).normalized(); ray = mid - c; ray = (ray - along_ * ray.dot(along_)).normalized(); low = along_.cross(ray); low = low if low.dot(d) > 0 else -low
                     full = .34 + .66 * math.sin(u / .36 * math.pi / 2) if u < .36 else max(.06, 1 - ((u - .36) / .64) ** 1.55)
-                    rings.append([mid + ray * math.cos(g) * .31 * wide(t0 + long_ * u) * full + low * math.sin(g) * .44 * long_ * span * full * SWELL for g in np.linspace(0, math.tau, sides, False)])
+                    rings.append([mid + ray * math.cos(g) * .31 * wide(t0 + long_ * u) * full + low * math.sin(g) * .43 * long_ * span * full * SWELL for g in np.linspace(0, math.tau, sides, False)])
                 first = len(V); loft(rings, "hair", weight, "HAIR"); one_light(first, "side")
                 for i, u in enumerate(np.linspace(0, 1, m)):
                     for j in range(sides):
-                        g = math.tau * j / sides; up_ = max(0, math.cos(g)); TONE[first + i * sides + j] = max(0, min(1, .06 + .50 * up_ ** .6 - .14 * max(0, math.sin(g)) - .42 * u ** 2.5 - .25 * max(0, .2 - u) / .2 + (.20 if j % 2 else -.20) * up_ ** .5 + .42 * g_(u, .38, .17) * (g_(g, 0, .6) + g_(g, math.tau, .6))))
+                        g = math.tau * j / sides; up_ = max(0, math.cos(g)); TONE[first + i * sides + j] = max(0, min(1, .02 + .56 * up_ ** 1.5 - .16 * max(0, math.sin(g)) - .55 * u ** 2.2 - .35 * max(0, .22 - u) / .22 + (.30 if j % 2 else -.16) * up_ ** .4 * (1 - u ** 3) + .34 * g_(u, .42, .17) * (j % 2) * up_))
             t0 += long_
 SWELL = 1 / SIZES["Hair_tail_0"]
-leaves(tail_way, tail_wide, .90, lambda t: (.052 - .015 * min(1, max(0, t))) / .368, .368, tied)
+leaves(tail_way, tail_wide, .74, lambda t: (.052 - .015 * min(1, max(0, t))) / .368, .368, tied)
 WHOLE = True; tube([B(0, tail_at(z), z) for z in (.939, .932, .925)], .0100, "dark", tied, "CLOTH", 8); WHOLE = False
 # the end: one full tuft that runs out into a long point, and single points that flick away from it
 tuft = lambda u: math.sin(min(1, .22 + u * 1.9) * math.pi / 2) * (1 - max(0, (u - .36) / .64) ** 1.15)
-for wide, colour, thick, path in ((.0235, "hair", .95, [(0, .1435, .934), (-.001, .142, .905), (-.002, .142, .872), (.001, .150, .842), (.009, .164, .818), (.022, .180, .803)]),
-                                  (.0120, "hair", .80, [(.002, .147, .925), (.006, .156, .895), (.008, .166, .874), (.011, .179, .863), (.016, .194, .866)]),
-                                  (.0120, "mid", .80, [(-.002, .139, .925), (-.008, .128, .893), (-.011, .122, .862), (-.010, .122, .838), (-.004, .129, .818)]),
-                                  (.0115, "mid", .80, [(-.003, .143, .920), (-.014, .143, .888), (-.018, .146, .858), (-.015, .152, .832), (-.006, .160, .812)])):
+for wide, colour, thick, path in ((.0235, "hair", .95, [(0, .1435, .934), (.001, .142, .905), (.002, .142, .872), (-.002, .150, .842), (-.010, .164, .818), (-.024, .180, .803)]),
+                                  (.0120, "hair", .80, [(-.002, .147, .925), (-.006, .156, .895), (-.008, .166, .874), (-.011, .179, .863), (-.016, .194, .866)]),
+                                  (.0120, "mid", .80, [(.002, .139, .925), (.008, .128, .893), (.011, .122, .862), (.010, .122, .838), (.004, .129, .818)]),
+                                  (.0115, "mid", .80, [(.003, .143, .920), (.014, .143, .888), (.018, .146, .858), (.015, .152, .832), (.006, .160, .812)])):
     lock([B(*q) for q in path], wide, colour, thick, tied, U((0, 0, 1.0)), tuft, n=14 if LOW else 20, streak=.34, shine=.26, fine=12 if wide > .02 else 0)
 LIGHTS[LOW] = (len(V), dict(SMOOTHED))
