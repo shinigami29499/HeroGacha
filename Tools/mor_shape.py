@@ -86,7 +86,7 @@ def u_of(deg_):
 
 # ---------------------------------------------------------------- the top of the dress: one closed cloth round the trunk from the waist up to two frills that run across her chest, over the shoulders and behind her. Above them she is bare.
 TOPZ0, TOPZ1 = 1.026, 1.172
-def frill(a, t, big):
+def frill_at(a, t, big):
     """t: from the top edge (0) that lies on the dress to the free lower edge (1). big: the lower and wider frill."""
     k = 22 if big else 17; wave = math.cos(a * k + (.4 if big else 0))
     if big: z = 1.150 - .052 * t - .008 * t * (.5 + .5 * wave); off = .0085 + .0100 * math.sin(math.pi * min(1, t * .95)) + .014 * t ** 1.3 + .003 * wave * t
@@ -126,15 +126,15 @@ for n, pieces, pts, *_ in LOOSE: CHAINS_[n] = [tuple(p) for p in flow(pts, piece
 for s, k in ((1, "L"), (-1, "R")): CHAINS_[f"Hair_lock_temple{k}"] = [tuple(p) for p in flow([tuple(np.mean([(s * a[0], a[1], a[2]), (s * b[0], b[1], b[2])], 0)) for a, b in zip(flow(SWEEP_LOW, 9), flow(SWEEP_HIGH, 9))][3:], 4)]
 # strands behind her over the smooth mass: where they begin and end across (u), how low they hang, half width, which way the tip turns
 BACK = []
-for i, u in enumerate(np.linspace(-.97, .97, 15)): BACK.append((u, u * 1.03, .800 + .045 * ((i * 7) % 5) / 4, .0310 - .0060 * step(.8, 1, abs(u)), 1 if i % 2 else -1, "hair"))
-BACK += [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[2] + .02, .0290, -a[4], "mid") for a, b in zip(BACK[1:-1], BACK[2:])]          # a second layer behind closes what opens between two ends
+for i, u in enumerate(np.linspace(-.97, .97, 15)): BACK.append((u, u * 1.03, .800 + .045 * ((i * 7) % 5) / 4, .0420 - .0080 * step(.8, 1, abs(u)), 1 if i % 2 else -1, "hair"))
+BACK += [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[2] + .02, .0400, -a[4], "mid") for a, b in zip(BACK[1:-1], BACK[2:])]          # a second layer behind closes what opens between two ends
 def back_way(u0, u1, low, turn_):
     """A strand from the crown down to its tip, in two soft S bends outwards and in again, its tip turned aside and a little away from her."""
     zs = np.linspace(1.394, low, 12); out = []
-    for i, z in enumerate(zs): t = i / 11; u = u0 + (u1 - u0) * step(0, .8, t) + .10 * math.sin(math.tau * (t * 2.0 + .02)) * turn_ * step(.05, .4, t) + .14 * turn_ * step(.80, 1, t); p = mane(max(-1.08, min(1.08, u)), z, -.0060 + .0125 * step(0, .20, t) + .012 * math.sin(math.pi * min(1, t * 1.25)) ** 2 - .004 * step(.60, .80, t) + .016 * step(.80, 1, t)); out.append(p)
+    for i, z in enumerate(zs): t = i / 11; u = u0 + (u1 - u0) * step(0, .8, t) + .045 * math.sin(math.tau * (t * 2.0 + .02)) * turn_ * step(.05, .4, t) + .08 * turn_ * step(.80, 1, t); p = mane(max(-1.08, min(1.08, u)), z, -.0060 + .0125 * step(0, .20, t) + .012 * math.sin(math.pi * min(1, t * 1.25)) ** 2 - .004 * step(.60, .80, t) + .016 * step(.80, 1, t)); out.append(p)
     return out
 # the fringe: strands from the parting down over the forehead, each to a height above the brows. (aside at the root, aside at the end, height at the end, half width)
-FRINGE = [(.004, .006, 1.398, .0100), (-.004, -.008, 1.392, .0100), (.012, .020, 1.392, .0100), (-.012, -.023, 1.386, .0105), (.022, .034, 1.386, .0105), (-.022, -.036, 1.382, .0105), (.034, .050, 1.378, .0105), (-.034, -.052, 1.376, .0105), (.046, .064, 1.364, .0105), (-.046, -.066, 1.360, .0105), (.058, .076, 1.340, .0105), (-.058, -.078, 1.338, .0105)]
+FRINGE = [(.004, .006, 1.432, .0085), (-.004, -.008, 1.430, .0085), (.012, .022, 1.428, .0085), (-.012, -.024, 1.426, .0085), (.022, .036, 1.424, .0085), (-.022, -.038, 1.422, .0085), (.034, .052, 1.418, .0085), (-.034, -.054, 1.416, .0085), (.046, .068, 1.408, .0085), (-.046, -.070, 1.406, .0085), (.058, .080, 1.390, .0085), (-.058, -.082, 1.388, .0085)]
 
 # ---------------------------------------------------------------- the choker with its small pendant
 def collar_xyz(a, t, off=0):
@@ -147,11 +147,11 @@ def halo(a, r=HALO_R, off=0): x, y = math.cos(a) * r, math.sin(a) * r; return (x
 
 # ---------------------------------------------------------------- boots: black ankle boots with a stiletto heel. The foot lies tilted: heel seat high, toe low. Rows: (along the foot, half width, sole, top)
 FOOT = [(.065, .017, .058, .098), (.059, .025, .052, .112), (.049, .03, .047, .122), (.034, .031, .042, .122), (.019, .0315, .037, .112), (.004, .0315, .032, .095), (-.011, .032, .027, .082), (-.026, .0325, .023, .07), (-.041, .033, .019, .06), (-.056, .031, .0155, .05), (-.071, .027, .0125, .041), (-.083, .021, .0105, .033), (-.093, .013, .01, .026), (-.099, .004, .01, .0195)]          # shifted so that the heel meets the back of the base leg at the ankle
-BOOTTOP = .198
+BOOTTOP = .214
 
 # ---------------------------------------------------------------- the scythe. Measured on the sheet (right figure): the shaft leans by 6 degrees in the drawing, here it is straight. SG: the grip (row of the fist, as Celestia's staff). All places are pixels of the sheet.
 SG = (1033, 375); SU = (-.102, -.995); SR_ = (.995, -.102)
 def sy_(px, py): d = (px - SG[0], py - SG[1]); return (d[0] * SU[0] + d[1] * SU[1]) * PX, (d[0] * SR_[0] + d[1] * SR_[1]) * PX          # metres along the shaft (up) and across (towards the blade)
-BLADE_TOP = [(1010, 90), (1040, 80), (1080, 79), (1130, 84), (1180, 95), (1225, 113), (1262, 138), (1292, 172), (1314, 213)]
-BLADE_BOT = [(1010, 112), (1040, 140), (1090, 141), (1130, 128), (1175, 121), (1215, 125), (1250, 142), (1282, 170), (1314, 213)]
+BLADE_TOP = [(968, 106), (1010, 90), (1040, 80), (1080, 79), (1130, 84), (1180, 95), (1225, 113), (1262, 138), (1292, 172), (1314, 213)]
+BLADE_BOT = [(968, 120), (1010, 112), (1040, 140), (1090, 141), (1130, 128), (1175, 121), (1215, 125), (1250, 142), (1282, 170), (1314, 213)]
 SHAFT_ROWS = [(716, .0012), (706, .0070), (696, .0135), (690, .0190), (670, .0240), (652, .0205), (642, .0140), (620, .0150), (500, .0170), (400, .0180), (300, .0190), (250, .0195)]

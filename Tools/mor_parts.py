@@ -124,7 +124,7 @@ AB = np.linspace(-math.pi, math.pi, 56 if LOW else 96, False); surface([[belt_(a
 FW = (0, -.95, .3); KNOT = front(0, 1.030, .0085); bow(Vector(KNOT), (1, 0, 0), (0, 0, 1), (0, -1, 0), .030, .016, .011, "black", trunk)
 for big in (False, True):          # the small frill lies on the dress, the big one below it
     n = 40 if LOW else 72; A_ = np.linspace(0, math.tau, n + 1); TS_ = np.linspace(0, 1, 5 if LOW else 8); k_ = 22 if big else 17
-    surface([[around(*frill(a, t, big)) for a in A_] for t in TS_], "black", trunk, lambda i, j, big=big, k_=k_: .30 + .50 * (.5 + .5 * math.cos(math.tau * j * k_ + (.4 if big else 0))) ** 1.2 * (.55 + .45 * i) + .20 * i, thick=.0030)
+    surface([[(lambda zo, a=a: around(zo[0], a, zo[1]))(frill_at(a, t, big)) for a in A_] for t in TS_], "black", trunk, lambda i, j, big=big, k_=k_: .30 + .50 * (.5 + .5 * math.cos(math.tau * j * k_ + (.4 if big else 0))) ** 1.2 * (.55 + .45 * i) + .20 * i, thick=.0030)
 # ---- the choker
 AN = np.linspace(-math.pi, math.pi, 28 if LOW else 44, False); NT = ((0, -.004), (0, 0), (.12, .0012), (.5, .0016), (.88, .0012), (1, 0), (1, -.004))
 surface([[T(*collar_xyz(a, t, o)) for a in AN] for t, o in NT], "black", trunk, lambda i, j: .55 + .25 * math.cos(turned(j * math.tau - math.pi) - .3) * (.5 + .5 * (i > .3)))
@@ -279,7 +279,7 @@ for s in (1, -1):
 for i_, (x0, x1, z1, wide) in enumerate(FRINGE):
     a0, a1 = math.degrees(math.asin(max(-1, min(1, x0 / CSIZE[0])))), math.degrees(math.asin(max(-1, min(1, x1 * .75 / CSIZE[0])))); xm = x0 * .5 + x1 * .5; zm = (1.475 + z1) / 2
     pts = [crown(a0, 78, .0012), crown(a0 * .8 + a1 * .2, 55, .0030), (xm, brow_y(xm, 1.475) - .009, 1.475), (x1 * .96, brow_y(x1 * .96, zm) - .008, zm + .010), (x1, brow_y(x1, z1) - .007, z1)]; n = 14 if LOW else 20
-    lock(pts, wide, "hair", .30, HEADW, centre=CROWN, n=n, streak=.40, shine=.22, tips=0, lie="head", ufrac=.45, shape=lambda u: min(1, .55 + 1.6 * u) * (1 - max(0, (u - .78) / .22) ** 1.5))
+    lock(pts, wide, "hair", .30, HEADW, centre=None, n=n, streak=.40, shine=.22, tips=0, lie="head", ufrac=.45, shape=lambda u: min(1, .55 + 1.6 * u) * (1 - max(0, (u - .78) / .22) ** 1.5))
 def curl_shape(u): return min(1, .10 + 2.0 * u) ** .8 * (1 - max(0, (u - .60) / .40) ** 1.2)
 for i_, (u0, u1, low_, wide, turn_, colour) in enumerate(BACK):
     pts = back_way(u0, u1, low_, turn_); n = 28 if LOW else 44; q = flow(pts, n); us = [u0 + (u1 - u0) * step(0, .8, i / (n - 1)) for i in range(n)]; pts = [(x, y - (.007 if colour == "mid" else 0), z) for x, y, z in pts]; lock(pts, wide, colour, .36, long_tie(us, [p[2] for p in q], 8, n), centre="axis", shape=curl_shape, n=n, tips=1, lie="side", calm=.62)

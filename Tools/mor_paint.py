@@ -1,4 +1,4 @@
-"""mor_paint.py: Mor's picture (palette.png, 2048 wide). The lower left corner holds the plain fields of all colours; the rest is painted: the skirt with its white flowers and the tails of its ribbon, the top, the hair (crown, side locks, the smooth mass behind, single strands with blue ends). Run by make_mor.py after mor_shape.py. Row 0 of every field is its lower edge in the picture. The way of painting comes from celestia_paint.py.
+"""mor_paint.py: Mor's picture (palette.png, 2048 wide). The lower left corner holds the plain fields of all colours; the rest is painted: the skirt with its white flowers and the tails of its ribbon, the top, the hair (crown, side locks, the smooth mass behind, single strands with blue ends). Run by make_mor.py after mor_shape.py. Row 0 of every field is its lower edge in the picture. The way of painting comes from celestia_paint.py."""
 WIDE_ = 2048; CELL = 64          # one plain field
 FIELD = dict(skirt=(0, 1408, 2048, 640), top=(1536, 0, 512, 512), crown=(0, 512, 1024, 256), swoop=(256, 0, 256, 512), wall=(512, 0, 768, 512), strand=(1280, 0, 256, 512))          # left, lower edge, width, height
 ROUNDS = dict(top=.03, crown=.03)          # these run once round her: how much of the beginning is painted again behind the end
@@ -71,7 +71,7 @@ def paint_top():
 def on_skirt(u, v): return spot_in("skirt", u / OVERLAP, 1 - v)
 def blossom_(x, y, cx, cy, R, rot):
     """A white five-petalled blossom with a yellow middle. Returns (petal mask, tone of the petals, middle mask, stamen dots)."""
-    dx, dy = x - cx, y - cy; r = np.hypot(dx, dy) / R; th = np.arctan2(dy, dx) - rot; edge = .78 + .22 * np.cos(5 * th); body = st(edge + .05, edge - .05, r); notch = st(.60, 1.0, -np.cos(5 * th)) * st(.12, .38, r) * st(1.0, .70, r)
+    dx, dy = x - cx, y - cy; r = np.hypot(dx, dy) / R; th = np.arctan2(dy, dx) - rot; edge = .86 + .13 * np.cos(5 * th); body = st(edge + .05, edge - .05, r); notch = .5 * st(.60, 1.0, -np.cos(5 * th)) * st(.12, .38, r) * st(1.0, .70, r)
     tone = .76 + .20 * (1 - r) - .34 * notch - .22 * st(.80, 1.0, r / np.maximum(edge, .5)) + .08 * np.cos(th * 2.5 + .7); middle = st(.20, .15, r); dots = bell(r, .29, .035) * (np.cos(10 * th) > .55) * st(.42, .30, r)
     return body, tone, middle, dots
 def paint_skirt():
@@ -93,7 +93,7 @@ def paint_skirt():
     for cx, cy, r_, rot in spots:
         m_, tn, mid, dots = blossom_(X, Y, cx * (w - 4), cy * (h - 4), r_, rot); out = mixed(out, inks("petal", np.clip(tn, 0, 1)), np.clip(m_, 0, 1)); out = mixed(out, inks("heart", .62 + 0 * X), mid * np.clip(m_, 0, 1)); out = drawn_over(out, .8 * dots, "a9853a")
     # the tails of the ribbon on the front of the skirt
-    s_ = math.sin(phi); c_ = np.cos(phi); xm = s_ * (.085 + .45 * (CTOP - z)); t = np.clip((1.030 - z) / .20, 0, 1.2)
+    s_ = np.sin(phi); c_ = np.cos(phi); xm = s_ * (.085 + .45 * (CTOP - z)); t = np.clip((1.030 - z) / .20, 0, 1.2)
     for k in (-1, 1):
         cen = k * (.012 + .045 * t); hw = .0155 + .0035 * t; d = hw - np.abs(xm - cen); mask = st(0, .0015, d) * (c_ > 0) * st(1.04, 1.02, z) * st(.83 + k * .012 - .004, .83 + k * .012 + .004, z)
         edge = bell(d, .0018, .0012) * (c_ > 0); out = mixed(out, inks("black", .72 - .20 * np.abs(xm - cen) / hw * 0 + 0 * X), .92 * mask); out = drawn_over(out, .55 * edge * st(1.04, 1.02, z) * st(.83 + k * .012 - .004, .83 + k * .012 + .004, z), "15141b")
@@ -120,11 +120,6 @@ def paint_wall():
     for k in range(17): u0 = -.96 + .12 * k + .02 * math.sin(k * 3.1); z1 = .86 + .07 * ((k * 5) % 4) / 3; d = .035 * (1 if k % 2 else -1); lines.append((tapered([(u0, 1.40), (u0 + d, (1.40 + z1) / 2), (u0 - d * .3, z1)], .010 + .003 * (k % 3)), .55 + .25 * (k % 2)))
     shine = bell(z, 1.30 + .010 * np.sin(13 * u), .014 + .012 * np.abs(((u * 17) % 2) - 1)) * st(-.3, .2, np.sin(12 * u)) + .7 * bell(z, 1.02 + .02 * np.sin(9 * u), .020 + .012 * np.abs(((u * 11) % 2) - 1)) * st(-.3, .3, np.sin(7 * u + 1))
     return inks("hair", .58 + .38 * shine + fine_hair(u * .2) - .75 * strokes(rounder(lines), u, z, soft=.7) - .22 * st(1.36, 1.40, z) - .12 * st(.95, .80, z), tip=.85 * st(1.05, .84, z))
-def drawing():
-    """The whole picture without the plain fields, row 0 at the bottom."""
-    out = np.ones((WIDE_, WIDE_, 3)) * .8; made = dict(skirt=paint_skirt, top=paint_top, crown=paint_crown, swoop=paint_swoop, wall=paint_wall, strand=paint_strand)
-    for n, f in made.items(): x, y, w, h = FIELD[n]; out[y:y + h, x:x + w] = f()
-    return np.clip(out, 0, 1)
 def on_strand(c, u, dark_=0): return spot_in("strand", (.02 + .46 * (.5 + .5 * c)) + .5 * dark_, 1 - u)
 def paint_strand():
     """One lock with fine lines along it, darker at both edges. Left half the light hair, right half the hair behind it."""
@@ -133,3 +128,9 @@ def paint_strand():
     return np.where(right[..., None], inks("mid", up - .10, tip=tip_), inks("hair", up, tip=tip_))
 
 
+
+def drawing():
+    """The whole picture without the plain fields, row 0 at the bottom."""
+    out = np.ones((WIDE_, WIDE_, 3)) * .8; made = dict(skirt=paint_skirt, top=paint_top, crown=paint_crown, swoop=paint_swoop, wall=paint_wall, strand=paint_strand)
+    for n, f in made.items(): x, y, w, h = FIELD[n]; out[y:y + h, x:x + w] = f()
+    return np.clip(out, 0, 1)

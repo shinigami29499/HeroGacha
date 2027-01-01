@@ -95,7 +95,11 @@ def kept(c, name):
     """Of the old body only the neck and the hands stay; trunk, arms, legs, feet and scalp are made in mor_parts.py."""
     if "Body_00_SKIN" in name and (abs(c.x) > HANDFROM or 1.345 < c.z < 1.56 and abs(c.x) < (.050 if c.z < 1.385 else .105)): return "SKIN", "skin"
 HANDFROM = _ax(.472)
-cut(kept); fight_build(); both(); smaller_head(); round_chin(); soft_profile(.0034, .0018)
+cut(kept); fight_build()
+exec(compile(open(os.path.join(here, "hero_view.py"), encoding="utf-8").read(), "hero_view.py", "exec"))
+SHADES["CLOTH"] = (.78, .76, .80); SHADES["HAIR"] = (.85, .82, .92)
+def seen(one, low): return skinned(one, frame_of(REST, low))
+both(); smaller_head(); round_chin(); soft_profile(.0034, .0018)
 
 def hair_light():
     """The sleeves have soft light of their own (sleeve_light() in mor_shape.py). The hair takes the light of the head as a whole (one_light() in mor_parts.py): one band runs round it, not two stripes on every strand. The normals go into the FBX and the game takes them from there."""
@@ -124,6 +128,7 @@ def last_size():
     old, chin_back = chin_back, lambda: None; smaller_head(SMALLER, ahead=(0, AHEAD, 0)); chin_back = old
 JAW_LINE = (JAW_LINE[0], (.0100, .0168, .0254, .0436, .0590, .0685, .0758, .0830, .0880, .0935, .0950))
 LAST = lambda: (card_face(open_=.80, wide=1.00, iris_=.90, brow=.0010, thick=.74, tilt=-.12, stern=-.34), ears_back(), close_needles(), last_size(), hair_light())          # gentle open eyes, thin flat brows, a small mouth, as on the sheet
-save(lambda g: np.clip(np.where(g < .5, np.array([.16, .55, .52]) * (.35 + .65 * g / .5), np.array([.16, .55, .52]) + (g - .5) / .5 * np.array([.50, .38, .34])), 0, 1))          # turquoise green; Tools/paint_eyes.py Assets/Celestia celestia paints her own
+save(lambda g: np.clip(np.where(g < .5, np.array([.44, .38, .72]) * (.35 + .65 * g / .5), np.array([.44, .38, .72]) + (g - .5) / .5 * np.array([.40, .42, .26])), 0, 1))          # violet; Tools/paint_eyes.py Assets/Celestia celestia paints her own
 own_face()
 show()
+thickness("Staff")
