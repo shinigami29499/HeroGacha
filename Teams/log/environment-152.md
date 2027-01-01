@@ -12,8 +12,9 @@
 - 1.51 is out and joined into this branch. Seventh place: **vellamar-quay** (`quay`), chapters 51, 52, 54 to 60, seen in real fights (`run8/quay.jpg`).
 - **Own grounds** (Design lead, 1 January 2027): all seven places have one. `strength` and `colour` in `Scenery.cs` show a ground darker or calmer than it was painted; the pictures themselves are not changed. Seen in rain (`run12`): floors fit, heroes stand out, the painted water and grass at the edges stay out of the fight.
 - All seven looked at in their own light too (`run13/a.jpg`, `b.jpg`), all 17 place checks ok: READY. The check sets dry weather itself now, because the menu's weather is kept on the computer.
-- **Next step:**
-  1. Further sets, ids and look words from `Design/backgrounds/PLACES.md`: far-glade (7 chapters), then pale-shore, ice-valley, gale-pass, white-vault, kiln (4 each).
+- **Six more places** (coordinator, 1 January 2027: "go on with the next places, the far glade first"): far-glade, pale-shore, ice-valley, gale-pass, white-vault, kiln. All six scripts are in `Tools/scenery/sets/`, all six have their row in `Scenery.cs`. 1.52 is merged in. The Design lead draws the six floors (asked 1 January, same folder and names as before); until then they have the shared stones.
+- The painted floors had a faint line where left and right edge meet; `ground.py` paints those few columns over (mountain-yard, silver-city, lamp-road, red-fortress are replaced).
+- **Next step:** build what is not yet built (`make.sh <set> <ground.png> <light>`), look, copy `<set>.bytes` and `-shade.png` to `Assets/Game/Resources/Scenery/`, one Unity turn `size:phone places:far-glade,pale-shore,ice-valley,gale-pass,white-vault,kiln`, correct, put the floors in with `ground.py`, speed with `perf:`, READY for each.
 
 ## What it costs (editor, RTX 3070, 1920 x 1080, 32 enemies, mean GPU time of a picture)
 

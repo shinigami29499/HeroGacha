@@ -20,11 +20,13 @@ def sleeper(k, r, fine=True):
     def body(u, v):
         z = -.86 + v * 1.38; a = u * math.pi; return np.cos(a) * np.interp(z, zs, ws) * (1 + .05 * np.sin(u * 23 + v * 3)), np.sin(a) * np.interp(z, zs, hs), z + 0 * u
     b = k.sheet(body, n, 9 if fine else 5, coat, 'cloth'); b.n *= np.where((b.n[:, 1:2] < 0) & (b.p[:, 1:2] > .05), -1, 1); b.o = b.n.copy(); P = [b]
-    a = np.linspace(-.25, math.pi + .25, 8 if fine else 5); P.append(k.tube([(math.cos(q) * .25, .05 + math.sin(q) * .15, .47 + .02 * math.sin(q * 5)) for q in a], .075, .075, fur, 7 if fine else 5, 'straw', .16 if fine else 0, r, 2))          # the fur round the neck
-    P += [k.lathe([(0, -.125), (.075, -.10), (.112, -.03), (.108, .04), (.07, .10), (0, .125)], skin, 11 if fine else 7, 'paint').at(0, .11, .68, 0, 90), k.lathe([(0, -.15), (.10, -.12), (.155, -.03), (.16, .05), (.11, .12), (0, .15)], hair, 11 if fine else 7, 'straw').at(0, .065, .735, 0, 90)]
+    a = np.linspace(-.25, math.pi + .25, 8 if fine else 5); P.append(k.tube([(math.cos(q) * .25, .03 + math.sin(q) * .10, .43 + .02 * math.sin(q * 5)) for q in a], .068, .068, fur, 7 if fine else 5, 'straw', .16 if fine else 0, r, 2))          # the fur round the neck
+    P += [k.lathe([(0, -.145), (.070, -.120), (.118, -.03), (.122, .04), (.085, .11), (0, .14)], skin, 12 if fine else 7, 'paint').at(0, .205, .66, 0, 58), k.lathe([(0, -.17), (.11, -.13), (.165, -.03), (.17, .05), (.12, .13), (0, .165)], hair, 12 if fine else 7, 'straw').at(0, .135, .735, 0, 58)]
+    if fine:          # closed eyes, a quiet mouth
+        f = lambda x, y, w: np.array([0, .205, .66]) + np.array([x, y, -w]) @ k.turn(0, 58).T; P += [k.tube([f(g_ * .070, .012, .100), f(g_ * .046, .002, .117), f(g_ * .020, .010, .119)], .0065, .005, '4a3530', 4, 'paint', steps=1) for g_ in (-1, 1)] + [k.tube([f(-.022, -.064, .106), f(.022, -.064, .106)], .005, .005, '8a5a50', 4, 'paint', steps=1), k.rock(.017, skin, r, .9, 4, 1).at(*f(0, -.022, .118))]
     for s in (-1, 1):          # horns, hair beside the face, arms on the breast, boots
-        P.append(k.tube([(s * .085, .12, .78), (s * .19, .17, .84), (s * .245, .18, .97), (s * .19, .17, 1.10)], .036, .010, 'd9ccb4', 7 if fine else 5, 'clay', .05 if fine else 0, r, 3))
-        P.append(k.tube([(s * .10, .09, .76), (s * .17, .08, .60), (s * .15, .17, .42), (s * .12, .19, .26)], .050, .014, hair, 6 if fine else 4, 'straw', steps=2)); P.append(k.box(.115, .15, .16, '5a4a42', 'cloth', .03).at(s * .085, 0, -.92))
+        P.append(k.tube([(s * .10, .24, .76), (s * .21, .28, .80), (s * .265, .31, .93), (s * .20, .30, 1.06)], .036, .010, 'd9ccb4', 7 if fine else 5, 'clay', .05 if fine else 0, r, 3))
+        P.append(k.tube([(s * .12, .17, .74), (s * .165, .12, .58), (s * .15, .17, .40), (s * .12, .20, .24)], .050, .014, hair, 6 if fine else 4, 'straw', steps=2)); P.append(k.box(.115, .15, .16, '5a4a42', 'cloth', .03).at(s * .085, 0, -.92))
         if fine:
             P.append(k.tube([(s * .27, .12, .36), (s * .31, .15, .14), (s * .17, .19, .03), (s * .03, .21, .08)], .058, .040, k.mix(coat, '000000', .12), 7, 'cloth', steps=3)); P.append(k.rock(.045, skin, r, .8, 5, 1).at(s * .02, .22, .085))
     P.append(k.tube([(g * .16, .05, -.20), (g * .40, .06, -.42), (g * .37, .06, -.86), (g * .05, .10, -1.08), (-g * .26, .12, -.90), (-g * .22, .17, -.62)], .085, .018, mix(coat, '3b4654', .55), 8 if fine else 5, 'tile', .04 if fine else 0, r, 4))          # the tail, wrapped close
@@ -96,7 +98,8 @@ def build(s, k):
     for i in range(64):
         x = -14.5 + i * .46 + R(-.1, .1); s.add('court', heap(k, r, R(.34, .62), R(.07, .17), R(.20, .30)).at(x, -.03, float(shore(x)) - .02 + R(-.05, .05), R(-15, 15)))
     for x, z, g in s_drifts(r):
-        s.add('back', heap(k, r, g * 1.5, g * .26, g * .7).at(x, TOP - .02, z, R(-20, 20)))
+        for _ in range(5):
+            s.add('back', heap(k, r, g * R(.5, 1.0), g * R(.05, .11), g * R(.16, .34)).at(x + R(-.9, .9) * g, TOP - .015, z + R(-.3, .3) * g, R(-14, 6)))
     def needle(x, y, z, g, h, tone):
         s.add('court' if z < 6 else 'back', k.lathe([(g, -.1), (g * .9, h * .55), (g * .5, h * .86), (0, h)], tone, 6, 'marble', smooth=False).at(x, y, z, R(0, 360), R(-16, 16), R(-16, 16)).shaded((.72, .84, .95), (1.08, 1.05, 1.02), y, y + h))
     for cx, cz, n in ((-7.2, 4.5, 7), (7.1, 4.55, 8), (-11.4, 4.7, 9), (11.6, 4.6, 9), (4.55, 4.45, 4), (-5.55, 4.5, 4)):
@@ -117,7 +120,7 @@ def build(s, k):
 def s_drifts(r):
     """Snow that the wind left on the ice, never over a whole sleeper of the first rank."""
     out = [(-7.6, 6.35, .55), (-3.0, 6.4, .42), (2.6, 6.55, .5), (6.4, 6.5, .55), (10.2, 6.3, .7), (-10.8, 6.6, .7)]
-    return out + [(r.uniform(-12, 12), z + r.uniform(-.15, .15), r.uniform(.4, .8)) for z in (8.4, 10.7, 13.1, 15.8) for _ in range(6)]
+    return out + [(r.uniform(-12, 12), z + r.uniform(-.15, .15), r.uniform(.4, .8)) for z in (8.4, 10.7, 13.1) for _ in range(3)]
 
 
 def heap(k, r, a, h, b):

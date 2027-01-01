@@ -33,7 +33,7 @@ public static class SceneryCheck
             Weather.Set(0);
         }
         Scenery.Held = null; Arena.Return(0); yield return Frames(120); log.WriteLine($"the endless fight is on the court: {Ok(Scenery.Here == "" && Court && Weather.Own_ == null && !Object.FindAnyObjectByType<Scenery>())}"); yield return shot("place-court");
-        foreach (var (chapter, id) in new[] { (1, "lin-village"), (2, "mountain-yard"), (3, ""), (14, "silver-city"), (31, "lamp-road"), (53, ""), (60, "vellamar-quay"), (74, "far-glade"), (80, "far-glade"), (82, "pale-shore"), (102, "mountain-yard") })
+        foreach (var (chapter, id) in new[] { (1, "lin-village"), (2, "mountain-yard"), (3, ""), (14, "silver-city"), (31, "lamp-road"), (53, ""), (60, "vellamar-quay"), (74, "far-glade"), (80, "far-glade"), (82, "pale-shore"), (38, "white-vault"), (41, "gale-pass"), (43, ""), (46, "ice-valley"), (50, "gale-pass"), (64, "kiln"), (66, ""), (69, "kiln"), (102, "mountain-yard") })
         {
             Story(chapter, true); Arena.Return(0); yield return Frames(90); log.WriteLine($"the fight of chapter {chapter} is at \"{Scenery.Here}\": {Ok(id == "" ? Scenery.Here == "" && Court : Stands(id))}"); yield return shot("place-chapter-" + chapter);
         }

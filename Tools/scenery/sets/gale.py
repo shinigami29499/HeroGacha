@@ -31,12 +31,15 @@ def build(s, k):
         if x < .2:
             s.add('court', heap(k, r, R(.35, .6), R(.10, .26), R(.20, .34)).at(x, -.03, z - .05, R(-10, 10)))
     for i in range(46):
-        x = R(-14.5, .1); y = R(1.5, 2.4); l = R(.25, .75); z = 5.20 + .30 * math.sin(x * 1.9) + .10 * y; s.add('back', k.lathe([(0, -l), (.018, -l * .6), (.045, -.05), (.05, .05)], PALE, 6, 'marble').at(x, y, z - .06))
+        x = R(-14.5, .1); y = 2.42 + .10 * math.sin(x * 1.4); l = R(.15, .62); z = 5.20 + .30 * math.sin(x * 1.9) + .10 * y; s.add('back', k.lathe([(0, -l), (.018, -l * .6), (.045, -.05), (.05, .05)], PALE, 6, 'marble').at(x, y, z - .06))
+
+    for i in range(34):          # the ledge over them, with its snow
+        x = -14.6 + i * .45; z = 5.16 + .30 * math.sin(x * 1.9); s.add('back', heap(k, r, R(.34, .5), R(.12, .2), .26).at(x, 2.40 + .10 * math.sin(x * 1.4), z + .05, R(-8, 8)))
 
     # ---------------------------------------------------------------- the woman: a long cloak, hair to the waist, the right hand held out open with the flame on it
     TONE = 'e2eef7'; h = 2.45
-    fl = k.join(k.lathe([(0, 0), (.050, .03), (.062, .085), (.040, .16), (.014, .24), (0, .30)], 'fff0cc', 9, 'paint'), k.lathe([(0, 0), (.03, .03), (.036, .07), (.018, .13), (0, .18)], 'ffdf9a', 7, 'paint').at(.045, .01, .0, 0, 0, -14)); fl.c[:, 3] = 0
-    s.add('court', t.lady(k, r, TONE, DEEP).at(WX, -.06, 5.22, 4, big=h / 2.30), fl.at(WX - .30, 1.49, 4.60)); s.lamp(WX - .30, 1.6, 4.45, .85)
+    fl = k.join(k.lathe([(0, 0), (.050, .03), (.062, .085), (.040, .16), (.014, .24), (0, .30)], 'ffd07c', 9, 'paint'), k.lathe([(0, 0), (.03, .03), (.036, .07), (.018, .13), (0, .18)], 'ffdf9a', 7, 'paint').at(.045, .01, .0, 0, 0, -14)); fl.c[:, 3] = 0
+    s.add('court', t.lady(k, r, TONE, DEEP).at(WX, -.06, 5.22, 4, big=h / 2.30), fl.at(WX - .27, 1.49, 4.59, big=1.9)); s.lamp(WX - .30, 1.6, 4.45, .85)
 
     # ---------------------------------------------------------------- the guard, asleep at her post, and the hem of the cloak drawn over her
     gx, gz = WX + 1.62, 4.98; G = mix(TONE, ICE, .35)
@@ -45,7 +48,7 @@ def build(s, k):
     tail = k.tube([(-.70, .14, .0), (-.98, .10, -.22), (-.80, .09, -.52), (-.30, .08, -.60), (.10, .06, -.56), (.34, .05, -.50)], .125, .030, G, 10, 'marble', .05, r, 4); arm = k.tube([(.34, .36, -.34), (.18, .16, -.50), (.44, .09, -.48)], .085, .055, G, 9, 'marble')
     s.add('court', k.join(body, *head, tail, arm).at(gx, -.02, gz, -6), axe(k, .9, 'bcd3e4').tinted(1, PALE, .6).at(gx + .28, .01, gz - .92, 74))
     def hem(u, v):          # from her shoulder side down over the sleeper
-        x = WX + .22 + u * 1.86; z = gz - .40 + v * .78; q = 1 - ((x - gx) / .86) ** 2 - ((z - gz) / .56) ** 2; y = .585 * np.sqrt(np.clip(q, 0, 1)) + .05; fall = np.interp(u, [0, .12, .30], [1.25, .78, 0]); return x, np.maximum(y, fall * (1 - .18 * (1 - v))) + .018 * np.sin(u * 30 + v * 4) * (1.2 - u * .6), z - .05 * np.sin(u * 9)
+        x = WX + .22 + u * 1.86; z = gz - .66 + v * 1.06; q = 1 - ((x - gx) / .86) ** 2 - ((z - gz) / .56) ** 2; y = .585 * np.sqrt(np.clip(q, 0, 1)) + .05; fall = np.interp(u, [0, .07, .15, .27], [1.15, .62, .30, 0]); return x, np.maximum(y, fall * (1 - .18 * (1 - v))) + .018 * np.sin(u * 30 + v * 4) * (1.2 - u * .6), z - .05 * np.sin(u * 9)
     c = k.sheet(hem, 46, 14, mix(TONE, 'ffffff', .3), 'marble', True, 1.9, .9); c.n *= np.sign(c.n[:, 1].mean()); c.o = c.n.copy(); s.add('court', c)
     for a, b, q in ((gx + .55, gz - .62, .22), (gx - .75, gz - .66, .30), (WX - .55, 4.72, .34), (WX + .15, 4.62, .30), (gx + 1.0, gz - .2, .36)):
         s.add('court', heap(k, r, q, q * .28, q * .55).at(a, -.02, b, R(-20, 20)))
@@ -80,18 +83,18 @@ def build(s, k):
         s.add('court', k.rock(R(.04, .10), ROCK, r, .7, 6, 1).at(x, H(x, z), z, R(0, 360)))
 
     # ---------------------------------------------------------------- below: the long halls, built low, with a rope from door to door; peaks in the driven snow
-    plain = k.sheet(lambda u, v: ((u - .5) * 70 + 4, -8.1 + .5 * np.sin(u * 21) * np.sin(v * 9) + 1.3 * v, 6.3 + v * 40), 50, 30, SNOW, 'paint'); plain.n *= np.sign(plain.n[:, 1].mean()); plain.o = plain.n.copy(); s.add('back', plain.tinted(.94))
+    plain = k.sheet(lambda u, v: ((u - .5) * 70 + 4, -7.4 + .35 * np.sin(u * 21) * np.sin(v * 9) + 5.2 * v ** .6, 6.3 + v * 40), 50, 30, SNOW, 'paint'); plain.n *= np.sign(plain.n[:, 1].mean()); plain.o = plain.n.copy(); s.add('back', plain.tinted(.94))
     def hall(x, y, z, l, yaw):
         q = [k.box(l, .55, 1.5, '6b5a4c', 'wood', .03, along=0), t.roof(k, l, 1.5, .72, .28, '69705c', '59463a', .05, 'straw').at(0, .5, 0)]; q[1] = white(q[1], .62)
         q += [k.box(.34, .44, .05, 'ffd993', 'window', 0).at(a, .04, -.77) for a in np.linspace(-l * .32, l * .32, max(2, int(l / 1.1)))]; q += [k.beam((g * l * .5, .35, -.5), (g * l * .5, 1.5, .12), .07, .07, WOOD) for g in (-1, 1)] + [k.box(.3, .5, .3, ROCK, 'paint', .03).at(l * .2, 1.05, 0)]
         s.add('back', k.join(*q).at(x, y, z, yaw), heap(k, r, l * .6, .28, .9).at(x, y - .05, z - .9, yaw))
-    halls = ((3.6, -6.9, 9.6, 3.2, 8), (7.9, -6.8, 10.0, 3.6, -6), (12.4, -6.6, 10.6, 3.4, 10), (5.6, -6.9, 13.4, 3.6, -4), (10.4, -6.6, 14.2, 3.8, 6), (1.6, -6.8, 13.6, 3.0, 4), (15.4, -6.4, 14.6, 3.6, -8))
+    halls = tuple((x, -7.4 + 5.2 * ((z - 6.3) / 40) ** .6 - .05, z, l, yaw) for x, z, l, yaw in ((3.9, 13.0, 3.0, 8), (8.2, 12.6, 3.3, -6), (12.8, 13.2, 3.2, 10), (5.8, 17.0, 3.2, -4), (10.6, 17.4, 3.4, 6), (1.8, 17.2, 2.8, 4), (16.0, 17.6, 3.3, -8)))
     for q in halls:
         hall(*q)
     for a, b in ((0, 1), (1, 2), (0, 5), (5, 3), (3, 4), (4, 6)):
         p, q = np.array(halls[a][:3]) + [0, 1.1, -.9], np.array(halls[b][:3]) + [0, 1.1, -.9]; s.add('back', k.tube([p + (q - p) * u - np.array([0, .35 * math.sin(u * math.pi), 0]) for u in np.linspace(0, 1, 6)], .022, .022, 'b79e70', 4, 'straw', steps=2))
-    for x, z in ((4.4, 8.4), (6.2, 8.9), (9.8, 9.0), (11.2, 12.2), (7.6, 12.2)):
-        s.add('back', k.tube([(x, -7.4, z), (x, -5.9, z)], .05, .04, WOOD, 6, steps=1))
+    for x, z in ((6.0, 11.7), (10.4, 11.7), (14.9, 12.4), (8.2, 16.0), (3.7, 16.1)):
+        s.add('back', k.tube([(x, -5.6, z), (x, -3.5, z)], .05, .04, WOOD, 6, steps=1))
     for i in range(30):
-        z = R(17, 30); x = R(-20, 26); g = R(2.0, 3.6) * (z / 20); q = white(k.rock(1, mix('8d9db2', 'b9c8d8', R(0, 1)), r, 1.0, 14, 2), .5); q.p[:, [0, 2]] *= (1.05 - .6 * np.clip(q.p[:, 1:2], 0, 1)); s.add('back', q.at(x, -8.2, z, R(0, 360), big=g, squash=R(1.1, 1.7)))
-    s.lamp(3.6, -6.2, 8.6, .5); s.lamp(7.9, -6.1, 9.0, .5)
+        z = R(25, 38); x = R(-20, 30); g = R(1.5, 2.8) * (z / 25); q = white(k.rock(1, mix('a9b8ca', 'cbd8e5', R(0, 1)), r, 1.0, 16, 3), .42); q.p[:, [0, 2]] *= (1.05 - .6 * np.clip(q.p[:, 1:2], 0, 1)); s.add('back', q.at(x, -3.6, z, R(0, 360), big=g, squash=R(1.1, 1.7)))
+    s.lamp(3.9, -4.6, 11.9, .6); s.lamp(8.2, -4.6, 11.5, .6)
