@@ -14,3 +14,6 @@ The team's log is `Teams/log/model-152.md` on `claude/model-152-solenne-in`.
   - Fault: in Attack 1 to the left her left hand goes through her belly (`i4.jpg`). The sword worker mends it and adds a measure for hands.
   - Builder, round 6: dark block of the fringe, fur like torn paper, bow, hair ends, wrist guards.
 - **For whoever owns Lielle:** her rapier shares the code in which Amarante, facing left, never came back to her guard. Not checked for Lielle.
+- **Build `u3`** (`a6d19e32`, her builder's average 90.05, six of twenty parts at 89) joined (`2d2b162e`). Checks: compiles, `katana` with `SWORD=long` 0 of 50 WRONG, `coat` ok, `attacks 4` 0 WRONG. Film `amarante-u3/` (stand, run, both attacks, Answer in Kind, Come Closer, heavy hit), pictures `j1.jpg`, `j2.jpg`. **Body accepted:** fringe brown with strands, fur soft, bow full, hair brown from both cameras and both sides. Cause of the black fringe: the outline grows along the normals, so the back of a thin lock must have normals that look inwards (holds for every hero with thin hair or cloth).
+- **Still missing for READY:** her left hand through her belly in Attack 1 to the left (sword worker), then one more film of both attacks. Not checked: hero pages, phone, the ultimate's camera, defeat.
+- The effects around her are still Severine's (pale and dark): for the Fight and VFX leads with her kit.
