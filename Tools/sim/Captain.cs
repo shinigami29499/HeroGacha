@@ -65,5 +65,14 @@ public static partial class Sim{
   {var pri=Fresh(Job.Priest,Job.Warrior,Job.Knight,Job.Healer);var war=Hero.Team.Find(h=>h.job==Job.Warrior);var kn=Hero.Team.Find(h=>h.job==Job.Knight);var tan=Hero.Team.Find(h=>h.job==Job.Healer);var by=Fighter.All.OfType<Foe>().First(f=>f.Alive);Down(kn,by);Down(war,by);tan.Leave(.3f);float t0=tan.Health;int r0=Hero.Returns;pri.Pray(true);Calm(5);
    Rule_("Celestia's ultimate raises every fallen ally",kn.Alive&&war.Alive&&Hero.Returns==r0+2,$"knight {kn.Alive}, warrior {war.Alive}, {Hero.Returns-r0} returns");
    Rule_("and heals every ally who stands",tan.Health-t0>=tan.maxHealth*Celeste.TeamMend*.9f,$"Tansy {t0:0} to {tan.Health:0} of {tan.maxHealth:0}");}
+  // Tansy as a supporter: class label, and Spare Tonic (every third attack: one random stack of attack, attack speed or defense on all allies, each with its own time)
+  {Rule_("Tansy is a supporter, Celestia a healer",t.Class==Job.Supporter&&t.Far&&t.reach>=Stats.LongRange&&c.Class==Job.Healer,$"{t.hero} {t.Class} reach {t.reach}, {c.hero} {c.Class}");
+   var tan=Fresh(Job.Healer,Job.Knight,Job.Warrior);Hero.Auto=true;Hero.Plain=false;int t0=Hero.Thirds;var k0=(int[])tan.Tonics.Clone();int most=0,seen=0;var kinds=new int[3];var ally=Hero.Team.Find(h=>h.job==Job.Knight);int ends=0;
+   for(int i=0;i<120*60;i++){foreach(var f in Fighter.All.OfType<Foe>())if(f.Alive)f.Leave(1);foreach(var h in Hero.Team)if(h.Alive)h.Leave(1);World.Frame(1/60f);if(i%6==0){int n=ally.AttackStacks+ally.SpeedStacks+ally.DefenseStacks;most=Mathf.Max(most,n);}}
+   int thirds=Hero.Thirds-t0;for(int i=0;i<3;i++)kinds[i]=tan.Tonics[i]-k0[i];int given=kinds.Sum();
+   Rule_("Spare Tonic: one stack for every third attack, of every kind",thirds>=10&&given==thirds&&kinds.All(x=>x>0),$"{thirds} third attacks, {given} stacks given: attack {kinds[0]}, speed {kinds[1]}, defense {kinds[2]}");
+   Rule_("every ally gets them, and they pile up with a time of their own",most>=3,$"the knight had {most} stacks at most");
+   Hero.Auto=false;Hero.Plain=true;for(int i=0;i<(int)((Celeste.TonicTime+1.5f)*60);i++){foreach(var f in Fighter.All.OfType<Foe>())if(f.Alive)f.Leave(1);World.Frame(1/60f);}
+   Rule_("each stack runs out by itself",ally.AttackStacks+ally.SpeedStacks+ally.DefenseStacks==0,$"{ally.AttackStacks+ally.SpeedStacks+ally.DefenseStacks} stacks left {Celeste.TonicTime+1.5f:0.0} s after the last");Hero.Plain=false;}
   Console.WriteLine(wrongs_==0?"priest: everything ok":$"priest: {wrongs_} WRONG");}
 }
