@@ -107,31 +107,27 @@ def on_crown_(az, el): lo = low_edge(az); return spot_in("crown", (az + 180) / 3
 def low_edge(az): return float(np.interp(abs(az), (0, 30, 44, 60, 74, 88, 100, 125, 180), (16, 14, 10, 4, -4, -14, -26, -40, -44)))          # the hair line: high over the forehead, down before the ear and behind it to the nape
 def paint_crown():
     a, b = across("crown"); az = a * 360 - 180; az = (az + 180) % 360 - 180; lo = np.interp(np.abs(az), (0, 30, 44, 60, 74, 88, 100, 125, 180), (16, 14, 10, 4, -4, -14, -26, -40, -44)); el = lo + (90 - lo) * b; g = np.array([[crown(p, low_edge(p) + (90 - low_edge(p)) * t) for p in np.linspace(-180, 180, 181)] for t in np.linspace(0, 1, 49)]); x, y, z = (larger(g[..., k], (az + 180) / 360, b) for k in range(3))
-    dark = np.zeros(x.shape); broad = np.zeros(x.shape); P_ = np.stack([x, y, z], -1)
-    def along_way(a, b, wide, n=22):
+    dark = np.zeros(x.shape); broad = np.zeros(x.shape); ball_ = lambda p: (lambda q: q / np.linalg.norm(q, axis=-1, keepdims=True) * .112)((p - CROWN) / np.stack([np.full(p.shape[:-1], CSIZE[0]), np.where(p[..., 1] < CROWN[1], CSIZE[1], CSIZE[2]), np.full(p.shape[:-1], CSIZE[3])], -1)); P_ = ball_(np.stack([x, y, z], -1))          # measured on a round ball, or a line that lies a little under the hair came out in dashes
+    def along_way(a, b, wide, n=22, through=None):
         """How much of a strand that runs from one place of the crown to another lies on each place: pointed at both ends."""
-        q = np.array(combed_way(a, b, n)); far = np.full(x.shape, 9.); w_ = np.zeros(x.shape)
+        q = np.array(combed_way(a, b, n) if through is None else combed_way(a, through, n // 2)[:-1] + combed_way(through, b, n - n // 2 + 1)); q[1:-1] = (q[:-2] + 2 * q[1:-1] + q[2:]) / 4; q[1:-1] = (q[:-2] + 2 * q[1:-1] + q[2:]) / 4; q = ball_(q); far = np.full(x.shape, 9.); w_ = np.zeros(x.shape)
         for i in range(n - 1): d = q[i + 1] - q[i]; t = np.clip(((P_ - q[i]) @ d) / (d @ d), 0, 1); r = np.linalg.norm(P_ - q[i] - d * t[..., None], axis=-1); on = r < far; far = np.where(on, r, far); w_ = np.where(on, wide * np.sin(math.pi * np.clip((i + t) / (n - 1) * .90 + .06, 0, 1)) ** .7, w_)
         return st(1.15, .55, far / np.maximum(w_, 1e-6))
-    for s in (1, -1):                                    # broad strands run from the parting to both sides and back, as the hair is combed
-        for y0, az1, el1, w, much in ((-.050, 62, 20, .0030, .55), (-.040, 82, 6, .0044, .62), (-.026, 101, -4, .0030, .50), (-.012, 119, -12, .0048, .62), (.004, 136, -18, .0032, .50), (.018, 152, -22, .0046, .60), (.030, 168, -24, .0030, .50)):
-            a0, a1 = on_crown(s * .004, y0), crown(s * az1, el1); broad = np.maximum(broad, much * along_way(a0, a1, w)); dark = np.maximum(dark, 1.1 * along_way(on_crown(s * .003, y0 - .002), crown(s * (az1 - 2.2), el1), .0010))
-    for s in (1, -1):
-        for p, bend, w, much, top in ((171, 4, .0006, .40, 34), (146, 7, .0006, .40, 30), (111, 5, .0006, .40, 30), (92, 3, .0006, .40, 30), (70, 2, .0006, .40, 34)):
-            way = s * (p + bend * np.sin(np.clip((el + 20) / 100, 0, 1) * math.pi)); off = np.abs((az - way + 180) % 360 - 180) * np.maximum(.02, np.cos(np.radians(el))) * .00195; dark = np.maximum(dark, much * st(1.25 * w, .55 * w, off) * st(top, top - 14, el))
+    for s in (1, -1):                                    # a few broad strands of unequal width leave the parting and curve back towards the crown braid, only a little darker than the rest
+        for y0, (azm, elm), (az1, el1), w, much in ((-.020, (78, 56), (112, 0), .0105, .36), (.000, (104, 57), (133, -14), .0034, .42), (.022, (136, 58), (157, -22), .0072, .30)):
+            a0, am, a1 = on_crown(s * .003, y0), crown(s * azm, elm), crown(s * az1, el1); broad = np.maximum(broad, much * along_way(a0, a1, w, through=am))
     dark = np.maximum(dark, 1.15 * st(.0024, .0010, np.abs(x)) * st(.046, .030, y) * st(1.487, 1.496, z)); broad = np.maximum(broad, .30 * st(.012, .003, np.abs(x)) * st(.050, .020, y) * st(1.487, 1.500, z))          # the parting
-    across_ = az * np.cos(np.radians(el)) * .00195; return inks("hair", .54 + .46 * glint(x, y, z) + fine_hair(across_) * 1.1 - .16 * st(1.430, 1.375, z) - .34 * broad - .60 * dark)
+    across_ = az * np.cos(np.radians(el)) * .00195; return inks("hair", .54 + .46 * glint(x, y, z) + fine_hair(across_) * .8 * st(62, 40, el) - .16 * st(1.430, 1.375, z) - .46 * broad - .60 * dark)
 def piece_grid(i, n, m):
     """Corners of a broad piece of hair: rows from the root to the point, columns from its first edge to the second. 0 to 5: the fringe (PIECES), 6 and 7: the lock at her left and at her right side."""
     if i > 5: return side_lock(1 if i == 6 else -1, n, m)
     _, e0, e1, off = PIECES[i]; q0, q1 = smooth_way(e0, n), smooth_way(e1, n); out_ = lambda i, t: (.0016 + off + .0016 * math.sin(math.pi * t) + .0200) * step(0, .17, i / (n - 1)) - .0200          # its root lies in the crown, so that it grows out of the parting without an edge
     return [[fringe(float(a[0] + (b[0] - a[0]) * t), float(a[2] + (b[2] - a[2]) * t), out_(i, t)) for t in np.linspace(0, 1, m)] for i, (a, b) in enumerate(zip(q0, q1))]
-STRANDS = {0: ((.40, .10, .86, .0006), (.72, .25, .95, .0005)), 1: ((.30, .12, .80, .0005), (.58, .08, .92, .0007), (.82, .30, .90, .0005)), 6: ((.15, .25, .95, .0006), (.47, .12, .78, .0008), (.68, .30, .92, .0005), (.86, .20, .84, .0008))}; STRANDS[7] = STRANDS[6]          # thin lines in a piece: place across, from, to, half width
+STRANDS = {0: ((.40, .10, .86, .0006), (.72, .25, .95, .0005)), 1: ((.30, .12, .80, .0005), (.58, .08, .92, .0007), (.82, .30, .90, .0005)), 6: ((.15, .30, .95, .0006), (.50, .16, .80, .0009), (.80, .26, .88, .0006))}; STRANDS[7] = STRANDS[6]          # thin lines in a piece: place across, from, to, half width
 def paint_piece(i):
     a, b = across(f"piece{i}"); g = np.array(piece_grid(i, 33, 17)); x, y, z = (larger(g[..., k], a, b) for k in range(3)); wide = larger(np.linalg.norm(g[:, -1] - g[:, 0], axis=-1)[:, None].repeat(2, 1), a, b); dark = np.zeros(x.shape)
     for t, f0, f1, w in STRANDS.get(i, ((.36, .25, .85, .0005), (.68, .20, .92, .0006))): c = t + .03 * np.sin(5 * b); w_ = w * np.minimum(1, np.minimum(5 * (b - f0) / (f1 - f0), 5 * (f1 - b) / (f1 - f0))); dark = np.maximum(dark, .62 * np.where(w_ > 0, st(1.25, .5, np.abs(a - c) * wide / np.maximum(w_, 1e-6)), 0))
-    rim = st(.0016, .0006, np.minimum(a, 1 - a) * wide) * st(.10, .30, b); arc = st(.10, .0, b) * st(0, .3, a) if i > 5 else 0
-    if 1 < i < 6: arc = 1.7 * st(*((.55, .25) if i % 2 else (.95, .70)), a) * st(.07, .24, b) * st(.46, .24, b)          # the dark bow beside the parting, in the shade of the lock that rises there
+    rim = st(.0016, .0006, np.minimum(a, 1 - a) * wide) * st(.10, .30, b); arc = 1.1 * st(.085, .02, a) * st(.03, .09, b) * st(.34, .16, b) if i > 5 else 0          # the lower side of the bow beside the parting
     return inks("hair", .56 + .44 * glint(x, y, z) + fine_hair(a * wide) - .12 * b - .40 * rim - .30 * arc - .60 * dark)
 PLAITS = 8                                              # so many crossings the field of the braid holds, one above the other
 def lobe(p, q):
@@ -147,7 +143,7 @@ def paint_wall():
     a, b = across("wall"); u, z = 2 * a - 1, 1.020 + .405 * b; x = larger(np.array([[mane(p, q)[0] for p in np.linspace(-1, 1, 81)] for q in np.linspace(1.020, 1.425, 41)]), a, b); d = np.zeros(u.shape)
     for c, w in STREAKS: d = np.maximum(d, st(w * (.35 + .65 * st(1.36, 1.20, z)), w * .25, np.abs(u - c - .02 * np.sin(45 * z + 7 * c))))
     saw = lambda t: np.abs((t / math.pi) % 2 - 1); m1, m2 = 1.236 + .014 * np.sin(11 * u + 1), 1.168 + .016 * np.sin(9 * u)
-    shine = st(.004 + .016 * saw(47 * u), .001 + .014 * saw(47 * u), np.abs(z - m1)) * st(-.1, .2, np.sin(13 * u + 2)) + st(.006 + .020 * saw(41 * u + 1), .003 + .018 * saw(41 * u + 1), np.abs(z - m2)) * st(-.3, .0, np.sin(11 * u)); pink = st(1.145 + .07 * np.minimum(1, np.abs(x) / .25), 1.000 + .06 * np.minimum(1, np.abs(x) / .25), z)
+    shine = st(.004 + .016 * saw(47 * u), .001 + .014 * saw(47 * u), np.abs(z - m1)) * st(-.1, .2, np.sin(13 * u + 2)) + st(.006 + .020 * saw(41 * u + 1), .003 + .018 * saw(41 * u + 1), np.abs(z - m2)) * st(-.3, .0, np.sin(11 * u)); pink = st(1.120 + .055 * np.minimum(1, np.abs(x) / .25), .990 + .055 * np.minimum(1, np.abs(x) / .25), z)
     lines = [(tapered([(u0 * .28, z0), ((u0 + drift) * .28, (z0 + z1) / 2), (u0 * 1.02 * .28, z1)], w), much) for u0, z0, z1, w, drift, much in ((-.96, 1.40, 1.12, .0010, .015, .7), (-.86, 1.385, 1.22, .0006, .02, .5), (-.75, 1.40, 1.13, .0010, .03, .7), (-.62, 1.38, 1.16, .0006, -.02, .5), (-.50, 1.39, 1.12, .0010, .02, .7), (-.38, 1.36, 1.18, .0006, .03, .5), (-.24, 1.37, 1.12, .0010, -.03, .7), (-.12, 1.35, 1.19, .0006, .01, .5), (-.02, 1.345, 1.12, .0009, .02, .6), (.10, 1.36, 1.17, .0006, .03, .5), (.21, 1.37, 1.12, .0010, .03, .7), (.35, 1.38, 1.19, .0006, -.02, .5), (.47, 1.39, 1.12, .0010, -.02, .7), (.60, 1.38, 1.18, .0006, .02, .5), (.72, 1.40, 1.12, .0010, -.03, .7), (.84, 1.385, 1.21, .0006, -.02, .5), (.95, 1.40, 1.13, .0010, -.015, .7))]
     return inks("hair", .53 + fine_hair(u * .28) - .26 * d * st(1.375, 1.335, z) + .46 * np.minimum(1, shine) * (1 - .6 * d) - .24 * st(1.345, 1.395, z) - .62 * strokes(lines, u * .28, z, soft=.7)[0], tip=pink)
 

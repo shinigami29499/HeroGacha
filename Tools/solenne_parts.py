@@ -100,12 +100,14 @@ for x, z, out_, size_ in ((0, 1.2190, .0050, (.0046, .0030, .0050)), (-.0088, 1.
     k0 = len(V); ball(front(x, z, out_), size_, "gold", trunk, n=10, m=7); mid_ = sum((V[i][2] for i in range(k0, len(V))), 0) / (len(V) - k0); top_z = max(V[i][2] for i in range(k0, len(V))) - mid_
     for i in range(k0, len(V)): TONE[i] = .62 + .34 * (V[i][2] - mid_) / top_z
 WHOLE = False
-# choker: a broad gold band, a little higher behind
+# choker: a broad gold band, a little higher behind, engraved like the belt
 def neck(t, a, off=0):
     """t: from the lower edge (0) to the upper (1)."""
-    b = (1 - math.cos(a)) / 2; rx, f, k = .0385 - .0065 * t + off, -.0285 + .0010 * t - off, .0445 - .0030 * t + off; return T(math.sin(a) * rx, (f + k) / 2 - math.cos(a) * (k - f) / 2, 1.2525 + .0185 * b + (.0325 - .002 * b) * t)
+    b = (1 - math.cos(a)) / 2; rx, f, k = .0385 - .0065 * t + off, -.0285 + .0010 * t - off, .0445 - .0030 * t + off; return T(math.sin(a) * rx, (f + k) / 2 - math.cos(a) * (k - f) / 2, 1.2500 + .0185 * b + (.0385 - .002 * b) * t)
 AN = np.linspace(0, math.tau, 26 if LOW else 40, False)
-surface([[neck(t, a, o) for a in AN] for t, o in ((0, -.005), (0, 0), (.12, .0016), (.5, .0020), (.88, .0016), (1, 0), (1, -.005))], "gold", trunk, lambda i, j: metal(j * math.tau) - .08 * abs(2 * i - 1))
+k0 = len(V); rows_ = (0, 0, .12, .5, .88, 1, 1); surface([[neck(t, a, o) for a in AN] for t, o in ((0, -.005), (0, 0), (.12, .0016), (.5, .0020), (.88, .0016), (1, 0), (1, -.005))], "gold", trunk, lambda i, j: metal(j * math.tau) - .08 * abs(2 * i - 1))
+for i, t in enumerate(rows_):
+    for j, a in enumerate(AN): SPOT[k0 + i * len(AN) + j] = on_belt_(a, t)
 for t in (.03, .97): line([neck(t, a, .0008) for a in AN], .0013, "carve", trunk, closed=True)
 
 # ---------------------------------------------------------------- the belt: broad, engraved, with a point below in the middle
@@ -308,8 +310,8 @@ def long_tie(us, zs, sides, n):
     w = [on_mane(u, z) for u, z in zip(us, zs)]; it = iter([q for q in w for _ in range(sides)] + [w[0], w[-1]]); f = lambda p: next(it); f.region = None; return f
 def wall():
     """The long hair as one smooth sheet from the crown braid to the shoulder blades, widening backwards; below, its edge turns in under the curls that come out of it. Its inner side is a lighter peach."""
-    us = np.linspace(-1, 1, 49 if LOW else 81); zs = [1.42, 1.40, 1.38, 1.36, 1.34, 1.32, 1.30, 1.28, 1.265, 1.25, 1.235, 1.22, 1.205, 1.19, 1.175, 1.16, 1.145, 1.13, 1.11, 1.09, 1.07, 1.05]; low = lambda u: 1.040 - .020 * math.cos(9 * u); R, N = len(zs), len(us)
-    dive = lambda z: -.018 * step(1.135, 1.075, z); at = lambda u, i, off: (lambda z: mane(u, z, off + dive(z)))(min(zs[i], braid_z(u) + .006 - .001 * i) if i < R - 1 else low(u)); out = [at(u, i, 0) for i in range(R) for u in us]; ins = [at(u, i, -.009) for i in range(R) for u in us]; o = R * N; f = []; c = []
+    us = np.linspace(-1, 1, 49 if LOW else 81); zs = [1.42, 1.40, 1.38, 1.36, 1.34, 1.32, 1.30, 1.28, 1.265, 1.25, 1.235, 1.22, 1.205, 1.19, 1.175, 1.16, 1.145, 1.13, 1.11, 1.09, 1.07, 1.05]; low = lambda u: 1.040 - .020 * math.cos(9 * u) + .075 * step(.45, .80, abs(u)); R, N = len(zs), len(us)
+    dive = lambda z: -.018 * step(1.135, 1.075, z); at = lambda u, i, off: (lambda z: mane(u, z, off + dive(z)))(min(max(zs[i], low(u) + .004 * (R - 1 - i)), braid_z(u) + .006 - .001 * i) if i < R - 1 else low(u)); out = [at(u, i, 0) for i in range(R) for u in us]; ins = [at(u, i, -.009) for i in range(R) for u in us]; o = R * N; f = []; c = []
     for a in range(R - 1):
         for b in range(N - 1): q = (a * N + b, a * N + b + 1, (a + 1) * N + b + 1, (a + 1) * N + b); f += [q, tuple(o + i for i in reversed(q))]; c += ["hair", "peach"]
     rim = [b for b in range(N)] + [a * N + N - 1 for a in range(1, R)] + [(R - 1) * N + b for b in range(N - 2, -1, -1)] + [a * N for a in range(R - 2, 0, -1)]; f += [(rim[i], rim[(i + 1) % len(rim)], o + rim[(i + 1) % len(rim)], o + rim[i]) for i in range(len(rim))]; c += ["mid"] * len(rim)
@@ -319,9 +321,11 @@ wall()
 # outer strands, their ways and ends read on the back view (BACK)
 soft_root = lambda u: min(1, .02 + 2.3 * u) ** 1.2 * (1 - max(0, (u - .5) / .5) ** 1.5)          # a strand that comes out of the mass, pointed at both ends
 def long_shape(u): return min(1, .50 + 1.8 * u) * (1 - max(0, (u - .56) / .44) ** 1.7)
+def curl_shape(u): return min(1, .50 + 1.8 * u) * (1 - max(0, (u - .46) / .54) ** 1.55)          # grows slim early, so that there is air between the curls
 for i_, (u0, way, wide, colour, lift, swing) in enumerate(BACK):
+    wide *= .96 - .22 * step(.35, .62, abs(u0))
     pts, us = back_way(u0, way, lift + (.005 if colour == "hair" else 0), swing); n = 28 if LOW else 38; q = flow(pts, n); shift = .018 * math.sin(7.7 * u0 + 1); short = len(way) < 7 and abs(u0) < .9
-    lock(pts, wide, colour, .34, long_tie(list(flow([(u, 0, 0) for u in us], n)[:, 0]), [p[2] for p in q], 8, n), centre="axis", shape=long_shape, n=n, streak=.40 + .06 * math.sin(9 * u0), shine=.12, lie="side", pink=lambda x, z, shift=shift: pinkness(x, z + shift))
+    lock(pts, wide, colour, .34, long_tie(list(flow([(u, 0, 0) for u in us], n)[:, 0]), [p[2] for p in q], 8, n), centre="axis", shape=curl_shape, n=n, streak=.40 + .06 * math.sin(9 * u0), shine=.12, lie="side", pink=lambda x, z, shift=shift: pinkness(x, z + shift))
 def rooted(path, s, back=0, top=1.255):
     """The root lies on the long hair and begins as a point, so that a strand parts from it softly; half in and half out of it its outline was torn. Places of her left side, s: the side they are meant for; back: how far behind its first place the root begins, top: how high."""
     out = []; q = flow(path, 24); q = [tuple(q[k]) for k in range(0, 24) if q[k][2] < top][::2] + [path[-1]]
@@ -336,12 +340,12 @@ def side_strand(path, wide, colour, s, shine=.1, back=0, top=1.255, shape=soft_r
     n = 22 if LOW else 30; path = [(s * x, y, z) for x, y, z in rooted(path, s, back, top)]; q = flow(path, n); lock(path, wide, colour, .42, long_tie([s * .92] * n, [p[2] for p in q], 8, n), centre="axis", shape=shape, n=n, streak=.38, shine=shine, lie="side")
 # read on the left view of the sheet: they begin hidden under the crown braid and end in five separate curls, each with its own depth, end and height, none of them turned up far, or its tip stood beside her head like a horn when she bends
 for s in (1, -1):
-    side_strand([(.092, .100, 1.370), (.102, .106, 1.340), (.118, .116, 1.300), (.146, .142, 1.250), (.186, .190, 1.205), (.220, .236, 1.160), (.240, .262, 1.118), (.246, .262, 1.080), (.246, .246, 1.050), (.256, .250, 1.032), (.276, .272, 1.036)], .0205, "hair", s, top=1.372, shape=long_shape)
-    side_strand([(.106, .076, 1.386), (.110, .080, 1.345), (.122, .092, 1.300), (.144, .125, 1.240), (.178, .168, 1.190), (.202, .202, 1.140), (.212, .218, 1.090), (.210, .208, 1.040), (.212, .202, 1.004), (.226, .218, .982), (.246, .246, .984)], .0225, "mid", s, top=1.388, shape=long_shape)
-    side_strand([(.111, .054, 1.394), (.113, .054, 1.345), (.121, .066, 1.300), (.142, .108, 1.235), (.168, .142, 1.185), (.186, .168, 1.130), (.194, .180, 1.075), (.188, .172, 1.020), (.184, .160, .972), (.192, .168, .940), (.208, .192, .930)], .0215, "hair", s, back=.004, top=1.396, shape=long_shape)
-    side_strand([(.111, .036, 1.398), (.113, .034, 1.345), (.121, .046, 1.300), (.140, .078, 1.250), (.172, .112, 1.205), (.204, .130, 1.160), (.226, .136, 1.118), (.244, .132, 1.086), (.264, .122, 1.070), (.284, .112, 1.074)], .0190, "hair", s, back=.004, top=1.400, shape=long_shape)
-    side_strand([(.122, .078, 1.280), (.142, .092, 1.240), (.168, .108, 1.190), (.186, .120, 1.130), (.196, .126, 1.070), (.204, .124, 1.020), (.216, .116, .985), (.232, .112, .968)], .0200, "mid", s, back=.016, top=1.235)
-side_strand([(.120, .120, 1.285), (.152, .140, 1.248), (.186, .152, 1.215), (.214, .156, 1.196), (.236, .154, 1.190), (.2500, .150, 1.198)], .0085, "hair", 1)
+    side_strand([(.092, .100, 1.370), (.104, .112, 1.340), (.122, .131, 1.300), (.150, .161, 1.250), (.190, .206, 1.205), (.226, .240, 1.165), (.246, .258, 1.128), (.246, .254, 1.098), (.240, .241, 1.076), (.252, .245, 1.060), (.278, .268, 1.060)], .0200, "hair", s, top=1.372, shape=long_shape)
+    side_strand([(.106, .076, 1.386), (.112, .088, 1.345), (.126, .106, 1.300), (.150, .140, 1.245), (.182, .178, 1.195), (.208, .208, 1.150), (.223, .225, 1.105), (.220, .221, 1.062), (.219, .217, 1.025), (.238, .231, 1.004), (.270, .258, 1.000)], .0215, "mid", s, top=1.388, shape=long_shape)
+    side_strand([(.111, .054, 1.394), (.114, .060, 1.345), (.124, .076, 1.300), (.146, .110, 1.240), (.170, .144, 1.190), (.185, .168, 1.135), (.187, .178, 1.085), (.177, .163, 1.030), (.170, .156, .985), (.179, .173, .952), (.198, .206, .940)], .0210, "hair", s, back=.004, top=1.396, shape=long_shape)
+    side_strand([(.111, .036, 1.398), (.113, .038, 1.345), (.121, .050, 1.300), (.140, .080, 1.250), (.166, .110, 1.205), (.194, .132, 1.165), (.216, .144, 1.125), (.228, .142, 1.096), (.242, .130, 1.076), (.266, .116, 1.070), (.290, .106, 1.082)], .0200, "mid", s, back=.004, top=1.400, shape=long_shape)
+    side_strand([(.122, .078, 1.280), (.142, .096, 1.240), (.160, .116, 1.190), (.170, .132, 1.130), (.167, .137, 1.070), (.159, .131, 1.020), (.157, .134, .975), (.167, .150, .942), (.184, .172, .926)], .0180, "hair", s, back=.016, top=1.235)
+    side_strand([(.120, .094, 1.300), (.142, .114, 1.262), (.172, .140, 1.226), (.204, .168, 1.196), (.232, .196, 1.174), (.252, .220, 1.166)], .0120, "hair", s, back=.004, top=1.285)
 # the lighter hair inside: beside the neck and, further down, beside the belt
 for s in (1, -1):
     zp = [1.350, 1.320, 1.290, 1.260, 1.230, 1.200, 1.170, 1.140, 1.110, 1.080, 1.050, 1.020, .995]; up_ = np.linspace(.42, 1, 8 if LOW else 14); mf2 = lambda z, s=s: float(np.interp(z, (.98, 1.05, 1.12, 1.20, 1.28, 1.34), (.084, .078, .070, .058, .040, .028))) + (.016 * step(1.375, 1.340, z) * step(1.10, 1.20, z) if s < 0 else 0); inner = lambda u, z: (s * _mw(z) * (.93 - .22 * step(1.12, 1.0, z) - .09 * step(1.15, 1.23, z)) * math.sin(u * math.pi / 2), mf2(z) + (_mb(z) - .035 - mf2(z)) * (1 - math.sin(u * math.pi / 2)), z)

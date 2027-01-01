@@ -88,7 +88,7 @@ def at_rest():
     for k in keys:
         for i, q in enumerate(k.data): q.co += d[i]
     for v, q in zip(face.data.vertices, keys[0].data): v.co = q.co
-at_rest(); slim(.020, .060); large_eyes(1.16, .0012, 1.16, 1.10)
+at_rest(); slim(.020, .060); large_eyes(1.00, .0012, 1.16, 1.10)
 LIGHTS = {}; parts("solenne_parts.py")
 def kept(c, name):
     """Of the old body only the neck and the hands stay; trunk, arms, legs, feet and scalp are made in solenne_parts.py."""
