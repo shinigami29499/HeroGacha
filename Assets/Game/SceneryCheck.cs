@@ -20,9 +20,10 @@ public static class SceneryCheck
 
     public static IEnumerator Run(StringWriter log, System.Func<string, IEnumerator> shot)
     {
-        string Ok(bool good) => good ? "ok" : "WRONG"; int level = Quality.Held, sky = Weather.Kind;
+        string Ok(bool good) => good ? "ok" : "WRONG"; int level = Quality.Held, sky = Weather.Kind; string only = "," + Scenery.Asked() + ",";
         foreach (string id in Scenery.Names)
         {
+            if (only != ",," && !only.Contains("," + id + ",")) continue;
             // The weather of the menu is kept on the computer; only dry weather shows the light of the place.
             Weather.Set(0); Scenery.Held = id; Arena.Return(0); yield return Frames(200); log.WriteLine($"place {id}: {Ok(Stands(id))}, its own light {Ok(Weather.Own_ != null && Weather.Kind == 0)}"); yield return shot("place-" + id);
             CamDrag.Zoom = 1.6f; yield return Frames(90); yield return shot("place-" + id + "-far"); CamDrag.Zoom = 1; yield return Frames(40);
@@ -32,7 +33,7 @@ public static class SceneryCheck
             Weather.Set(0);
         }
         Scenery.Held = null; Arena.Return(0); yield return Frames(120); log.WriteLine($"the endless fight is on the court: {Ok(Scenery.Here == "" && Court && Weather.Own_ == null && !Object.FindAnyObjectByType<Scenery>())}"); yield return shot("place-court");
-        foreach (var (chapter, id) in new[] { (1, "lin-village"), (2, "mountain-yard"), (3, ""), (14, "silver-city"), (31, "lamp-road"), (53, ""), (60, "vellamar-quay"), (102, "mountain-yard") })
+        foreach (var (chapter, id) in new[] { (1, "lin-village"), (2, "mountain-yard"), (3, ""), (14, "silver-city"), (31, "lamp-road"), (53, ""), (60, "vellamar-quay"), (74, "far-glade"), (80, "far-glade"), (82, "pale-shore"), (102, "mountain-yard") })
         {
             Story(chapter, true); Arena.Return(0); yield return Frames(90); log.WriteLine($"the fight of chapter {chapter} is at \"{Scenery.Here}\": {Ok(id == "" ? Scenery.Here == "" && Court : Stands(id))}"); yield return shot("place-chapter-" + chapter);
         }

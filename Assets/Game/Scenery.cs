@@ -31,6 +31,10 @@ public class Scenery : MonoBehaviour
                 light = new() { sun = new(.62f, .60f, -.50f), light = new(1.42f, 1.02f, .56f), sky = new(.56f, .54f, .66f), haze = Color.white, tint = new(1, .99f, .97f), cover = .16f, edge = .14f, drift = .012f, day = .7f, beams = .05f, shine = .10f, colour = 10 } },
         new() { id = "vellamar-quay", set = "quay", chapters = new[] { 51, 52, 54, 55, 56, 57, 58, 59, 60 }, strength = .88f, ground = new(.60f, .50f, .42f), low = new(.46f, .44f, .42f), high = new(.40f, .52f, .60f), lamp = new(1, .60f, .26f), thick = 34,
                 light = new() { sun = new(.66f, .56f, -.50f), light = new(1.36f, .92f, .58f), sky = new(.50f, .56f, .70f), haze = Color.white, tint = new(1, .99f, .98f), cover = .16f, edge = .14f, drift = .012f, day = .65f, beams = .04f, shine = .16f, colour = 10 } },
+        new() { id = "far-glade", set = "glade", chapters = new[] { 74, 75, 76, 77, 78, 79, 80 }, strength = .84f, ground = new(.47f, .50f, .35f), low = new(.44f, .62f, .56f), high = new(.54f, .70f, .70f), lamp = new(1, .70f, .34f), thick = 26,
+                light = new() { sun = new(.52f, .70f, -.46f), light = new(1.20f, 1.10f, .74f), sky = new(.50f, .64f, .66f), haze = Color.white, tint = new(.99f, 1, .98f), cover = .34f, edge = .16f, drift = .010f, day = .7f, beams = .09f, shine = .12f, colour = 10 } },
+        new() { id = "pale-shore", set = "shore", chapters = new[] { 81, 82, 83, 84 }, strength = .74f, ground = new(.62f, .61f, .57f), low = new(.72f, .76f, .75f), high = new(.66f, .72f, .74f), lamp = new(1, .66f, .32f), thick = 17,
+                light = new() { sun = new(-.48f, .66f, -.46f), light = new(.98f, .94f, .88f), sky = new(.58f, .66f, .70f), haze = Color.white, tint = new(.99f, 1, 1), cover = .14f, edge = .18f, drift = .008f, day = .6f, beams = .03f, shine = .20f, colour = 9 } },
         new() { id = "red-fortress", set = "fortress", strength = .85f, colour = .62f, ground = new(.52f, .33f, .30f), low = new(.44f, .16f, .13f), high = new(.30f, .12f, .20f), lamp = new(1, .47f, .15f), thick = 22,
                 light = new() { sun = new(.70f, .55f, -.45f), light = new(1.30f, .66f, .36f), sky = new(.46f, .38f, .52f), haze = Color.white, tint = new(1, .985f, .97f), cover = .24f, edge = .12f, drift = .014f, day = .45f, beams = .05f, shine = .14f, colour = 6 } },
         new() { id = "hidden-village", set = "hidden", strength = .72f, ground = new(.56f, .56f, .48f), low = new(.58f, .68f, .62f), high = new(.62f, .70f, .70f), lamp = new(1, .66f, .30f), thick = 16,
@@ -51,6 +55,15 @@ public class Scenery : MonoBehaviour
     public static string Here { get; private set; } = "";
     /// <summary>Only for checks and films: this place, whatever is fought; null: the one of the chapter.</summary>
     public static string Held;
+    /// <summary>Only for checks: the places asked for with "place a,b" of Live.cs, empty for all of them. Asking once takes it away.</summary>
+    public static string Asked()
+    {
+        string only = "";
+#if UNITY_EDITOR
+        only = UnityEditor.SessionState.GetString("place", ""); UnityEditor.SessionState.EraseString("place");
+#endif
+        return only;
+    }
     /// <summary>Every place there is, for the checks.</summary>
     public static IEnumerable<string> Names { get { foreach (var p in all) yield return p.id; } }
 
