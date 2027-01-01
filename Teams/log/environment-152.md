@@ -14,7 +14,14 @@
 - All seven looked at in their own light too (`run13/a.jpg`, `b.jpg`), all 17 place checks ok: READY. The check sets dry weather itself now, because the menu's weather is kept on the computer.
 - **Six more places** (coordinator, 1 January 2027: "go on with the next places, the far glade first"): far-glade, pale-shore, ice-valley, gale-pass, white-vault, kiln. All six scripts are in `Tools/scenery/sets/`, all six have their row in `Scenery.cs`. 1.52 is merged in. The Design lead draws the six floors (asked 1 January, same folder and names as before); until then they have the shared stones.
 - The painted floors had a faint line where left and right edge meet; `ground.py` paints those few columns over (mountain-yard, silver-city, lamp-road, red-fortress are replaced).
-- **Next step:** build what is not yet built (`make.sh <set> <ground.png> <light>`), look, copy `<set>.bytes` and `-shade.png` to `Assets/Game/Resources/Scenery/`, one Unity turn `size:phone places:far-glade,pale-shore,ice-valley,gale-pass,white-vault,kiln`, correct, put the floors in with `ground.py`, speed with `perf:`, READY for each.
+- **READY (1 January 2027): far-glade, pale-shore, ice-valley, gale-pass, white-vault, kiln**, each with its own floor. Chapters 36 to 39, 41, 44 to 50, 64, 65, 68, 69, 74 to 84. Pictures: `D:/AnimeArt/HeroGacha/work/environment-152/six.jpg` (normal view), `six-far.jpg` (zoomed out), all single ones in `run15/`.
+  - Checked in Unity (`run15`, phone size): all six load with their own light, the lightest and the highest level, rain, snow and night; 20 chapters get the right place or the court; no shader errors. Speed on the lightest level with 32 enemies (PC): kiln 46.7, pale-shore 47.9, court 46.9 pictures a second.
+  - Not checked: a real phone; the rest of the big check.
+  - Triangles: kiln 236k (above the aim of 200k, no slower than the court), shore 208k, valley 202k, glade 140k, vault 111k, pass 98k.
+  - The depth part of the haze in `Stage.hlsl` now follows `thick` when it is above 26; the seven older places have 26 or less and stay as they were.
+  - Known: the weather is the player's choice, so it can rain in the vault and in the Kiln.
+  - A release has to do nothing by hand: everything loads from `Resources/Scenery`.
+- **Next step:** wait for the coordinator: places with three chapters or fewer are still on the court.
 
 ## What it costs (editor, RTX 3070, 1920 x 1080, 32 enemies, mean GPU time of a picture)
 
