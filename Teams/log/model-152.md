@@ -225,3 +225,10 @@
 - **Checks:** compile ok, `coat who=celestia` 0 WRONG, `coat falls` skirt at most 0.1 cm in a leg, `attacks 4` ok. Reinhart's `coat` shows 1 WRONG (thrown up, left), old fault.
 - **Not done:** her own calm high-priestess moves (she still uses Tansy's; Motion or a pose worker), hero page, phone. She is in no game roster until Fight adds her kit; card waits in `Assets/UI/Waiting/celestia`.
 - **Next for me:** Anselm.
+
+## Anselm in work (1 January 2027, night)
+
+- Builder worker on `claude/model-152-anselm` (`af7baf00`, build `l`, log `Teams/log/model-152-anselm.md` there). Round one 84, round two worker 85; by my look at `work/model-152-anselm/l.jpg` about 80. Round three given: pauldrons (no spikes, rounded sloped plate), hair back (layered, no slab), face (mature, jaw), short cape over shoulders and upper arms with clearance, long cape flare and folds, A-pose of the arms if easy.
+- **Not READY.** After round three: join into this branch, film in Unity (`turnx.sh anselm-m "anselm,side,Stand,Run,Attack 1,Attack 2,Heavy hit"`), his own spear and sword moves are not written (he plays Reinhart's guard moves).
+- **Queue after Anselm:** the twins with their two true forms (`Teams/confirmed/twins.md`, art in `work/twins-owner-2027-01-01/`, `twin-black-owner-2027-01-01/`, `twin-wolf-owner-2027-01-01/`), then Isveig (`work/isveig-owner-2027-01-01/`).
+- **Celestia's own moves** (calm high priestess, looks up) are still open: a pose worker.
