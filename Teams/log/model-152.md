@@ -215,3 +215,13 @@
 - **Done:** Suyin round three READY (`842b4a30`, above). Celestia round two: a builder worker continues in `.claude/worktrees/agent-acbbe92cb2a426f61` on `claude/model-152-celestia` (from `977cb908`); its log is `Teams/log/model-152-celestia.md` there.
 - **Next:** when the worker returns: join `claude/model-152-celestia` into this branch, Unity film (`turnx.sh celestia-i "celestia,side,Stand,Run,Attack 1"` style, see `work/model-152/turnx.sh`), grade, then her own calm high-priestess moves. After Celestia: Anselm, the twins with their two true forms, Isveig. Amarante and Solenne stay as READY on `claude/model-152-two` `9d6cc5bf`.
 - **How to go on:** read this file's last sections, then the Celestia log on its branch.
+
+## READY: Celestia round two (build i), 1 January 2027, evening
+
+**Take `claude/model-152-suyin-in`** (holds Solenne, Amarante, Suyin build r and Celestia build i; the worker's own branch is `claude/model-152-celestia` `61779c76`).
+
+- **Seen in Unity** (film `celestia-i/`, sheet `work/model-152/celestia-i-look.jpg`): stand, run, bottle shot, heal an ally, heavy hit, both ways, both cameras. Wreath runs to the tiara, temple hair closed, sandals, corset, sleeves and staff read well from both cameras. Face accepted after one quick look (owner relaxed the face check on 1 January).
+- **Score:** worker 89.5 (no part under 85); by my eye in the film about 90. Under the relaxed face rule this passes. Still different from the sheet: plain necklace drop, a little less full bow loops, narrower long skirt point, scrolls instead of flowers on the skirt ornament.
+- **Checks:** compile ok, `coat who=celestia` 0 WRONG, `coat falls` skirt at most 0.1 cm in a leg, `attacks 4` ok. Reinhart's `coat` shows 1 WRONG (thrown up, left), old fault.
+- **Not done:** her own calm high-priestess moves (she still uses Tansy's; Motion or a pose worker), hero page, phone. She is in no game roster until Fight adds her kit; card waits in `Assets/UI/Waiting/celestia`.
+- **Next for me:** Anselm.
