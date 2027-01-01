@@ -157,3 +157,35 @@ The Model lead filmed build r in Unity and refused it for one reason: facing lef
 **Checks on build t.** The coat check is ok, and the longest piece is 165 % to the right and 164 % to the left, as before. `attacks 4` reports 0 WRONG. `katana` with `SWORD=long` reports 10 WRONG in 50 runs, as before; these belong to the Motion lead. The brow card stands at least 1.01 mm in front of the skin in all 49 mixes. Run, Attack 2, thrown up and knocked down were drawn from below and from the game camera, from both sides, every sixth frame from 2 to 56. The shorts are closed in all of them. In idle and run the eye on the side of the camera is free, except in the turn at the start of the run.
 
 **Not checked.** Anything in Unity: the shader and `Vrm.cs` were not compiled there, and her materials must be built again before the new numbers count. The new pictures were compared with a Unity film only for build r and its old material numbers, so how the painted palette arrives in the game is still to be seen. Skills and ultimate in pictures. The frames between the drawn ones.
+
+## 1 January 2027: sixth round, build u3, installed in Assets/Amarante
+
+The Model lead saw build t in Unity and accepted it as the base. This round was for what Unity still showed: a nearly black fringe, fur like torn paper, a narrow bow, and the parts below 90. `claude/model-152-amarante-in` was merged in first. Build u3 has 476 bones, 111,142 triangles in Full, 58,128 in Body, and no open edges.
+
+**Why the fringe was black.** It was neither paint nor shade, it was the outline. The game draws the outline along the normals of the model, and in a fight it is about a centimetre wide. A lock of the fringe is 2.4 mm thick, and since the fifth round all its normals looked outwards, those of its back too. So the outline of the back came through the front, and the whole fringe stood there in the colour of the outline. Now the front looks outwards, the back looks back into the head, and the narrow sides look sideways (`hair_light()` in `make_amarante.py`). The tips of the loose strands had the same fault in a small way and were put right too.
+
+**Why my pictures did not show it.** They drew the outline 4 mm wide instead of a centimetre, gave the backs another direction than `Chibi.Round` does, and through a wrong test of a name lit the outline like hair. All three are put right, and the pictures now show build t with the black fringe just as the Unity film does (`t1-cmp.png`, film above, my picture below). What the earlier rounds said about outlines from my pictures is not reliable, for example that the tufts of the fur have none.
+
+**What changed.**
+
+- Crown and fringe: the two painted dark arches are soft now, and the fringe is brown with single dark strands.
+- Fur: the roll is a sixth thicker and round. It has one soft light, a warm grey below and short broad tufts only at the rim. The tufts take the light of the roll, and the outline of the game runs on beyond their tips as a grey torn rim.
+- Bow: the loops stand out further, and the ends are turned so that they are broad from the side as well.
+- Long hair: the curls at the sides follow the sheet. They fall first and then swing out, they end 4 cm further in than before, and their tips are pointed. A third lock on each side bends back inwards, as the left view of the sheet shows it.
+- Wrist guard: a sixth shorter, closer to the hand, with two domes instead of a flat board.
+- Boots: soft zigzag shades over the ankle and deeper folds in the outline. Sash: the line at its upper edge is orange as on the sheet, not gold.
+- The shoulder plates and the lace were not changed.
+
+**Scores against the sheet, judged by eye by the one who built her,** from pictures that do what the game does. The number in brackets is build t. Crown 90 (89), fringe 90 (88), temple plait 91 (91), face 91 (91), long hair 89 (88), bun and bow 90 (87), blouse with emblem and collar 91 (91), shoulder plates 89 (89), cape sleeves 90 (90), sleeves and cuffs 90 (90), gloves and guards 89 (88), sash and belts 89 (89), hip knot 90 (90), apron 92 (92), coat 90 (90), fur 89 (85), lace shorts 89 (89), stockings 92 (92), boots 90 (88), sword 90 (90). The average is 90.1, for build t it was 89.4. Six of the twenty are at 89. The fringe of build t was worth less than 88 in the game.
+
+**What still differs from the sheet.**
+
+- Fur: the rim is calmer than on the sheet, and the shaded half is more violet, because the light of the game colours it.
+- Long hair: from behind, the ends are straighter and harder than the curved ends of the sheet.
+- Shoulder plates: the engraving is flatter. Belts: the gold clasps are closed plates, on the sheet they are openwork.
+- Gloves: the fingers are shorter than on the sheet, and the guard begins a little lower.
+- Fringe: when she looks straight at the steep game camera, its tips lie in a mild brown shade. This is the thrown shade of `Toon.shader` (`Under`), which lies on every upright surface of every hero from that camera, so it was left alone.
+
+**Checks on build u3.** Under all 18 suns, with seven turns of the head and two cameras, the largest light area is 0.6 % of the hair. The coat check is ok, and the longest piece is 165 % to the right and 163 % to the left. `attacks 4` reports 0 WRONG, and `katana` with `SWORD=long` 0 WRONG in 50 runs, with the new sword poses. The brow card stands at least 1.01 mm in front of the skin in all 49 mixes. Run, Attack 2, thrown up and knocked down were drawn with the new poses from below and from the game camera, from both sides, every sixth frame from 2 to 56. The shorts are closed in all of them. In idle and run the eye on the side of the camera is free, except in the turn at the start of the run.
+
+**Not checked.** Build u3 in Unity. Skills and ultimate in pictures. The frames between the drawn ones. The moving fur and bow with the wide outline, because the simulator draws no outline.

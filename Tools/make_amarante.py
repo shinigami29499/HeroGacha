@@ -111,7 +111,7 @@ LEVEL = .30
 def hair_light():
     """The hair takes the light of the head as a whole (one_light() in amarante_parts.py): one band runs round it, not two stripes on every strand. The normals go into the FBX and the game takes them from there."""
     for low, one in ((False, body), (True, simple)):
-        count, ways = LIGHTS[low]; me = one.data; first = len(me.vertices) - count; mid = JH + Vector((0, .010, .02)); out = [n.vector.copy() for n in me.corner_normals]
+        count, ways = LIGHTS[low]; me = one.data; first = len(me.vertices) - count; mid = JH + Vector((0, .010, .02)); out = [n.vector.copy() for n in me.corner_normals]; side_of = {i: p.normal for p in me.polygons for i in p.loop_indices}
         for l in me.loops:
             way = ways.get(l.vertex_index - first)
             if not way: continue
@@ -119,7 +119,8 @@ def hair_light():
             if isinstance(way, tuple): out[l.index] = Vector(way); continue          # the stockings
             if way == "head":
                 # The hair combed over the head takes the light like a round head: each spot looks away from its middle. Earlier rounds turned whole halves of the crown to one side so that no border fell on it; in the stance her head is turned to the camera, and then a whole half took the edge light at once. The edge light on her hair is weaker instead (_Backlight in Toon.shader, Vrm.cs).
-                out[l.index] = d; continue
+                # Only what faces outwards: the game draws its outline along these normals, a centimetre wide in the fight, and a lock is 2 mm thick. With the back of the fringe looking outwards too, the outline of the back came through the front, and the whole fringe stood there in the colour of the outline. So the back looks back into the head and the narrow sides look sideways.
+                q = side_of[l.index]; k = q.dot(d); out[l.index] = d if k > .35 else -d if k < -.35 else q.copy(); continue
             # Nothing of the hair looks up by more than LEVEL: where a normal rises to about .4 the game draws its own straight band, and what looks up takes the light of the sun from behind, which lay on the crown as a light brown cap. So the whole crown looks to the side it lies on, and its light is painted.
             if n.z > LEVEL: flat = Vector((n.x, n.y, 0)); flat = flat.normalized() if flat.length > .08 else Vector((d.x, d.y, 0)).normalized(); n = flat * math.sqrt(1 - LEVEL ** 2) + Vector((0, 0, LEVEL))
             out[l.index] = n

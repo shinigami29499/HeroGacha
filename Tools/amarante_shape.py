@@ -2,7 +2,7 @@
 Everything is read in pixels of the sheet (1344 x 756). One pixel is PX metres; the floor is row 718, the middle of the front view column 230, that of the back view 968. In the left view column 490 is depth 0, in the right view column 711."""
 # ---------------------------------------------------------------- colours: plain, shade, light. The light of the game makes red and pale colours brighter, so they are a step darker than on the sheet.
 SHADED = dict(skin=("fbe3d6", "e0ab9f", "ffefe6"), hair=("56403f", "2f2126", "7d625d"), mid=("4c3838", "291d22", "6e5551"), deep=("3b2b2e", "20161b", "55413f"),
-              white=("e6e2e8", "a9a2b8", "f6f3f5"), fur=("e9e5ea", "b0a7bd", "faf8f9"), red=("b5292d", "6c1524", "d5504a"), cord=("a01e27", "55101c", "cc4643"),
+              white=("e6e2e8", "a9a2b8", "f6f3f5"), fur=("e8e4e2", "cbc1b8", "f6f3f2"), red=("b5292d", "6c1524", "d5504a"), cord=("a01e27", "55101c", "cc4643"),
               lining=("7c3340", "4a1c2c", "99505a"), gold=("c29a62", "73532f", "f3dcae"), bronze=("85613c", "4b3423", "b8925f"), leather=("49322f", "281b1c", "745650"),
               lace=("58463f", "1a1213", "8c7268"), stocking=("6c5b55", "4e403b", "86746a"), black=("2e2a31", "17151b", "5d5864"), blade=("30323c", "181920", "757b8c"))
 TIPS, LENGTH, deg = {}, {}, math.radians
