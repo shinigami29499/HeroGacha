@@ -23,7 +23,7 @@ public class Scenery : MonoBehaviour
     {
         new() { id = "lin-village", set = "village", chapters = new[] { 1 }, ground = new(.56f, .46f, .37f), low = new(.16f, .12f, .20f), high = new(.06f, .07f, .16f), thick = 20,
                 light = new() { sun = new(-.45f, .80f, -.40f), light = new(.44f, .52f, .92f), sky = new(.29f, .33f, .58f), haze = Color.white, tint = new(1, .99f, 1), cover = .36f, edge = .12f, drift = .012f, day = .25f, beams = .05f, shine = .16f, colour = 6 } },
-        new() { id = "mountain-yard", set = "yard", chapters = new[] { 2, 4, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102 }, ground = new(.60f, .53f, .42f), low = new(.80f, .66f, .52f), high = new(.62f, .62f, .68f), lamp = new(1, .52f, .18f), thick = 34,
+        new() { id = "mountain-yard", set = "yard", chapters = new[] { 2, 4, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102 }, strength = .78f, ground = new(.60f, .53f, .42f), low = new(.80f, .66f, .52f), high = new(.62f, .62f, .68f), lamp = new(1, .52f, .18f), thick = 34,
                 light = new() { sun = new(.64f, .60f, -.48f), light = new(1.30f, 1.02f, .66f), sky = new(.52f, .58f, .70f), haze = Color.white, tint = new(1, 1, .98f), cover = .20f, edge = .14f, drift = .012f, day = .7f, beams = .05f, shine = .14f, colour = 10 } },
         new() { id = "silver-city", set = "lake", chapters = new[] { 14 }, strength = .70f, ground = new(.58f, .61f, .71f), low = new(.20f, .24f, .46f), high = new(.10f, .13f, .32f), lamp = new(.80f, .84f, 1), thick = 24,
                 light = new() { sun = new(-.40f, .78f, -.48f), light = new(.72f, .82f, 1.22f), sky = new(.36f, .41f, .72f), haze = Color.white, tint = new(.98f, .99f, 1), cover = .20f, edge = .12f, drift = .010f, day = .35f, beams = .04f, shine = .22f, colour = 8 } },
