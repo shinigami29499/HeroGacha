@@ -97,14 +97,15 @@ HANDFROM = _ax(.472)
 cut(kept); fight_build(); both(); smaller_head(); round_chin(); soft_profile(.0034, .0018)
 
 def hair_light():
-    """The hair takes the light of the head as a whole (one_light() in solenne_parts.py): one band runs round it, not two stripes on every strand. The normals go into the FBX and the game takes them from there."""
+    """The sleeves have soft light of their own (sleeve_light() in solenne_shape.py). The hair takes the light of the head as a whole (one_light() in solenne_parts.py): one band runs round it, not two stripes on every strand. The normals go into the FBX and the game takes them from there."""
     for low, one in ((False, body), (True, simple)):
         count, ways = LIGHTS[low]; me = one.data; first = len(me.vertices) - count; mid = JH + Vector((0, .010, .02)); out = [n.vector.copy() for n in me.corner_normals]
         for l in me.loops:
             way = ways.get(l.vertex_index - first)
             if not way: continue
             p, n = me.vertices[l.vertex_index].co, out[l.index]; d = Vector((p.x - mid.x, p.y - mid.y, (p.z - mid.z) * .68)).normalized()
-            if way == "head": n = n.lerp(d, .88).normalized() if n.dot(d) > -.2 else n
+            if isinstance(way, Vector): n = way
+            elif way == "head": n = n.lerp(d, .88).normalized() if n.dot(d) > -.2 else n
             elif way == "petal": n = Vector((-.55, -.60, .40)).normalized()
             elif n.z > .42: flat = Vector((n.x, n.y, 0)); flat = flat.normalized() if flat.length > .08 else Vector((d.x, d.y, 0)).normalized(); n = flat * .9075 + Vector((0, 0, .42))
             out[l.index] = n

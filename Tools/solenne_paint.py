@@ -59,6 +59,7 @@ def paint_skirt():
     up = (.90 - .46 * crease * st(.16, .55, v) - 1.25 * dark - light)
     up -= .30 * st(.060, .008, v) + .50 * (.5 + .5 * np.cos(math.tau * (23 * u + .35 * np.sin(math.tau * 5 * u)) + 1)) ** 5 * st(.045, .015, v)          # gathered under the belt
     up -= .16 * st(.86, 1.0, np.abs(x) / wide)          # the sides turn away from the light
+    up -= .26 * st(.915, .990, u) * st(.06, .22, v) * st(.80, .55, v)          # the front edge over her bent left thigh turns away too: all in the light it stood out like a barrel
     q = np.interp(z, *ROLL); on = (u > .9) & (z < .47); up += on * (.20 * st(q - .001, q + .003, x) - .50 * st(q - .026, q - .003, x) * (x < q))
     up -= .60 * (u > .75) * (z < .24) * st(.0008, -.0008, z - np.interp(x, [c[0] for c in CURL], [c[1] for c in CURL])) * (x < CURL[-1][0] + .001)          # under the turned corner one looks at the inner side
     warm = .22 * bell(365 + x / .000625, 265, 75) * bell(down, 640, 190) * (lead > 0) + .16 * bell(x, -.115, .035) * bell(down, 640, 200) * (lead < 0)          # the legs shine a little through the thin cloth

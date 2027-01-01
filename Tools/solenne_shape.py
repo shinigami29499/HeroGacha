@@ -44,7 +44,7 @@ def pleat(u, k=.030):
     """Up to 1 right beside the edge of a fold, in its shade; falls off to the side."""
     return max(max(0, math.exp(-(d * (u - p)) / k) if d * (u - p) >= 0 else 0) for p, d in PLEATS)
 # Painted folds, read on the sheet enlarged 3.6 times (a pixel is .625 mm, the floor lies 1.008 m under the top of the cut): place aside, place down, half width; how dark (below 0: light).
-FRONTFOLDS = [([(206, 120, 5.4), (182, 480, 23), (128, 950, 51.3), (40, 1460, 89.1)], .60), ([(300, 96, 5.4), (284, 440, 20.2), (236, 900, 43.2), (160, 1460, 75.6)], .58), ([(408, 92, 4), (398, 300, 11), (362, 600, 19), (306, 900, 15), (262, 1100, 6)], .52), ([(312, 250, 3), (352, 400, 10), (410, 452, 12), (470, 410, 4)], .34),
+FRONTFOLDS = [([(206, 120, 5.4), (182, 480, 23), (128, 950, 51.3), (40, 1460, 89.1)], .70), ([(300, 96, 5.4), (284, 440, 20.2), (236, 900, 43.2), (160, 1460, 75.6)], .68), ([(408, 92, 4), (398, 300, 11), (362, 600, 19), (306, 900, 15), (262, 1100, 6)], .64), ([(312, 250, 3), (352, 400, 10), (410, 452, 12), (470, 410, 4)], .44),
               ([(532, 130, 2), (592, 520, 9), (654, 960, 22), (738, 1460, 42)], .58), ([(566, 200, 2), (640, 800, 12), (690, 1460, 24)], .50)]
 BACKFOLDS = [([(-215, 240, 2), (-262, 720, 15), (-420, 1460, 46)], .58), ([(-148, 420, 2), (-182, 860, 15), (-268, 1460, 40)], .54), ([(-62, 560, 2), (-82, 960, 14), (-118, 1460, 36)], .52), ([(8, 300, 2), (12, 860, 13), (28, 1460, 34)], .50), ([(84, 500, 2), (112, 940, 15), (168, 1460, 38)], .54), ([(158, 380, 2), (196, 820, 15), (300, 1460, 42)], .54), ([(220, 260, 2), (276, 760, 15), (440, 1460, 46)], .58)]
 SIDEFOLDS = [([(10, 260, 2), (-30, 760, 14), (-130, 1460, 36)], .54), ([(62, 420, 2), (66, 880, 14), (62, 1460, 34)], .52), ([(104, 320, 2), (150, 800, 15), (232, 1460, 40)], .56), ([(140, 520, 2), (238, 980, 15), (366, 1460, 42)], .56)]
@@ -100,7 +100,7 @@ for i_, way in enumerate(FALL):
     for _ in range(3): q_[1:-1] = (q_[:-2] + 2 * q_[1:-1] + q_[2:]) / 4
     _F[i_] = q_
 # The winding edge itself, finer than nine falls can draw it: place round the arm in falls, then where it is.
-EDGE = ((0, .308, .015, .975), (.35, .303, .036, .966), (.70, .287, .066, .942), (1, .263, .092, .914), (1.45, .223, .092, .868), (2, .262, .171, .807), (2.5, .226, .150, .752), (3, .190, .119, .682), (3.45, .252, .195, .632), (4, .325, .264, .565), (4.33, .292, .232, .505), (4.66, .272, .220, .462), (5, .256, .207, .398), (5.28, .240, .190, .480), (5.6, .214, .150, .600), (6, .188, .116, .700), (7, .206, .042, .856), (8, .266, -.031, .924), (8.62, .296, -.010, .966), (9, .308, .015, .975))
+EDGE = ((0, .308, .015, .975), (.35, .303, .036, .966), (.70, .287, .066, .942), (1, .262, .096, .900), (1.45, .234, .110, .852), (2, .262, .171, .807), (2.5, .226, .150, .752), (3, .190, .119, .682), (3.45, .252, .195, .632), (4, .325, .264, .565), (4.33, .292, .232, .505), (4.66, .272, .220, .462), (5, .256, .207, .398), (5.28, .240, .190, .480), (5.6, .214, .150, .600), (6, .188, .116, .700), (6.5, .188, .078, .790), (7, .206, .040, .872), (7.5, .236, .000, .922), (8, .266, -.026, .950), (8.62, .296, -.010, .972), (9, .308, .015, .975))
 def edge_at(u):
     c = (u % 1) * FALLS; ks = [q[0] for q in EDGE]; i = max(k for k in range(len(EDGE) - 1) if ks[k] <= c); e = EDGE[:-1]; m = len(e); P_ = [np.array(e[(i + k) % m][1:]) for k in (-1, 0, 1, 2)]; x = (c - ks[i]) / (ks[i + 1] - ks[i]); tight = .85
     m0, m1 = (P_[2] - P_[0]) * .5 * tight, (P_[3] - P_[1]) * .5 * tight; return (2 * x ** 3 - 3 * x * x + 1) * P_[1] + (x ** 3 - 2 * x * x + x) * m0 + (3 * x * x - 2 * x ** 3) * P_[2] + (x ** 3 - x * x) * m1
@@ -115,10 +115,13 @@ def _hung(u, v):
     """u: round the arm (0 to 1, from the outside backwards), v: from the band (0) to the edge (1), as it hangs at her left."""
     c = (u % 1) * FALLS; i = int(c) % FALLS; x = c - int(c); r = min(19, int(v * 20)); y = v * 20 - r; P_ = [_F[(i + k) % FALLS, r] * (1 - y) + _F[(i + k) % FALLS, r + 1] * y for k in (-1, 0, 1, 2)]; cat = .5 * (2 * P_[1] + (P_[2] - P_[0]) * x + (2 * P_[0] - 5 * P_[1] + 4 * P_[2] - P_[3]) * x * x + (3 * P_[1] - P_[0] - 3 * P_[2] + P_[3]) * x ** 3)
     w = .006 + .020 * step(.02, .08, abs(u - .518)); e_ = (edge_at(u - w) + 2 * edge_at(u) + edge_at(u + w)) / 4; q = cat + (e_ - _fall_end(c, i, x)) * v ** 2.6; o = q - sum(_F[k, r] for k in range(FALLS)) / FALLS; o = o - np.array((0, 0, o[2])); o = o / (np.linalg.norm(o) + 1e-9)
-    wave = math.sin(math.tau * 7 * u + .6); wave *= 1 if wave > 0 else 1 - .9 * math.exp(-(((u + .5) % 1 - .5) / .13) ** 2); return q + o * .0170 * wave *           max(0, (v - .15) / .85) ** 1.4 * (1 - .8 * g5_(c))          # the edge falls in soft waves
+    wave = math.cos(math.tau * FALLS * (u - .5 / FALLS)); wave *= 1 if wave > 0 else 1 - .9 * math.exp(-(((u + .5) % 1 - .5) / .13) ** 2); return q + o * .0115 * wave *           max(0, (v - .15) / .85) ** 1.4 * (1 - .8 * g5_(c))          # the edge falls in soft waves, one between every two falls: seven on nine falls were bent unevenly and broke the light
 def _fall_end(c, i, x): P_ = [_F[(i + k) % FALLS, 20] for k in (-1, 0, 1, 2)]; return .5 * (2 * P_[1] + (P_[2] - P_[0]) * x + (2 * P_[0] - 5 * P_[1] + 4 * P_[2] - P_[3]) * x * x + (3 * P_[1] - P_[0] - 3 * P_[2] + P_[3]) * x ** 3)
 OUTER = 1 if hung(0, .3, .001)[0] > hung(0, .3)[0] else -1
 def sleeve(s, u, v): return turned_back(s, hung(u, v))
+def sleeve_light(s, u, v):
+    """Which way the cloth of a sleeve faces the light, the same for its outer and its inner side and without its folds: light goes through thin cloth, so it is never dark and bright in turns. Half of it is the round of the sleeve, half the way up as it hangs."""
+    mid = sum(np.array(hung(k / FALLS, v)) for k in range(FALLS)) / FALLS; o = np.array(hung(u, v)) - mid; o[2] = 0; n = .55 * o / (np.linalg.norm(o) + 1e-6) + np.array((0, 0, .62)); a, b = Vector(turned_back(s, n + np.array(SHOULDER))), Vector(turned_back(s, SHOULDER)); return (a - b).normalized()
 
 # ---------------------------------------------------------------- hair. The crown is one round shape; below it the long hair is a wide bow behind her (u from her right front edge -1 to her left 1).
 CROWN, CSIZE = np.array((0, .003, 1.420)), (.1095, .1165, .1215, .108)          # middle; half width, front, back, up
@@ -218,5 +221,5 @@ def back_way(u0, way, lift, deep):
         if z < w[0][1] + .030 or abs(u0) > .75: break
         u = u0 + (u1 - u0) * step(1.36, w[0][1], z); pts.append(mane(u, z, under(z))); us.append(u)
     for i, (x, z) in enumerate(w):
-        u = across(x, z); t = i / (len(w) - 1); y = mane(u, z, under(z))[1]; a, b = step(.30, .68, t), step(.66, 1, t); pts.append((x, (y * (1 - a) + deep[0] * a) * (1 - b) + deep[1] * b, z)); us.append(u)
+        u = across(x, z); t = i / (len(w) - 1); y = mane(u, z, under(z))[1]; a, b = step(.30, .68, t), step(.66, 1, t); pts.append((x, y * (1 - a) + deep[0] * a + (.50 * (deep[1] - deep[0])) * b - .009 * math.sin(math.pi * step(.45, 1, t)), z - (.004 if i == len(w) - 1 and len(w) == 7 else 0))); us.append(u)          # a soft S also from the side: a little in, then out and down; ends that ran straight back stood off her like claws
     return pts, us
