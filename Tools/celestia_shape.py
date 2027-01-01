@@ -6,7 +6,7 @@ def Xb(px): return (972.5 - px) * PX          # back view
 def Yl(px): return (px - 464.5) * PX          # left view: behind her is positive
 def Zy(px): return (731 - px) * PX
 # ---------------------------------------------------------------- colours: plain, shade, light. The light of the game makes pale colours brighter, so white and hair are a step darker than on the sheet.
-SHADED = dict(skin=("fde0d2", "e8b7a8", "fff0e5"), white=("e4e0df", "b2aab4", "f5f2ef"), lining=("d6cab9", "b8ab98", "e4dacb"), veil=("e6e0e0", "b9b0ba", "f3efee"), gold=("b98d52", "754f2c", "f7dca6"), carve=("8a6234", "5a3c20", "b08650"), pale=("a9d3c4", "6fa293", "e4f5ec"),
+SHADED = dict(skin=("fde0d2", "e8b7a8", "fff0e5"), white=("e4e0df", "b2aab4", "f5f2ef"), lining=("f0e7d9", "d3c7b6", "fbf5ea"), veil=("e6e0e0", "b9b0ba", "f3efee"), gold=("b98d52", "754f2c", "f7dca6"), carve=("8a6234", "5a3c20", "b08650"), pale=("a9d3c4", "6fa293", "e4f5ec"),
               hair=("e7c78b", "bd8c54", "fae9bb"), mid=("d9b278", "a97a48", "eecf98"), deep=("c2945c", "8c6138", "d6ae76"), line=("75686c", "564a50", "988a90"), turq=("2fa0ae", "17606f", "9fe4e2"), tassel=("2c7ea0", "1a4f6c", "62b4cc"), sole=("a67c48", "6a4a2a", "c99d64"), amber=("e8701c", "a52c0c", "ffd24a"), pearl=("eae4da", "b7ab9f", "fbf7ee"), feather=("c0935a", "7c5531", "ecd0a0"))
 TIPS = dict(veil=("f3dcd2", "d4b6b0", "f9e9e2"), hair=("e0b67c", "b88550", "f0d09a"))          # what a field runs into: the sleeve where the arm shows through, the hair at its ends
 COLOURS = {n: c[0] for n, c in SHADED.items()}; NAMES = list(COLOURS); SPOT, LENGTH = {}, {}
@@ -56,7 +56,7 @@ _wide, _fore, _behind = (even(OZ, q) for q in (WIDE, FORE, BEHIND))
 def skirt(u, z, off=0):
     """A place of the skirt. u: 0 at its rear edge, round behind her to 1 and a little further at its front edge."""
     d_ = turn_of(u); a = deg(d_); w, f, b = _wide(z), _fore(z), _behind(z); mid, d = (f + b) / 2, (b - f) / 2; s, c = math.sin(a), math.cos(a)
-    puff = .105 * g_(d_, 229, 10.5) * g_(z, .305, .085)          # the long point bellies out behind its front edge, as from all four sides of the sheet
+    puff = .128 * g_(d_, 228, 12.0) * g_(z, .300, .090)          # the long point bellies out behind its front edge, as from all four sides of the sheet
     wave = (.0030 * step(.80, .60, z) + .0070 * step(.62, .42, z)) * math.cos(math.tau * 10 * u + .9) - .012 * step(.70, .50, z) * g_(d_, 190, 7); o = off + wave + (.0070 * step(.985, 1.0, u) if u > .9 else 0) + .0030 * g_(z, .93, .03) * abs(s)
     x, y = s * (w + o + puff), mid - c * (d + o + puff)
     if z > .60:                                          # never inside hips and thighs
@@ -129,27 +129,30 @@ def round_head(p): x, y, z = p; qx, qy = x / CSIZE[0], (y - CROWN[1]) / (CSIZE[1
 def off_head(a, k, z): c = math.cos(a); k *= ks_(z); return (float(k * CSIZE[0] * math.sin(a)), float(CROWN[1] - k * c * (CSIZE[1] if c > 0 else CSIZE[2])), float(z))
 # The mass behind: a bow round her neck from the one ear to the other, read on front, back and side views.
 MZ = (1.215, 1.240, 1.265, 1.290, 1.315, 1.340, 1.370, 1.400, 1.430)
-MW, MB, MF = (.140, .1430, .1420, .1350, .1230, .1110, .1020, .0985, .0970), (.1480, .1530, .1520, .1420, .1290, .1200, .1140, .1115, .1110), (.022, .022, .022, .022, .022, .022, .022, .022, .022)
+MW, MB, MF = (.140, .1430, .1420, .1350, .1230, .1110, .1020, .0985, .0970), (.1480, .1530, .1520, .1420, .1290, .1200, .1140, .1115, .1110), (.042, .042, .040, .036, .030, .025, .022, .022, .022)
 _mw, _mb, _mf = (even(MZ, q) for q in (MW, MB, MF))
-def mane(u, z, off=0): a = u * math.pi / 2; w, b, f = _mw(z), _mb(z), _mf(z); return (math.copysign(abs(math.sin(a)) ** .92, u) * (w + off), f + (b + off - f) * max(0, math.cos(a)) ** .85, z)
+def mane(u, z, off=0): a = u * math.pi / 2; w, b, f = _mw(z), _mb(z), _mf(z); return (math.copysign(abs(math.sin(a)) ** .92, u) * (w + off) * (1 - .10 * step(.80, 1, abs(u)) * step(1.36, 1.32, z)), f + (b + off - f) * max(0, math.cos(a)) ** .85, z)
 MANES = 9; MU = np.linspace(-.96, .96, MANES); MPZ = (1.385, 1.345, 1.305, 1.265, 1.225)          # nine chains of four pieces
 CHAINS_ = {f"Hair_mane{i}": [mane(u, z) for z in MPZ] for i, u in enumerate(MU)}
 def brow_y(x, z): return -.094 - .175 * min(.045, max(0, z - 1.380)) + 5.15 * x * x          # the forehead, measured on the finished face
 # The large lock of each side: from the parting over the temple and the upper part of the ear backwards, one broad surface between two edges (front view and left view of the sheet).
-SWEEP_LOW = [(.0015, -.0880, 1.4900), (.0100, -.0985, 1.4790), (.0230, -.1010, 1.4630), (.0345, -.0995, 1.4430), (.0470, -.0945, 1.4210), (.0615, -.0840, 1.4010), (.0750, -.0690, 1.3850), (.0860, -.0490, 1.3710), (.0940, -.0270, 1.3620), (.1000, -.0020, 1.3580), (.1060, .0240, 1.3600), (.1090, .0440, 1.3640)]
-SWEEP_HIGH = [(.0020, -.0560, 1.5140), (.0180, -.0620, 1.5090), (.0400, -.0620, 1.4960), (.0600, -.0560, 1.4760), (.0760, -.0460, 1.4520), (.0880, -.0320, 1.4280), (.0960, -.0160, 1.4080), (.1010, .0020, 1.3930), (.1050, .0200, 1.3820), (.1080, .0360, 1.3760), (.1100, .0480, 1.3710), (.1095, .0560, 1.3680)]
-def swoop(s, n, m):
+SWEEP_LOW = [(.0015, -.0880, 1.4900), (.0100, -.0985, 1.4790), (.0230, -.1010, 1.4630), (.0350, -.0985, 1.4430), (.0500, -.0905, 1.4210), (.0665, -.0775, 1.4010), (.0785, -.0620, 1.3855), (.0880, -.0420, 1.3750), (.0950, -.0200, 1.3700), (.1000, .0020, 1.3670), (.1050, .0240, 1.3640), (.1090, .0440, 1.3660), (.1120, .0620, 1.3720)]
+SWEEP_HIGH = [(.0018, -.0680, 1.5080), (.0150, -.0740, 1.5010), (.0340, -.0730, 1.4860), (.0520, -.0650, 1.4650), (.0690, -.0510, 1.4390), (.0830, -.0340, 1.4140), (.0920, -.0140, 1.3960), (.0985, .0060, 1.3830), (.1040, .0250, 1.3740), (.1080, .0440, 1.3710), (.1110, .0620, 1.3730)]
+# the second lock lies over its upper edge: from under the wreath over the upper ear, its soft end further back
+OVER_LOW = [(.0300, -.0780, 1.4890), (.0470, -.0720, 1.4670), (.0640, -.0580, 1.4400), (.0785, -.0410, 1.4150), (.0885, -.0210, 1.3960), (.0965, .0000, 1.3810), (.1020, .0220, 1.3700), (.1060, .0430, 1.3660), (.1085, .0640, 1.3690)]
+OVER_HIGH = [(.0330, -.0560, 1.5050), (.0530, -.0490, 1.4880), (.0710, -.0350, 1.4620), (.0840, -.0190, 1.4360), (.0925, -.0020, 1.4130), (.0985, .0140, 1.3970), (.1030, .0310, 1.3850), (.1065, .0480, 1.3760), (.1085, .0660, 1.3710)]
+def swoop(s, n, m, low=SWEEP_LOW, high=SWEEP_HIGH, lift=.045):
     """Rows from the parting to the end, each from its lower to its upper edge."""
-    f, b = flow(SWEEP_LOW, n), flow(SWEEP_HIGH, n); out = []
+    f, b = flow(low, n), flow(high, n); out = []
     for i in range(n):
         (a0, k0, z0), (a1, k1, z1) = round_head(f[i]), round_head(b[i]); row = []; u = i / (n - 1)
-        for t in np.linspace(0, 1, m): k = k0 + (k1 - k0) * t + (.030 + .050 * math.sin(math.pi * t) * (1 - .5 * u)) * step(0, .12, u) - .050 * step(.08, 0, u) - .085 * step(.80, 1, u); q = off_head(a0 + (a1 - a0) * t, k, z0 + (z1 - z0) * t); row.append((s * q[0], q[1], q[2]))
+        for t in np.linspace(0, 1, m): k = k0 + (k1 - k0) * t + (lift + .050 * math.sin(math.pi * t) * (1 - .5 * u)) * step(0, .12, u) - .050 * step(.08, 0, u) - .035 * step(.80, 1, u); q = off_head(a0 + (a1 - a0) * t, k, z0 + (z1 - z0) * t); row.append((s * q[0], q[1], q[2]))
         out.append(row)
     return out
 # Longer locks. name, pieces, way (places at her left), half width, colour, how round it is. Read on the sheet: the curl before her right shoulder is the longest, the one at her left is shorter.
-FRONTR = [(.0980, .0150, 1.3740), (.1020, .0190, 1.3420), (.1060, .0270, 1.3120), (.1000, .0100, 1.2860), (.0800, -.0240, 1.2640), (.0560, -.0540, 1.2460), (.0450, -.0720, 1.2220), (.0540, -.0760, 1.2000), (.0710, -.0700, 1.1920), (.0770, -.0640, 1.2000)]
+FRONTR = [(.0980, .0200, 1.3740), (.1160, .0370, 1.3440), (.1330, .0450, 1.3150), (.1310, .0310, 1.2880), (.1090, -.0080, 1.2680), (.0730, -.0490, 1.2500), (.0550, -.0710, 1.2290), (.0560, -.0790, 1.2080), (.0740, -.0760, 1.1980), (.0920, -.0680, 1.2050)]
 FRONTR2 = [(.0900, .0130, 1.3640), (.0970, .0200, 1.3340), (.0960, .0170, 1.3060), (.0820, -.0060, 1.2800), (.0610, -.0360, 1.2590), (.0480, -.0620, 1.2380), (.0450, -.0800, 1.2120), (.0520, -.0860, 1.1880), (.0580, -.0900, 1.1780)]
-FRONTL = [(.0980, .0180, 1.3740), (.1030, .0320, 1.3460), (.1050, .0400, 1.3200), (.0990, .0270, 1.2940), (.0840, .0000, 1.2750), (.0660, -.0320, 1.2620), (.0590, -.0540, 1.2470), (.0670, -.0650, 1.2350), (.0800, -.0690, 1.2350), (.0850, -.0690, 1.2420)]
+FRONTL = [(.0980, .0220, 1.3740), (.1160, .0370, 1.3460), (.1310, .0440, 1.3200), (.1260, .0290, 1.2970), (.0980, -.0060, 1.2800), (.0690, -.0380, 1.2640), (.0620, -.0570, 1.2480), (.0700, -.0670, 1.2340), (.0860, -.0680, 1.2320), (.0960, -.0650, 1.2420)]
 FRONTL2 = [(.0900, .0170, 1.3620), (.0960, .0250, 1.3360), (.0950, .0280, 1.3100), (.0840, .0200, 1.2870), (.0680, .0000, 1.2680), (.0580, -.0200, 1.2540), (.0620, -.0340, 1.2400)]
 OUTR = [(.0930, .0040, 1.3880), (.1030, .0060, 1.3620), (.1200, .0060, 1.3380), (.1380, .0020, 1.3150), (.1440, .0000, 1.2950), (.1350, -.0020, 1.2800), (.1250, -.0030, 1.2850)]          # the thin outer loop at her right
 OUTL = [(.0930, .0040, 1.3880), (.1040, .0060, 1.3600), (.1220, .0060, 1.3380), (.1400, .0020, 1.3250), (.1580, .0000, 1.3210), (.1720, -.0020, 1.3280), (.1760, -.0030, 1.3400)]          # and the flick at her left
@@ -161,12 +164,13 @@ for s, k, sets in ((1, "L", (FRONTL, FRONTL2, OUTL, CURLL)), (-1, "R", (FRONTR, 
 for n, pieces, pts, *_ in LOOSE: CHAINS_[n] = [tuple(p) for p in flow(pts, pieces + 1)]
 for s, k in ((1, "L"), (-1, "R")): CHAINS_[f"Hair_lock_temple{k}"] = [tuple(p) for p in flow([tuple(np.mean([(s * a[0], a[1], a[2]), (s * b[0], b[1], b[2])], 0)) for a, b in zip(flow(SWEEP_LOW, 9), flow(SWEEP_HIGH, 9))][3:], 4)]
 # strands behind her over the smooth mass: where they begin and end across (u) and how deep they hang, half width, which way the tip turns
-BACK = [(-0.97, -1.0, 1.236, 0.0155, -1, "hair"), (-0.84, -0.81, 1.222, 0.0185, 1, "hair"), (-0.71, -0.74, 1.214, 0.0175, -1, "hair"), (-0.57, -0.6, 1.226, 0.0190, -1, "mid"), (-0.44, -0.41, 1.206, 0.0180, 1, "hair"), (-0.31, -0.28, 1.219, 0.0155, 1, "hair"), (-0.18, -0.21, 1.204, 0.0185, -1, "hair"), (-0.05, -0.02, 1.226, 0.0175, 1, "hair"), (0.07, 0.04, 1.198, 0.0190, -1, "hair"), (0.19, 0.16, 1.222, 0.0180, -1, "hair"), (0.32, 0.35, 1.209, 0.0155, 1, "mid"), (0.45, 0.42, 1.226, 0.0185, -1, "hair"), (0.58, 0.61, 1.206, 0.0175, 1, "hair"), (0.71, 0.74, 1.22, 0.0190, 1, "hair"), (0.84, 0.87, 1.216, 0.0180, 1, "hair"), (0.97, 1.0, 1.236, 0.0155, 1, "hair"), (-.38, -.36, 1.238, .0150, 1, "deep"), (.14, .12, 1.236, .0150, -1, "deep"), (-.64, -.66, 1.240, .0150, -1, "deep"), (.65, .67, 1.240, .0150, 1, "deep")]
+BACK = [(-.97, -1.00, 1.232, .0190, -1, "hair"), (-.85, -.88, 1.218, .0235, -1, "hair"), (-.72, -.74, 1.212, .0235, -1, "hair"), (-.59, -.60, 1.222, .0240, -1, "hair"), (-.46, -.47, 1.205, .0240, -1, "hair"), (-.33, -.33, 1.216, .0225, -1, "hair"), (-.20, -.20, 1.203, .0240, -1, "hair"), (-.07, -.07, 1.220, .0235, -1, "hair"), (.07, .06, 1.198, .0245, -1, "hair"), (.20, .19, 1.217, .0235, 1, "hair"), (.33, .32, 1.206, .0225, 1, "hair"), (.46, .46, 1.222, .0240, 1, "hair"), (.59, .60, 1.205, .0235, 1, "hair"), (.72, .74, 1.217, .0240, 1, "hair"), (.85, .88, 1.214, .0235, 1, "hair"), (.97, 1.00, 1.232, .0190, 1, "hair")]
+BACK += [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 1.226, .0225, a[4], "mid") for a, b in zip(BACK[1:-2], BACK[2:-1])]          # a second layer behind closes what opens between two ends
 def back_way(u0, u1, low, turn_):
     """A strand from under the wreath, in a soft S outwards and in again, its tip turned aside and a little away from her."""
     # each lock leaves the mass in a bow of its own and ends in a hook that stands away from her shoulders, like the wavy ends of the sheet
     zs = np.array([1.394, 1.360, 1.325, 1.295, 1.268, 1.245, 1.228, 1.215]); zs = 1.394 + (zs - 1.394) * (1.394 - low) / .179; out = []
-    for i, z in enumerate(zs): t = i / 7; u = u0 + (u1 - u0) * step(0, .8, t) + .085 * math.sin(math.tau * (t * 1.05 + .02)) * turn_ * step(.08, .5, t) + .075 * turn_ * step(.74, 1, t); p = mane(max(-1.08, min(1.08, u)), z, -.0060 + .0125 * step(0, .30, t) + .010 * math.sin(math.pi * min(1, t * 1.25)) ** 2 - .006 * step(.60, .80, t) + .018 * step(.78, 1, t)); out.append(p)
+    for i, z in enumerate(zs): t = i / 7; u = u0 + (u1 - u0) * step(0, .8, t) + .062 * math.sin(math.tau * (t * 1.05 + .02)) * turn_ * step(.08, .5, t) + .095 * turn_ * step(.76, 1, t); p = mane(max(-1.08, min(1.08, u)), z, -.0060 + .0125 * step(0, .30, t) + .010 * math.sin(math.pi * min(1, t * 1.25)) ** 2 - .006 * step(.60, .80, t) + .018 * step(.78, 1, t)); out.append(p)
     return out
 
 # ---------------------------------------------------------------- the belt of chain and what hangs from it: (degrees round her, height). It lies on the skirt.
@@ -179,7 +183,7 @@ for s, k in ((1, "L"), (-1, "R")):
     for i, (d, z0, z1) in enumerate(TASSELS): p = on_skirt_at(s * d, z0, .010); HANGS[f"Hang_tassel{k}{i}"] = ("hips", [p, (p[0] * 1.02, p[1] * 1.02, (z0 + z1) / 2 + .010), (p[0] * 1.06, p[1] * 1.05, z1)])
 HANGS["Hang_sun"] = ("hips", [on_skirt_at(0, .912, .007), on_skirt_at(0, .884, .009), on_skirt_at(0, .832, .010)])
 for s, k in ((1, "L"), (-1, "R")):
-    HANGS[f"Hang_loop{k}"] = ("hips", [(s * .012, .078, .985), (s * .036, .094, .945), (s * .062, .104, .895)]); HANGS[f"Hang_drop{k}"] = ("head", [(s * .0650, -.0170, 1.3455), (s * .0650, -.0175, 1.3330), (s * .0650, -.0180, 1.3050)])
+    HANGS[f"Hang_loop{k}"] = ("hips", [(s * .008, .082, .990), (s * .040, .108, .955), (s * .066, .116, .905)]); HANGS[f"Hang_drop{k}"] = ("head", [(s * .0650, -.0170, 1.3455), (s * .0650, -.0175, 1.3330), (s * .0650, -.0180, 1.3050)])
 # ---------------------------------------------------------------- the wreath: a tilted ring round the crown; t: degrees from the front
 def wreath(d, off=0, up=0):
     """A place on the ring, up: across the band, in metres."""
@@ -190,7 +194,7 @@ def waist(z, a, off=0):
     f, b, w = trunk_at(z); s_, c = math.sin(a), math.cos(a); return np.array((math.copysign(abs(s_) ** ROUNDED, s_) * (w + off), (f + b) / 2 - math.copysign(abs(c) ** ROUNDED, c) * ((b - f) / 2 + off), z))
 def corset_xyz(a, t, off=0):
     """t: from the lower edge (0), which runs to a point in front, to the upper (1)."""
-    x = abs((a + math.pi) % math.tau - math.pi); lo = float(np.interp(x, (0, .35, .7, 1.2, 1.6, 2.4, math.pi), (.9490, .9585, .9675, .9810, .9880, .9970, 1.0035))); hi = float(np.interp(x, (0, .35, .7, 1.2, 1.6, math.pi), (1.0735, 1.0680, 1.0625, 1.0570, 1.0555, 1.0590))); z = lo + (hi - lo) * t
+    x = abs((a + math.pi) % math.tau - math.pi); lo = float(np.interp(x, (0, .12, .35, .7, 1.2, 1.6, 2.4, math.pi), (.9500, .9575, .9680, .9795, .9890, .9920, .9975, 1.0035))); hi = float(np.interp(x, (0, .35, .7, 1.2, 1.6, math.pi), (1.0735, 1.0680, 1.0625, 1.0570, 1.0555, 1.0590))); z = lo + (hi - lo) * t
     w, f, b = _c(z, (.949, .970, .990, 1.005, 1.018, 1.030, 1.045, 1.060, 1.074), (.0960, .0890, .0850, .0800, .0782, .0810, .0865, .0935, .0975)), _c(z, (.949, .970, 1.000, 1.030, 1.050, 1.062, 1.074), (-.1080, -.1050, -.1035, -.1085, -.1170, -.1235, -.1290)), _c(z, (.949, .970, .990, 1.020, 1.060), (.0600, .0560, .0535, .0505, .0545)); s, c = math.sin(a), math.cos(a)
     return (math.copysign(abs(s) ** ROUNDED, s) * (w + off), (f + b) / 2 - math.copysign(abs(c) ** ROUNDED, c) * ((b - f) / 2 + off + .0026 * g_(a if abs(a) < 2 else 9, 0, .10)), z)          # a slight ridge down the middle of the front
 def collar_xyz(a, t, off=0):
