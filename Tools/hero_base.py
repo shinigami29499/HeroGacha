@@ -404,8 +404,8 @@ def even_rim(bm, index):
         for v in at[k]: v.co = q + turn @ out
 def cut(kept):
     """Takes the old body apart. kept(middle of a face, its old material) gives (kind, colour) of what stays, or None."""
-    global im, KINDS, mats, CROWN
-    CROWN = crown_now()                                # the skin under the hair is about to go: the crown of the head is measured before
+    global im, KINDS, mats, STD_CROWN
+    STD_CROWN = std_crown_now() if STANDARD else None  # the skin under the hair is about to go: the crown of the head is measured before
     im = picture(); KINDS = ["SKIN", "CLOTH", "HAIR", *globals().get("OWN_KINDS", ())]; mats = {k: material(k) for k in KINDS}
     old = [m.name if m else "" for m in body.data.materials]
     bm = bmesh.new(); bm.from_mesh(body.data); uv = bm.loops.layers.uv.active
@@ -603,8 +603,8 @@ def smaller_head(k=HEADSIZE, wide=1, deep=1, ahead=(0, 0, 0)):
     bpy.ops.object.mode_set(mode="OBJECT")
     for n, w in way.items(): JOINT[n] = w @ JOINT[n]
     fight_build(); chin_back()
-    global CROWN
-    if CROWN: CROWN = way["J_Bip_C_Head"] @ CROWN
+    global STD_CROWN
+    if STD_CROWN: STD_CROWN = way["J_Bip_C_Head"] @ STD_CROWN
 
 def chin_back(far=.006):
     """The owner's choice of 27 December 2026: the chin of both heroes lies 6 mm further back, the jaw follows softly. In the face itself and in every expression."""
@@ -821,12 +821,13 @@ def save(iris):
 # A choice of the builder: STANDARD = "female" or "male", set before this file is run, with FORM = 2. Without it nothing here happens and a builder makes what it made before.
 # The body is built as before, in the space all parts are written in; save() then moves it into the standard as its last step. The file then holds the body as the fight shows it:
 # bones.txt says "build 3", which needs a build with every size 1 in Assets/Game/Builds.cs before such a body goes into the game.
+# The builders share one space with this file and have names like HEAD and CROWN of their own: what is added here is called STD, std_ or STANDARD.
 STANDARD = globals().get("STANDARD")
-CROWN = None                                             # the top of the skin of the head, see cut()
-exec(compile(open(os.path.join(here, "standard.py"), encoding="utf-8").read(), "standard.py", "exec"))
+STD_CROWN = None                                         # the top of the skin of the head, see cut()
+STD = {}; exec(compile(open(os.path.join(here, "standard.py"), encoding="utf-8").read(), "standard.py", "exec"), STD)
 
 # Widths of the joints, lengths of the limbs and thickness of everything, per sex. Lengths in metres; thickness and widths are factors on the shape all parts are written in.
-SHAPE = {
+STD_SHAPE = {
     "female": dict(shoulder=.115, hip=.084, ankle=.100, upper=.232, fore=.222,
                    hips=(1.00, .96), spine=(.94, .90), chest=(.96, .92), upperchest=(.98, .94), neck=.94,
                    upperarm=1.10, forearm=1.18, hand=1.10, thigh=1.00, calf=1.13, foot=1.12),
@@ -834,9 +835,9 @@ SHAPE = {
                  hips=(.98, .98), spine=(1.04, 1.00), chest=(1.12, 1.04), upperchest=(1.18, 1.06), neck=1.14,
                  upperarm=1.28, forearm=1.34, hand=1.22, thigh=1.05, calf=1.22, foot=1.22),
 }
-JAW_SHARP = .0075                                        # a man's jaw line lies at most this far inside the woman's (the standard allows JAW_MOST)
+STD_JAW = .0075                                          # a man's jaw line lies at most this far inside the woman's (the standard allows JAW_MOST)
 
-def crown_now():
+def std_crown_now():
     """The highest point of the skin of head and face, as the body stands now."""
     tops = [one.matrix_world @ one.data.vertices[i].co for one in (body, face) for p in one.data.polygons if "_SKIN" in (one.data.materials[p.material_index].name if one.data.materials[p.material_index] else "") for i in p.vertices]
     return max(tops, key=lambda p: p.z).copy() if tops else None
@@ -844,16 +845,16 @@ def crown_now():
 def to_standard():
     """Moves the finished body into the standard. Every bone gets a new place and a size of its own along each axis; every corner follows the bones it hangs on, as the game does with the sizes of Builds.cs.
     The head and the face only grow as a whole, so that one face stays one face. A man differs from a woman in the widths of the body and, a little, in the line of the jaw."""
-    global CROWN, SIZES
+    global STD_CROWN, SIZES
     assert FORM == 2, "the standard is built from the form 2 shape"
-    want, shape = BODY[STANDARD], SHAPE[STANDARD]
+    want, shape = STD["BODY"][STANDARD], STD_SHAPE[STANDARD]
     meshes = [o for o in bpy.data.objects if o.type == "MESH"]
     J = {b.name: rig.matrix_world @ b.head_local for b in rig.data.bones}
     j = lambda n: J["J_Bip_" + n]
     chin = min((face.matrix_world @ face.data.vertices[i].co).z for p in face.data.polygons if "_Face_00_SKIN" in face.data.materials[p.material_index].name for i in p.vertices)
-    grow_head = HEAD / (CROWN.z - chin)
-    chin_to = want["height"] - HEAD
-    hip_to, neck_to, ankle_to = want["legs"], chin_to - NECK, shape["ankle"]
+    grow_head = STD["HEAD"] / (STD_CROWN.z - chin)
+    chin_to = want["height"] - STD["HEAD"]
+    hip_to, neck_to, ankle_to = want["legs"], chin_to - STD["NECK"], shape["ankle"]
     knee_to = ankle_to + (hip_to - ankle_to) * (j("L_LowerLeg").z - j("L_Foot").z) / (j("L_UpperLeg").z - j("L_Foot").z)
     long_ = (neck_to - hip_to) / (j("C_Neck").z - j("L_UpperLeg").z)                    # the torso, all its pieces alike
     up = lambda p: hip_to + (p.z - j("L_UpperLeg").z) * long_
@@ -909,7 +910,7 @@ def to_standard():
                 for k in keys.key_blocks: k.data[v.index].co = back @ moved(m @ k.data[v.index].co, w)
                 v.co = keys.key_blocks[0].data[v.index].co
             else: v.co = back @ moved(m @ v.co, w)
-    CROWN = moved(CROWN, [("J_Bip_C_Head", 1)])
+    STD_CROWN = moved(STD_CROWN, [("J_Bip_C_Head", 1)])
 
     bpy.ops.object.select_all(action="DESELECT"); bpy.context.view_layer.objects.active = rig; rig.select_set(True); bpy.ops.object.mode_set(mode="EDIT")
     m, back = rig.matrix_world.copy(), rig.matrix_world.inverted()
@@ -920,15 +921,15 @@ def to_standard():
     for b in rig.data.edit_bones: b.head, b.tail = ends[b.name]
     bpy.ops.object.mode_set(mode="OBJECT")
 
-    jaw = male_jaw(chin_to) if STANDARD == "male" else 0
+    jaw = std_male_jaw() if STANDARD == "male" else 0
     # from here on the body in the file is the body of the fight: the game sizes nothing, and show() draws it as it stands
     for n in new: JOINT[n] = new[n][0].copy()
     SIZES = {n: 1 for n in SIZES}; fight_build()
     with open(os.path.join(folder, "proportions.txt"), "w", encoding="utf-8", newline="\n") as f:
-        f.write(f"sex {STANDARD}\nchin {chin_to:.4f}\ncrown {CROWN.z:.4f}\n")
-    print("STANDARD %s: head grown by %.3f, chin %.4f, crown %.4f, neck joint %.4f, hip joint %.4f, jaw moved at most %.4f" % (STANDARD, grow_head, chin_to, CROWN.z, neck_to, hip_to, jaw))
+        f.write(f"sex {STANDARD}\nchin {chin_to:.4f}\ncrown {STD_CROWN.z:.4f}\n")
+    print("STANDARD %s: head grown by %.3f, chin %.4f, crown %.4f, neck joint %.4f, hip joint %.4f, jaw moved at most %.4f" % (STANDARD, grow_head, chin_to, STD_CROWN.z, neck_to, hip_to, jaw))
 
-def male_jaw(chin, much=None):
+def std_male_jaw():
     """The one difference in a man's face: below the mouth the line from the ear to the chin bows out less, so it reads straighter and a little sharper. The chin keeps its height and everything from the mouth up stays as it is."""
     m, back = face.matrix_world, face.matrix_world.inverted(); keys = face.data.shape_keys.key_blocks
     at = [m @ q.co for q in keys[0].data]
@@ -939,7 +940,7 @@ def male_jaw(chin, much=None):
     for i, p in enumerate(at):
         if p.z >= top: continue
         bow = math.exp(-((abs(p.x) - .050) / .024) ** 2) * ease(top, top - .018, p.z) * ease(.010, .040, abs(p.x))
-        d = (much or JAW_SHARP) * bow
+        d = STD_JAW * bow
         if d < 1e-5: continue
         most = max(most, d); step_ = back.to_3x3() @ Vector((-math.copysign(d, p.x), 0, 0))
         for k in keys: k.data[i].co += step_
