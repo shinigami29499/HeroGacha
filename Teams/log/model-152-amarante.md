@@ -176,7 +176,7 @@ The Model lead saw build t in Unity and accepted it as the base. This round was 
 - Boots: soft zigzag shades over the ankle and deeper folds in the outline. Sash: the line at its upper edge is orange as on the sheet, not gold.
 - The shoulder plates and the lace were not changed.
 
-**Scores against the sheet, judged by eye by the one who built her,** from pictures that do what the game does. The number in brackets is build t. Crown 90 (89), fringe 90 (88), temple plait 91 (91), face 91 (91), long hair 89 (88), bun and bow 90 (87), blouse with emblem and collar 91 (91), shoulder plates 89 (89), cape sleeves 90 (90), sleeves and cuffs 90 (90), gloves and guards 89 (88), sash and belts 89 (89), hip knot 90 (90), apron 92 (92), coat 90 (90), fur 89 (85), lace shorts 89 (89), stockings 92 (92), boots 90 (88), sword 90 (90). The average is 90.1, for build t it was 89.4. Six of the twenty are at 89. The fringe of build t was worth less than 88 in the game.
+**Scores against the sheet, judged by eye by the one who built her,** from pictures that do what the game does. The number in brackets is build t. Crown 90 (89), fringe 90 (88), temple plait 91 (91), face 91 (91), long hair 89 (88), bun and bow 90 (87), blouse with emblem and collar 91 (91), shoulder plates 89 (89), cape sleeves 90 (90), sleeves and cuffs 90 (90), gloves and guards 89 (88), sash and belts 89 (89), hip knot 90 (90), apron 92 (92), coat 90 (90), fur 89 (85), lace shorts 89 (89), stockings 92 (92), boots 90 (88), sword 90 (90). The average is 90.05, for build t it was 89.35. Six of the twenty are at 89. The fringe of build t was worth less than 88 in the game.
 
 **What still differs from the sheet.**
 
