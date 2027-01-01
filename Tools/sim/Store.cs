@@ -3,7 +3,7 @@ using UnityEngine;using System;using System.Collections.Generic;using System.IO;
 public static partial class Sim{
  static void Store_(string[] a){
   var dir=Path.Combine(Directory.GetCurrentDirectory(),"progress-check");Directory.CreateDirectory(dir);
-  int wrong=ProgressCheck.Run(dir,Console.WriteLine);
+  int wrong=ProgressCheck.Run(dir,Console.WriteLine);Amounts.MaxAll=false;          // these fights count saved levels
   void Ok(string what,bool good){if(!good)wrong++;Console.WriteLine($"{(good?"ok   ":"WRONG")} {what}");}
   var fight=Path.Combine(dir,"fight");Directory.CreateDirectory(fight);Progress.Apart(fight);Progress.Clock=()=>new DateTime(2026,12,28,12,0,0);Progress.Reset();
   string ended=null;StoryRun.Ended+=(c,won,got)=>{ended=$"{c} {won}";foreach(var r in got)ended+=$" {r.what} {r.amount}";};

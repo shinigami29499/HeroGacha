@@ -18,6 +18,10 @@ public abstract partial class Ranked : Fighter
     public abstract Fighter Against { get; }
     /// <summary>-1: the side of the heroes, 1: the side of the enemies.</summary>
     protected abstract float Flank { get; }
+    /// <summary>The same for whoever asks from outside: -1 the heroes' side (the captain's soldiers too), 1 the enemies'.</summary>
+    public float Camp => Flank;
+    /// <summary>Whether this one may choose that opponent at all. An enemy that cannot fight the captain's soldiers does not see them in its choice.</summary>
+    protected virtual bool Picks_(Ranked r) => true;
     /// <summary>Breaks up dashes.</summary>
     protected abstract bool Watchful { get; }
     public int Column { get; set; } = 1;

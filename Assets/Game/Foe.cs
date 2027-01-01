@@ -29,13 +29,15 @@ public partial class Foe : Ranked
 
     Hero prey;                                        // whom it is after
     public Hero Prey => prey;
-    protected override void Forget() { prey = null; order = Order.None; locked = outer = false; look_ = 0; }
+    Follower pal;                                     // or the golden soldier of a captain whom it fights in the place of a hero (Assail_); then prey is null
+    public Follower Pal => pal;
+    protected override void Forget() { prey = null; pal = null; order = Order.None; locked = outer = false; look_ = 0; }
     public Job job = Job.Warrior;
     /// <summary>A real warrior, who breaks up dashes. The plain ones only fight like him.</summary>
     public bool Drilled;
     /// <summary>Has a class that the player should see.</summary>
     public bool Marked => job != Job.Warrior || Drilled;
-    public override Job Class => job; public override Fighter Against => prey ? prey : null; protected override float Flank => 1; protected override bool Watchful => Drilled;
+    public override Job Class => job; public override Fighter Against => pal ? pal : prey ? prey : null; protected override float Flank => 1; protected override bool Watchful => Drilled;
     /// <summary>Fights from afar: keeps away and throws stars.</summary>
     public bool Thrower => job == Job.Ranger;
     /// <summary>Its place in the team while the round has not begun yet.</summary>
@@ -43,11 +45,13 @@ public partial class Foe : Ranked
     public const float March = 4.2f;                  // metres a second it goes there
     public bool Settled => !Alive || Flat(Spot - transform.position).magnitude < .5f;
     /// <summary>Whom it fights: the rules in Targets.cs.</summary>
-    Hero Pick() => Choose(prey) is Hero h ? h : prey && prey.Alive ? prey : Hero.One;
+    Hero Pick() { var c = Choose(pal ? pal : prey); pal = c is Follower p ? p : null; return c is Hero h ? h : pal ? null : prey && prey.Alive ? prey : Hero.One; }
+    /// <summary>Only the plain ones fight the golden soldiers of a captain (Assail_); giants, mini bosses, throwers, the squads of the line and dummies keep to the heroes, and do not see the soldiers in their choice.</summary>
+    protected override bool Picks_(Ranked r) => r is not Follower || !Giant && !Dummy && Boss == Mini.None && post == Watch.None && !Thrower;
 
     /// <summary>Only for checks: it is after this hero, for the next seconds.</summary>
-    public void After(Hero h) { prey = h; look_ = 9; }
-    protected override void Look(Ranked at) => prey = at as Hero;
+    public void After(Hero h) { prey = h; pal = null; look_ = 9; }
+    protected override void Look(Ranked at) { prey = at as Hero; pal = at as Follower; }
 
     float wait = 1.5f, down;
     bool outer; float change, ring = 2.05f;           // outer: waits in the second ring; change: seconds until it may take the other ring, or change between running and steps; ring: how far away it wants to be now
@@ -117,19 +121,34 @@ public partial class Foe : Ranked
                 if (h.Guarding) { h.Deflect(by, at, ride, star.damage); hero = h; back = true; way = Flat(by.transform.position - at).normalized; tone = Color.red; t = 0; }
                 else if (!h.Safe) { star.way = way; if (by && by.Afar_) ShotHits++; h.Hurt(by, star, at + ride); yield break; }
             }
+            if (!back) foreach (var p in Follower.Standing()) if (!p.Safe && Flat(p.transform.position - at).magnitude < Mathf.Max(.42f, pace * .03f)) { star.way = way; p.Hurt(by, star, at + ride); yield break; }          // a soldier of a captain who stands in the way
             if (back) foreach (var f in All.ToArray()) if (f is Foe && f.Alive && !met.Contains(f) && Flat(f.transform.position - at).magnitude < .55f) { met.Add(f); again.way = way; f.Hurt(hero, again, at + ride); if (f == by) yield break; }
             yield return null;
         }
         if (t >= air && Mathf.Abs(at.x) < Edge) Fx.Land(at, tone, .10f);
     }
 
-    /// <summary>Strikes this hero with the next blow of its row, stepping in as far as needed. hard: as a giant does it.</summary>
-    void Swing(Hero hero, float far, bool hard)
+    /// <summary>It fights a golden soldier of a captain by hand: walks up and strikes with the blows of its row, as it does a hero, without the play of rings and dashes.</summary>
+    void Assail_()
+    {
+        var to = Flat(pal.transform.position - transform.position); float far = to.magnitude; var walk = Vector3.zero; bool runs = false;
+        if (pal.Alive && !Stunned && move == null)
+        {
+            runs = !Lock(far, 2.3f, 3.1f); walk = runs ? Past(to, pal) * (Gait_ > 0 && !Giant ? Gait_ : 3.6f) : Kerb(Circle(to, 0, 1.55f, 1.15f));
+            if (Firm) { walk = Vector3.zero; runs = false; } if (runs) Head(walk); else Face(to);
+        }
+        if (Hero.Veiled(this)) walk *= 1 - Hero.VeilSlow; walk *= Chilly; if (!Tick(walk)) return;
+        wait -= Time.deltaTime; if (pal.Alive && far < 2.3f && wait <= 0) { wait = Random.Range(.8f, 1.7f); Swing(pal, far, false); return; }
+        Play(runs ? "run" : "idle", .15f);
+    }
+
+    /// <summary>Strikes this hero or soldier with the next blow of its row, stepping in as far as needed. hard: as a giant does it.</summary>
+    void Swing(Fighter hero, float far, bool hard)
     {
         Fx.Warn(Drawn + Vector3.up * 1.4f); target = hero;
         if (blow < 0) blow = Random.Range(0, Blows.Length);
         for (int i = 0; i < Blows.Length && Lacks(Blows[blow % Blows.Length].name, hero.transform.position.x > transform.position.x); i++) blow++;
-        if (Boss != Mini.None) { Basic_(hero, far); return; }
+        if (Boss != Mini.None) { Basic_(hero as Hero, far); return; }
         var s = Blows[blow++ % Blows.Length]; if (!Has(s.name)) s.name = "hit3"; s.damage *= Hurts * (Giant ? 1.4f : Hits(post)); if (Giant || hard) { s.heavy = true; s.windup *= 1.25f; }
         s.step = Mathf.Clamp(far - Arm(s.name) - .22f, 0, 1.7f);
         Begin(s);
@@ -173,7 +192,8 @@ public partial class Foe : Ranked
         Hero.Ring(this); if (!Dashing && Crushes_(Time.deltaTime)) return; if (Mini_()) return; if (Drill_()) return;
         if (Dashing) { if (Rush()) { Safe = job == Job.Assassin; return; } wait = job == Job.Assassin ? 0 : .1f; }
         else if (!Stunned && (move == null || landed || Needed) && StepIn()) { wait = .1f; return; }
-        Relieve(); if ((look_ -= Time.deltaTime) < 0 || !prey || !prey.Alive) { look_ = Random.Range(.45f, .65f); var old = prey; prey = Pick(); if (prey != old && !Thrower) locked = outer = false; }          // a new opponent: run there first
+        Relieve(); if ((look_ -= Time.deltaTime) < 0 || (pal ? !pal.Alive : !prey || !prey.Alive)) { look_ = Random.Range(.45f, .65f); var old = prey; var was = pal; prey = Pick(); if ((prey != old || pal != was) && !Thrower) locked = outer = false; }          // a new opponent: run there first
+        if (pal) { Assail_(); return; }
         var hero = prey; if (!hero) return;
         var to = Flat(hero.transform.position - transform.position);
         float far = to.magnitude;

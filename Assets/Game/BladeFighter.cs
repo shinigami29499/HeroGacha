@@ -1,12 +1,12 @@
 using UnityEngine;
 
-/// <summary>Where Severine's own moves (SeverineMoves.cs) come into the fight. All of it only while her body carries the katana: on a borrowed body she moves like everybody.</summary>
+/// <summary>Where Amarante's own moves (AmaranteMoves.cs) come into the fight. All of it only while her body carries the katana: on a borrowed body she moves like everybody.</summary>
 public partial class Hero
 {
     /// <summary>Her own body, with the katana in its hand.</summary>
     bool Slices => Frame.Blade is { Katana: true };
-    Pose Guards => Stancing ? SeverineMoves.Level.At(Right) : base.Guarded > 0 ? Pose.Mix(SeverineMoves.Stance.At(Right), SeverineMoves.Parries.At(Right), Mathf.SmoothStep(0, 1, base.Guarded)) : SeverineMoves.Stance.At(Right);
-    Blow Cut_(in Strike s) { Frame.Blade.Struck = Time.frameCount; return SeverineMoves.For(s, kicks).At(Right); }
+    Pose Guards => Stancing ? AmaranteMoves.Level.At(Right) : base.Guarded > 0 ? Pose.Mix(AmaranteMoves.Stance.At(Right), AmaranteMoves.Parries.At(Right), Mathf.SmoothStep(0, 1, base.Guarded)) : AmaranteMoves.Stance.At(Right);
+    Blow Cut_(in Strike s) { Frame.Blade.Struck = Time.frameCount; return AmaranteMoves.For(s, kicks).At(Right); }
 
     readonly Pose fitted = new(); float near;
     /// <summary>With a blade, a sword or a spear the steel reaches the enemy, not the hand (owner, 30 December 2026). Whoever stands close (the fight decides how close, not this) is struck with the elbows bent and the hips held back: the fist stays on this side and the blade goes through. From Room on nothing changes; at Room less Closes it is all of it.</summary>
@@ -33,17 +33,18 @@ public partial class Hero
                 if (momentAt != ActedAt) { momentAt = ActedAt; momentFrom = Pose.Mix(Posed, Posed, 0); }
                 return ReinhartMoves.Casts(momentFrom, Right, age, ActFor, wall);
             }
+            if (Crossing_ is { } crosses) return crosses;
             if (!Slices || !Alive || Act is not ("parry" or "riposte" or "stance" or "sheathe" or "sever")) return null; float t = Time.time - ActedAt; if (t > ActFor + .60f) return null;
             if (Act is "sheathe" or "sever" && !casting) return null;          // broken off
             if (momentAt != ActedAt) { momentAt = ActedAt; momentFrom = Pose.Mix(Posed, Posed, 0); }
             bool cuts = Act is "riposte" or "sever"; if (cuts && t < .14f) Frame.Blade.Struck = Time.frameCount;
             return Act switch
             {
-                "parry" => t < .42f ? SeverineMoves.Turns(momentFrom, Right, t) : null,
-                "riposte" => t < .40f ? SeverineMoves.Answers(momentFrom, Right, t) : null,
-                "stance" => t < .40f ? SeverineMoves.Calls(momentFrom, Right, t) : null,
-                "sheathe" => SeverineMoves.Sheathes(momentFrom, Right, t, SeverDraws),
-                _ => SeverineMoves.Severs(momentFrom, Right, t, SeverSheathes),
+                "parry" => t < .42f ? AmaranteMoves.Turns(momentFrom, Right, t) : null,
+                "riposte" => t < .40f ? AmaranteMoves.Answers(momentFrom, Right, t) : null,
+                "stance" => t < .40f ? AmaranteMoves.Calls(momentFrom, Right, t) : null,
+                "sheathe" => AmaranteMoves.Gathers(momentFrom, Right, t, SeverDraws),
+                _ => AmaranteMoves.Severs(momentFrom, Right, t, SeverSheathes),
             };
         }
     }

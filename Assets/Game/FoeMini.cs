@@ -32,7 +32,7 @@ public partial class Foe
         Charge_ = new() { name = "hit3", windup = ChargeWaits, hold = ChargeRuns / ChargePace, recover = .7f, freeze = 0, far = 1, stay = true, art = Art.Own };
 
     enum Skill { None, Basic, Sweep, Order, Charge }
-    Skill doing; float skill_ = 4, order_ = 2, running; int mark_, basics; bool heated; Vector3 charge; readonly HashSet<Hero> run_ = new();
+    Skill doing; float skill_ = 4, order_ = 2, running; int mark_, basics; bool heated; Vector3 charge; readonly HashSet<Fighter> run_ = new();
     /// <summary>For the checks.</summary>
     public static int Sweeps, SweepHits, Orders_, Charges, ChargeHits, Heats, MiniStopped;
 
@@ -87,16 +87,18 @@ public partial class Foe
             case Skill.Sweep:
                 Sweeps++; Areas.Hit(mark_); mark_ = 0; FollowCam.Kick(.12f); Fx.Dust(transform.position, Vector3.zero, 14);
                 foreach (var h in Hero.Team.ToArray()) if (h.Alive && Flat(h.transform.position - at).magnitude < SweepWide) { SweepHits++; Meet(h, s, Normal * SweepHurts); }
+                foreach (var p in Follower.Standing()) if (Flat(p.transform.position - at).magnitude < SweepWide) Meet(p, s, Normal * SweepHurts);
                 break;
             case Skill.Charge: Charges++; Areas.Hit(mark_); mark_ = 0; running = ChargeRuns / ChargePace; run_.Clear(); Play("run", .08f); break;
             case Skill.Basic:
                 if (s.single) { if (target is Hero h && h.Alive && Flat(h.transform.position - at).magnitude < s.far + .7f) Meet(h, s, s.damage); break; }
                 bool fist = Boss == Mini.Brute; var spot = at + Aim * FistAhead; if (fist) { Fx.Dust(spot, Vector3.zero, 8); Fx.Land(spot, Ember_, .5f); FollowCam.Kick(.08f); }
                 foreach (var o in Hero.Team.ToArray()) { var to = Flat(o.transform.position - at); if (o.Alive && (fist ? Flat(o.transform.position - spot).magnitude < FistWide : to.magnitude < ArcFar + .3f && (to.magnitude < .6f || Vector3.Angle(Aim, to) < 90))) Meet(o, s, s.damage); }
+                foreach (var o in Follower.Standing()) { var to = Flat(o.transform.position - at); if (fist ? Flat(o.transform.position - spot).magnitude < FistWide : to.magnitude < ArcFar + .3f && (to.magnitude < .6f || Vector3.Angle(Aim, to) < 90)) Meet(o, s, s.damage); }
                 break;
         }
     }
-    void Meet(Hero h, Strike s, float damage) { s.damage = damage; s.force = damage / Normal; s.hand = true; var way = Flat(h.transform.position - transform.position); s.way = way.sqrMagnitude > .01f ? way.normalized : Aim; h.Hurt(this, s, h.Drawn + Vector3.up * .7f); }
+    void Meet(Fighter h, Strike s, float damage) { s.damage = damage; s.force = damage / Normal; s.hand = true; var way = Flat(h.transform.position - transform.position); s.way = way.sqrMagnitude > .01f ? way.normalized : Aim; h.Hurt(this, s, h.Drawn + Vector3.up * .7f); }
 
     /// <summary>The charge itself: whoever stands in the path is hurt once and thrown to the side.</summary>
     void Run_(float dt)
@@ -107,6 +109,7 @@ public partial class Foe
             var to = Flat(h.transform.position - at); if (!h.Alive || to.magnitude > ChargeWide + .3f || !run_.Add(h)) continue; ChargeHits++; var s = Charge_; s.damage = Normal * ChargeHurts; s.heavy = true; s.push = 6; float health = h.Health;
             Meet(h, s, s.damage); if (h.Alive && h.Health < health) { var side = Vector3.Cross(Vector3.up, charge); h.React(Reaction.Push, side * (Vector3.Dot(side, to) < 0 ? -1.5f : 1.5f)); }
         }
+        foreach (var p in Follower.Standing()) { var to = Flat(p.transform.position - at); if (to.magnitude > ChargeWide + .3f || !run_.Add(p)) continue; ChargeHits++; var s = Charge_; s.damage = Normal * ChargeHurts; s.heavy = true; s.push = 6; Meet(p, s, s.damage); }          // the soldiers of a captain in the way
         if (Stunned || running <= 0) { running = 0; doing = Skill.None; Cancel(); }
     }
 

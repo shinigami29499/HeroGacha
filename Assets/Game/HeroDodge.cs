@@ -96,13 +96,13 @@ public partial class Hero
     {
         get
         {
-            if (evade < 0) return DivePose is { } dive ? dive : Casts_ is { } cast ? cast : Moment_ is { } moment ? moment : Gestures_ is { } gesture ? gesture : Piercing ? PiercePose : Hopping ? HopPose : Rushing ? RushPose : Fences && base.Evading != null ? Pose.Mix(Posed, LielleMoves.Dash.At(Right), S(0, .08f, dashed)) : Armed && base.Evading != null ? Pose.Mix(Posed, Elder ? EvamorMoves.EvaDarts : EvamorMoves.MorDarts, S(0, .08f, dashed)) : Hews && base.Evading != null ? Pose.Mix(Posed, IsveigMoves.Dash, S(0, .08f, dashed)) : Slices && base.Evading != null ? Pose.Mix(Posed, SeverineMoves.Dash.At(Right), S(0, .08f, dashed)) : Conjures && base.Evading != null ? Pose.Mix(Posed, NashiraMoves.Dash, S(0, .08f, dashed)) : base.Evading; float u = Evaded; Pose p; static float S(float a, float b, float t) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(a, b, t));
+            if (evade < 0) return DivePose is { } dive ? dive : Casts_ is { } cast ? cast : Moment_ is { } moment ? moment : Gestures_ is { } gesture ? gesture : Piercing ? PiercePose : Hopping ? HopPose : Rushing ? RushPose : Fences && base.Evading != null ? Pose.Mix(Posed, Dashed, S(0, .08f, dashed)) : Armed && base.Evading != null ? Pose.Mix(Posed, Elder ? EvamorMoves.EvaDarts : EvamorMoves.MorDarts, S(0, .08f, dashed)) : Hews && base.Evading != null ? Pose.Mix(Posed, IsveigMoves.Dash, S(0, .08f, dashed)) : Slices && base.Evading != null ? Pose.Mix(Posed, AmaranteMoves.Dash.At(Right), S(0, .08f, dashed)) : Conjures && base.Evading != null ? Pose.Mix(Posed, SolenneMoves.Dash, S(0, .08f, dashed)) : base.Evading; float u = Evaded; Pose p; static float S(float a, float b, float t) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(a, b, t));
             float roll_ = (evadeSide > 0 == evadeTo.x > 0 ? 1 : -1);          // 1: she leans towards us
             Pose Turned(Pose q, float by) { var c = Pose.Mix(q, q, 0); c.roll *= by; return c; }
             if (!behind) p = u < .24f ? Pose.Mix(evadeStart, Turned(Lean, roll_), S(-.08f, .24f, u)) : u < .5f ? Pose.Mix(Turned(Lean, roll_), Turned(Past, roll_), S(.24f, .5f, u)) : u < .76f ? Pose.Mix(Turned(Past, roll_), Turned(Catch_, roll_), S(.5f, .76f, u)) : Pose.Mix(Turned(Catch_, roll_), Stance, S(.76f, 1, u));
             else if (!Beyond(u)) p = Pose.Mix(evadeStart, Duck_, S(-.08f, .22f, u));
             else p = u < .76f ? Pose.Mix(By, Turned(Catch_, 0), S(.5f, .76f, u)) : Pose.Mix(Turned(Catch_, 0), Stance, S(.76f, 1, u));
-            if (Fences) p = Pose.Mix(LielleMoves.Slips(p, Right), p, S(.76f, 1, u)); if (Armed) p = Pose.Mix(EvamorMoves.Slips(p, Guards_), p, S(.76f, 1, u)); if (Hews) p = Pose.Mix(IsveigMoves.Slips(p), p, S(.76f, 1, u)); if (Slices) p = Pose.Mix(SeverineMoves.Slips(p, Right), p, S(.76f, 1, u)); if (Conjures) p = Pose.Mix(p, NashiraMoves.Slips(p), S(0, .22f, u) * (1 - S(.76f, 1, u)));
+            if (Fences) p = Pose.Mix(LielleMoves.Slips(p, Right), p, S(.76f, 1, u)); if (Armed) p = Pose.Mix(EvamorMoves.Slips(p, Guards_), p, S(.76f, 1, u)); if (Hews) p = Pose.Mix(IsveigMoves.Slips(p), p, S(.76f, 1, u)); if (Slices) p = Pose.Mix(AmaranteMoves.Slips(p, Right), p, S(.76f, 1, u)); if (Conjures) p = Pose.Mix(p, SolenneMoves.Slips(p), S(0, .22f, u) * (1 - S(.76f, 1, u)));
 
             // The feet stand where the plan has them, whatever the body does above.
             float reach = 0; Vector3 Foot(int foot, out float heel, out Vector3 knee) { var at = Tread(foot, out float up, out var toe); knee = Frame.Along(toe).normalized; var q = Frame.Along(Flat(at - transform.position)); float far = Mathf.Sqrt((q.x - p.hip.x) * (q.x - p.hip.x) + q.z * q.z); if (up <= 0) reach = Mathf.Max(reach, far); heel = up > 0 ? 28 * up : 46 * Mathf.InverseLerp(.40f, .85f, far); q.y = at.y / Frame.Leg; return q; }
@@ -111,5 +111,5 @@ public partial class Hero
         }
     }
     /// <summary>Degrees the face is turned to us: her eyes are on the attacker, at the turn straight on us.</summary>
-    protected override float? Eyes => evade < 0 ? null : !behind ? 40 : Mathf.Lerp(90, 40, Mathf.InverseLerp(0, .26f, Mathf.Abs(Vector3.Dot(Way(Evaded) - evadeMid, evadeTo))));
+    protected override float? Eyes => evade < 0 ? Unhides > 0 ? Mathf.Lerp(46, (Right ? 77 : 70) + 3 * Mathf.Sin(Time.time * .9f), Unhides) : null : !behind ? 40 : Mathf.Lerp(90, 40, Mathf.InverseLerp(0, .26f, Mathf.Abs(Vector3.Dot(Way(Evaded) - evadeMid, evadeTo))));
 }

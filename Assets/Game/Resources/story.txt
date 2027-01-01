@@ -11,18 +11,25 @@ She was born too soon and was frail, and much loved. She went into her burning h
 A stranger saved her from a cult, taught her to fight, and one day did not come back. A hundred years on she has not aged, and she still looks for him.
 ## Heart
 She walks alone and tries to be hard as stone, yet her heart is as gentle as a warm sun. She stops every fight she can, and she has never taken a life.
+# Celestia
+## Past
+A golden child, born with the first dawn in her. One night a woman with fire in her hands stood in the road of her village.
+## Path
+High priestess now. She takes the golden banner to places where no messenger goes, and in each she looks down the road for a light.
+## Heart
+Ask how she can be so sure of the goddess, and she only smiles. "Her hands were warm," she says.
 # Tansy
 ## Past
-She grew up in a ford inn where carters came in cut and broken. An old bonesetter lodged there, and Tansy was the child who held her lamp.
+In a hidden village of fine swordsmen, a small girl pushed a dry stick into the ground. It is a tree now.
 ## Path
-The old woman left her a satchel and one rule: ask their name first. Now Tansy walks the war roads and dresses anybody, gold, silver or neither.
+No rank, no banner, one satchel. Before she threads the needle she asks your name, whatever colours you are wearing.
 ## Heart
-Nosy, gentle and stubborn, she talks while she stitches. She writes down every name, and reads over the ones she lost when she cannot sleep.
+She writes each name in a little book. Some have a thin line drawn under them, and those pages are the most worn.
 # Lielle
 ## Past
 She is the first kindness, born once more, and the palace made an assassin of her. Great names have fallen by her hand, and not one has led back to her.
 ## Path
-Nashira was her teacher, then her partner, and she believed in her. Nashira betrayed her. She barely lived, and she swore never to trust again.
+"How dreadful," she says, when a great name in Argenmere's way falls, and she means it sweetly. Only Solenne has never believed her.
 ## Heart
 Sweet, smiling, innocent: she thinks it is only a mask. The water beneath runs deep, and it grows darker, yet at the very bottom lies something kind.
 # Evamor
@@ -32,13 +39,13 @@ She was a child whom nobody came back for. Death found her in the snow, sat down
 Hand in hand they wander the spirit realm. They protect all who were left behind, as she was, and who still believe that someone will come.
 ## Heart
 People kneel to the white one and run from the black one. Yet in truth the white one is a dark wolf, and the black one an angel. Only Mor knows.
-# Nashira
+# Solenne
 ## Past
-The first lie ever told was a small one, and nobody took it back. When magic awakened, it opened its eyes and gave itself the name of a star.
+In Garance, soldiers keep their fire inside. Hers would not stay there. High sorcerer, they call her now.
 ## Path
-She taught Lielle to smile, to lie and to kill, and then became her partner. When Lielle believed in her completely, Nashira betrayed her.
+She tells the red king what his captains will not. Once, as his envoy to silver, she stayed a whole winter for one small liar.
 ## Heart
-She tells you what you long to hear, and has promised everyone the same star. Ask about Lielle, and she says that she never cared for her.
+"I don't need a lamp," said the child on the stair. Solenne lit one, and sat down beside it.
 # Isveig
 ## Past
 Her people had dragon in their blood. When magic left the world they lay down in the northern snow, and she slept there while thousands of years went by.
@@ -46,20 +53,13 @@ Her people had dragon in their blood. When magic left the world they lay down in
 She woke alone, and the others still sleep under the ice. She cannot wake them, so she fights for a world that will be worth waking to.
 ## Heart
 Calm, blunt and curious about everything, she takes her time and keeps her word. What she holds dear, she never lets out of reach.
-# Reinhart
+# Anselm
 ## Past
-He learned the shield from people who stood in front of him, and he has not forgotten what that cost them.
+He was raised where nobody leaves a post. Then he was given one that wanders off: the high priestess, and the company that guards her.
 ## Path
-He took up the sword and the round shield, and he goes where somebody has to stand between.
+She stops for a weeping stranger. He steps half a pace ahead, and looks at the stranger's hands.
 ## Heart
-Quiet, stubborn and hard to thank, he counts the others first and himself last.
-# Suyin
-## Past
-She has walked a great many roads and speaks of none of them.
-## Path
-She travels with a straight sword and a few gourds, and she steps in when the odds are bad.
-## Heart
-Still, patient and hard to read, she watches long before she moves.
+"You may sleep," she tells him. "The road is quite safe." "Of course, Your Holiness," he says, and sits up with his spear.
 # Severine
 ## Past
 She was a captain of the night guard in Orisande. One black night she struck before she looked, and the man who fell had only come to relieve her.
@@ -67,17 +67,24 @@ She was a captain of the night guard in Orisande. One black night she struck bef
 She left the guard and took to the roads. She has not struck first since. She lets the blow come, turns it on her blade, and only then answers.
 ## Heart
 Grave, exact and very polite, she stands where the blow will fall. His charm hangs from her hilt and rings whenever she moves to draw.
+# Amarante
+## Past
+Her father is a general of Garance. In his house the soldiers stood when she came in, even while she was small enough to walk under the table.
+## Path
+The sword is longer than she is tall. Nobody has offered to carry it twice.
+## Heart
+After a fight she washes the red ribbons and ties them back on, one knot at a time, while the others shout for their supper.
 # Reinhart
 ## Past
-A cooper's son, he held the door with a barrel lid the night the Gloam came. He was too small. A neighbour stood in front of him, and was lost.
+A cooper's son. The night the Gloam came, he held the door with a barrel lid. Next door, one chair has been empty since.
 ## Path
-He made a round shield of oak and iron and learned the sword. Now he walks the roads, and stands in front of whoever has nobody else to do it.
+A captain now, a small one, with a round shield, a great sword and a gate of Garance. At night it is not always shut.
 ## Heart
-Quiet, stubborn and very bad at being thanked, he counts the others first, then counts them again, and himself not at all.
+He counts the others, and then he counts them again. Thank him, and he will suddenly need to see about a hinge.
 # Suyin
 ## Past
-She was the quiet child of a roadside wine house, where she learned which guests never take off their swords, and what people say at the third cup.
+Past her village of swordsmen there were hills. One morning there was an empty bed, and the door was on the latch.
 ## Path
-She is paid to reach men whom no law reaches. Before the work she pours them a cup and listens. Some she leaves alive, and she keeps no money for those.
+A straight sword, a few gourds, and whichever road she has not taken. You notice the sword once it is back in its sheath.
 ## Heart
-Dry, unhurried and seemingly half asleep, she misses nothing. One of her gourds stays full, for someone she has not met a second time.
+She says very little. She will walk a day out of her way to learn why a bell rang.

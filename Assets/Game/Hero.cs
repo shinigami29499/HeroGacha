@@ -51,7 +51,7 @@ public partial class Hero : Ranked
     static readonly Strike[]
         Axes1 = Axe(("hit9", .90f), ("hit2", .90f), ("hit8", .90f)),          // right axe, left axe, both down
         Axes2 = Axe(("hit2", .90f), ("hit9", .90f), ("hit6", 2.2f));          // left axe, right axe, one axe round on its chain
-    // Severine (HeroBlade.cs), with the same beats; the class makes them slower and weaker (Kit.blow). In the last blow of attack 2 she thrusts.
+    // Amarante (HeroBlade.cs), with the same beats; the class makes them slower and weaker (Kit.blow). In the last blow of attack 2 she thrusts.
     static readonly Strike[]
         Cuts1 = Axe(("hit9", 1.1f), ("hit2", 1.1f), ("hit8", 1.1f)),
         Cuts2 = Axe(("hit2", 1.1f), ("hit9", 1.1f), ("hit1", 1.6f));
@@ -95,7 +95,7 @@ public partial class Hero : Ranked
     // What supporters give to everybody: until when it lasts.
     static float songEnd, blessEnd;
     public static bool Sung => Time.time < songEnd; public static bool Blessed => Time.time < blessEnd;
-    float Haste => (1 + Faster * Stacks) * (Sung ? SongHaste : 1) * (Blessed ? BlessHaste : 1) * Hurry; float Might => Kit.might * Grown;          // Might: of a skill. What makes her stronger for a while are stacks (Stacks.cs) and count when the blow lands
+    float Haste => (1 + Faster * Stacks) * (1 + SpeedStacks * StackWorth / 100f) * (Sung ? SongHaste : 1) * (Blessed ? BlessHaste : 1) * Hurry; float Might => Kit.might * Grown;          // Might: of a skill. What makes her stronger for a while are stacks (Stacks.cs) and count when the blow lands
     /// <summary>What her level adds to attack and health. Level 1: nothing. Set before she wakes (Arena).</summary>
     public float Grown => Amounts.Grown(level, stars);
     public override float Normal => 9 * Might;                      // the measure for skills: how hard their damage counts against a defence (the plain attack says so itself, Basic and Missile)
@@ -110,7 +110,7 @@ public partial class Hero : Ranked
     const float DomePush = 4.5f;          // metres a second: how hard a dome throws back whoever strikes it
     const int Sharp = 3, Fans = 3, Fan = 7;          // every so many arrows one is stronger; fans of the storm, arrows of each
     const float SharpTimes = 2;          // the stronger arrow: times the damage
-    const float SongTime = 5, SongHaste = 1.25f, BlessTime = 8, BlessHaste = 1.4f, InnerFire = 1.2f; const int BlessStacks = 3;          // supporter: seconds, times the speed, times the mana, stacks of attack
+    const float SongTime = 5, SongHaste = 1.25f, BlessTime = 8, BlessHaste = 1.4f; const int BlessStacks = 3;          // supporter: seconds, times the speed, stacks of attack
     public float Wait { get; internal set; } float healing, spark;    // Wait: seconds until skill 2 works again
     public float Power { get; private set; }                         // 0..1, full = the ultimate is ready
     /// <summary>Ultimates are used by themselves as soon as they are worth it.</summary>
@@ -235,7 +235,7 @@ public partial class Hero : Ranked
     {
         if (s.art == Art.Fist) { if (job == Job.Warrior) Blast(); else StartCoroutine(FlyFist(Aim)); }
         if (s.art == Art.Bolt) Loose();
-        if (s.art == Art.Call && half != Half.None) return; if (s.art == Art.Call && casting) StartCoroutine(job switch { Job.Ranger => Storm(), Job.Healer => Beckon(), _ => Bless() });
+        if (s.art == Art.Call && half != Half.None) return; if (s.art == Art.Call && casting) StartCoroutine(job switch { Job.Ranger => Storm(), Job.Healer or Job.Priest => Beckon(), _ => Bless() });
         if (s.art != Art.Slam) return;
         if (leap) { Place_(new Vector3(land.x, transform.position.y, land.z)); Stand(.6f); }          // exactly on the place; whoever stands there gives way
         var at = transform.position + Aim * .5f + Vector3.up * .55f; Slams++; bool lead = this == One; Fx.Dust(transform.position, Aim, 6);
@@ -280,7 +280,7 @@ public partial class Hero : Ranked
         {
             case Job.Mage: StartCoroutine(Stars_(foe)); break;
             case Job.Ranger when half == Half.None: StartCoroutine(Bolt(foe, from, 15, shots % Sharp == 0 ? .19f : .13f, shots % Sharp == 0 ? SharpTimes : 1, 0, 0)); break;
-            case Job.Healer: Shine(foe); break;
+            case Job.Healer or Job.Priest: Shine(foe); break;
             default: StartCoroutine(Bolt(foe, from, 9.5f, .16f, 1, 0, 0, marks)); break;
         }
     }
@@ -416,9 +416,10 @@ public partial class Hero : Ranked
             case Job.Assassin: StartCoroutine(Executes_()); break;
             case Job.Frost: StartCoroutine(Rings_()); break;
             case Job.Guard: StartCoroutine(Walls_()); break;
+            case Job.Captain: StartCoroutine(Plants_Spear()); break;
             case Job.Wanderer: StartCoroutine(Crosses_()); break;
             case Job.Mage: StartCoroutine(Nights_()); break;
-            case Job.Healer: Attack(Calls_, foe); Holy.Call(this, Calls_.windup); break;
+            case Job.Healer or Job.Priest: Attack(Calls_, foe); Holy.Call(this, Calls_.windup); break;
             default: Attack(Raise_, foe); break;
         }
     }
@@ -426,8 +427,8 @@ public partial class Hero : Ranked
     /// <summary>Is it worth calling the ultimate by herself?</summary>
     bool Worth(Fighter foe, float far) => job switch
     {
-        Job.Healer => Celeste.Worth(this),
-        Job.Warrior => foe && far < Reach_ && Pays(foe, Reach_), Job.Knight => foe && far < SeverFar && (Saved.AtOnce || foe is Foe { Giant: true } || Lined_(Lane_()).Length >= Crowded || Team.Exists(h => h.Alive && h.Health < h.maxHealth * Dying && h.InCombat)), Job.Assassin => Frailest(), Job.Frost => foe && far < RingWide && Pays(foe, RingWide), Job.Mage => foe && far < NightFar && Worthy_(foe), Job.Guard => foe && far < UnbrokenWide && (Pays(foe, UnbrokenWide) || Team.Exists(h => h.Alive && h.Health < h.maxHealth * Dying && h.InCombat)), Job.Wanderer => foe && far < 7 && Thickest_() is { } thick && Pays(thick, far + CrossWide), _ => foe && far < 7 && Pays(foe, 7),
+        Job.Healer or Job.Priest => Celeste.Worth(this),
+        Job.Warrior => foe && far < Reach_ && Pays(foe, Reach_), Job.Knight => foe && far < SeverFar && (Saved.AtOnce || foe is Foe { Giant: true } || Lined_(Lane_()).Length >= Crowded || Team.Exists(h => h.Alive && h.Health < h.maxHealth * Dying && h.InCombat)), Job.Assassin => Frailest(), Job.Frost => foe && far < RingWide && Pays(foe, RingWide), Job.Mage => foe && far < NightFar && Worthy_(foe), Job.Captain => Foe.Left > 0 && (Celeste.Near(this, LineWide) >= Crowded || Team.Exists(h => h.Alive && h != this && h.Health < h.maxHealth * Dying && h.InCombat)), Job.Guard => foe && far < UnbrokenWide && (Pays(foe, UnbrokenWide) || Team.Exists(h => h.Alive && h.Health < h.maxHealth * Dying && h.InCombat)), Job.Wanderer => foe && far < 7 && Thickest_() is { } thick && Pays(thick, far + CrossWide), _ => foe && far < 7 && Pays(foe, 7),
     };
     const float Early = 5, PerBlow = .006f, Dying = .4f; const int Crowded = 3;          // seconds of fighting before the first ultimate; mana for each blow that lands, 0..1; so little health an enemy has left; so many enemies
     /// <summary>AUTO keeps the ultimate for three enemies in reach, a giant, or an enemy who is badly hurt. An enemy who prepares a crushing blow is no reason: that is for the player to see.</summary>
@@ -468,7 +469,7 @@ public partial class Hero : Ranked
         float dt = Time.deltaTime; bool leads = this == One; Light(leads ? 1 : 2); Grapple(); Hallow(dt); Listens_(dt);
         if (this == Held) { Safe = true; if (evade >= 0) evade = -1; Tick(Vector3.zero); if (move == null && !Stunned) Play("idle", .2f); return; }
         open -= dt; next -= dt; Wait = Mathf.Max(0, Wait - dt);
-        if (!casting && Foe.Left > 0) Power = Mathf.Min(1, Power + dt / Kit.charge * (Team.Exists(h => h.job == Job.Supporter && h.Alive) ? InnerFire : 1));
+        if (!casting && Foe.Left > 0) Power = Mathf.Min(1, Power + dt / Kit.charge);
         if (Kit.mend > 0) Heal(maxHealth * Kit.mend * Kit.healing * dt);
         if (healing > 0 && Alive && guard < 0) { bool hurt = Health < maxHealth - 1; if (healing >= HealTime && hurt) Fx.Cure(transform); healing -= dt; Heal(HealRate * dt); if (hurt && (spark -= dt) < 0) { spark = .22f; Fx.Mend(Drawn, .8f); } }          // it begins when the dome falls, or nobody would see it
         Steels_();
@@ -588,7 +589,7 @@ public partial class Hero : Ranked
         return half == Half.None ? Worth(foe, far) ? CallGreat : Nothing : ReadyFor(CallGreat) && Pays_() ? CallGreat : Nothing;
     }
     /// <summary>Her skills run as a scene of their own and say themselves when it is over.</summary>
-    bool Scripted => job is Job.Assassin or Job.Frost or Job.Knight or Job.Mage or Job.Guard or Job.Wanderer || half != Half.None;
+    bool Scripted => job is Job.Assassin or Job.Frost or Job.Knight or Job.Mage or Job.Guard or Job.Wanderer or Job.Captain || half != Half.None;
 
     /// <summary>A new chain: fists or feet, for Lin attack 1 or 2, by chance. In the playground the button says it.</summary>
     void Either() { if (drill <= 0) kicks = Random.value < .5f; }
@@ -602,6 +603,7 @@ public partial class Hero : Ranked
         if (Kit.second == Kit.Second.Star && Gathers_()) { StartCoroutine(Opens_()); return; }
         if (Kit.second == Kit.Second.Stance && Foe.Left > 0 && Celeste.Near(this, StanceWide) >= Mathf.Min(2, Foe.Left)) { StartCoroutine(Stances_()); return; }
         if (Kit.second == Kit.Second.Rampart && Needed_()) { StartCoroutine(Stands_Fast()); return; }
+        if (Kit.second == Kit.Second.Banner && Needed_()) { StartCoroutine(Draws_Fire()); return; }
         if (Kit.second == Kit.Second.Gourd && Close_()) { StartCoroutine(Draws_Sword()); return; }
         if (Kit.second == Kit.Second.Leap && foe && far < 1.7f) { Wait = Kit.rest; var away = Flat(transform.position - foe.transform.position).normalized; if (Mathf.Abs(transform.position.x + away.x * 3) > Edge) away.x = -away.x; Roll((away + Vector3.back * (transform.position.z * .3f)).normalized); }
         if (Kit.second == Kit.Second.Song && foe && far < 8) { Wait = Kit.rest; songEnd = Time.time + SongTime; foreach (var h in Team) if (h.Alive) Fx.Bless(h.transform, .7f, .6f); }

@@ -1,5 +1,5 @@
 """What the builders of the heroes share (make_red.py, make_celeste.py): import of our own VRoid hero, body and face in our proportions, skeleton with helper bones, weights, shapes, the chibi build of the fight, painted light, export and pictures.
-Each builder runs this file in its own space with exec, then calls skeleton(), parts(), cut(), fight_build(), both(), save(), show() in this order. Its colours stand in COLOURS and NAMES; it may put its own tones() and seen() in place of the ones here, set MARK before, and add its bones to SIZES before fight_build().
+Each builder runs this file in its own space with exec, then calls skeleton(), parts(), cut(), fight_build(), both(), save(), show() in this order. Its colours stand in COLOURS and NAMES; it may put its own tones() and seen() in place of the ones here, name more materials in OWN_KINDS, set MARK before, and add its bones to SIZES before fight_build().
 Metres, Z up, she looks to -Y, her left is +X."""
 import math, os, sys
 import bpy, bmesh
@@ -405,7 +405,7 @@ def even_rim(bm, index):
 def cut(kept):
     """Takes the old body apart. kept(middle of a face, its old material) gives (kind, colour) of what stays, or None."""
     global im, KINDS, mats
-    im = picture(); KINDS = ["SKIN", "CLOTH", "HAIR"]; mats = {k: material(k) for k in KINDS}
+    im = picture(); KINDS = ["SKIN", "CLOTH", "HAIR", *globals().get("OWN_KINDS", ())]; mats = {k: material(k) for k in KINDS}
     old = [m.name if m else "" for m in body.data.materials]
     bm = bmesh.new(); bm.from_mesh(body.data); uv = bm.loops.layers.uv.active
     for k in KINDS: body.data.materials.append(mats[k])

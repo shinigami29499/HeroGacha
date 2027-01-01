@@ -8,18 +8,20 @@ public static class Amounts
     public static readonly bool Lielle = LielleMoves.OwnBody;
     /// <summary>Evamor is in the game, by the same rule: her two bodies decide it (Hero.OwnBodies).</summary>
     public static readonly bool Evamor = Hero.OwnBodies;
-    /// <summary>Isveig and Severine have their card pictures (Assets/UI/Resources/Cards): offered to the player since 1.33. False hides a hero whose cards are gone.</summary>
-    const bool FrostCard = true, SeverineCard = true, ReinhartCard = true, SuyinCard = true;
+    /// <summary>Isveig and Amarante have their card pictures (Assets/UI/Resources/Cards): offered to the player since 1.33. False hides a hero whose cards are gone.</summary>
+    const bool FrostCard = true, AmaranteCard = true, ReinhartCard = true, SuyinCard = true;
     /// <summary>Isveig, the second warrior, is in the game, by the same rule: her own body decides it (Hero.FrostBody), and Motion switches that on together with her moves. Offered only with her card (FrostCard).</summary>
     public static readonly bool Frost = Hero.FrostBody && FrostCard;
-    /// <summary>Severine, the first knight, is in the game. The same rule (Hero.KnightBody, SeverineCard).</summary>
-    public static readonly bool Severine = Hero.KnightBody && SeverineCard;
+    /// <summary>Amarante, the first knight, is in the game. The same rule (Hero.KnightBody, AmaranteCard).</summary>
+    public static readonly bool Amarante = Hero.KnightBody && AmaranteCard;
     /// <summary>Reinhart, the second knight, is in the game. He needs only his card: until his body is there he borrows the plain one (Arena.Of).</summary>
     public static readonly bool Reinhart = ReinhartCard;
     /// <summary>Suyin, the second assassin, is in the game. She needs only her card: until her body is there she borrows the plain one (Arena.Of).</summary>
     public static readonly bool Suyin = SuyinCard;
-    /// <summary>Nashira, the first mage, is in the game. The same rule (Hero.NightBody): her body, her moves and her card are there since 1.33.</summary>
-    public static readonly bool Nashira = Hero.NightBody;
+    /// <summary>Solenne, the first mage, is in the game. The same rule (Hero.NightBody): her body, her moves and her card are there since 1.33.</summary>
+    public static readonly bool Solenne = Hero.NightBody;
+    /// <summary>Celestia and Anselm are offered to the player (owner, 1 January 2027: "Celestia and Anselm already have art and model"). Celestia has her body (Assets/Celestia, joined from the Model lead's branch); Anselm borrows the plain body in Arena.Of until his own model is joined. Set a flag to false to hide the hero again.</summary>
+    public static readonly bool Celestia = true, Anselm = true;
     /// <summary>Recruiting and the gem shop are open. They come with Lielle (coordinator, 28 December 2026): without her every draw gives shards that have no use. False also hides gems, tickets and shards, which are only good for them, and gives something useful in the two missions that would give a ticket.</summary>
     public static readonly bool Recruiting = Lielle;
 
@@ -29,7 +31,7 @@ public static class Amounts
     public static readonly Job[] Starts = { Job.Warrior, Job.Healer };
     /// <summary>The heroes that are built: a draw can be about each of these.</summary>
     public static Job[] Built { get; private set; } = Built_();          // the simulator adds heroes who are not offered yet
-    static Job[] Built_() { var all = new System.Collections.Generic.List<Job> { Job.Warrior, Job.Healer }; if (Lielle) all.Add(Job.Assassin); if (Evamor) all.Add(Job.Supporter); if (Frost) all.Add(Job.Frost); if (Severine) all.Add(Job.Knight); if (Reinhart) all.Add(Job.Guard); if (Suyin) all.Add(Job.Wanderer); if (Nashira) all.Add(Job.Mage); return all.ToArray(); }
+    static Job[] Built_() { var all = new System.Collections.Generic.List<Job> { Job.Warrior, Job.Healer }; if (Lielle) all.Add(Job.Assassin); if (Evamor) all.Add(Job.Supporter); if (Frost) all.Add(Job.Frost); if (Amarante) all.Add(Job.Knight); if (Reinhart) all.Add(Job.Guard); if (Suyin) all.Add(Job.Wanderer); if (Solenne) all.Add(Job.Mage); if (Celestia) all.Add(Job.Priest); if (Anselm) all.Add(Job.Captain); return all.ToArray(); }
     /// <summary>Everybody has every built hero, new players and those who play already (owner, 29 December 2026: "Unlock all hero"). False: only those of Starts, the others come out of draws; whoever has one keeps her.</summary>
     public static readonly bool Unlocked = true;
     /// <summary>The heroes everybody has without a draw.</summary>
@@ -51,6 +53,12 @@ public static class Amounts
 
     /// <summary>Levels and stars cost nothing (owner, 31 December 2026: "unlock upgrade hero for free"). False: they cost what is written above and below again. What players hold stays, and level and star limits stay. Not readonly: ProgressCheck.cs checks both ways.</summary>
     public static bool FreeUpgrades = true;
+    /// <summary>EVERY HERO A PLAYER HAS IS AT THE TOP LEVEL AND TOP STAR, whatever the save says (owner, 1 January 2027; only until the owner's next wrap up). Levelling and star-up then give nothing (the top is reached). ONE switch: set it to false and the saved levels and stars count again; no levelling code is deleted, and the save is never changed. Not readonly: ProgressCheck.cs and the simulator's level option turn it off.</summary>
+    public static bool MaxAll = true;
+    /// <summary>Every hero's health is the class's health (or the hero's own) times this (owner, 1 January 2027: "Give heroes better health so a fight lasts longer"; a standing balance change, not temporary). Enemy health is untouched. One number: Kit.health reads it, so every page, barrier and share that counts in health follows.</summary>
+    public const float HeroLife = 2f;
+    /// <summary>Every enemy's health in the fights (not the playground) is this times what its round brings (owner, 1 January 2027, with HeroLife: fights are to last 1.5 to 2 times as long at max level). Not const: the simulator tries values (FOELIFE).</summary>
+    public static float FoeLife = 2.2f;
 
     // Draws, in parts of a hundred (Design/RECRUIT.md). Great: a hero, or GreatShards of hers if the player has her already; Rare: RareShards of a hero the player has; the rest: goods. Together they are 100.
     public const int Great = 5, Rare = 35, GreatShards = 40, RareShards = 10;

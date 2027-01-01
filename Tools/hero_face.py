@@ -116,9 +116,9 @@ def reach(**way):
         up = {"LowerArm": "UpperArm", "Hand": "LowerArm"}.get(part); above = seen_.get(f"{k}_{up}", RIGHT); seen_[n] = r; p[f"J_Bip_{n}"] = above.inverted() @ r
     return p
 JAW_LINE = ((0, .04, .085, .185, .285, .36, .435, .535, .635, .835, .92), (.0115, .0190, .0280, .0475, .0635, .0725, .0790, .0860, .0898, .095, .097))          # the edge of the face in the owner's drawing (30 December 2026, lower row of owner-correction.webp): height from the chin (0) to the eyes (1), half the width in metres of the grown face
-def card_map(at, skin, iris, mouth_, chin=.0105, open_=.72, wide=.88, tilt=.17, iris_=.93, brow=.0085, stern=.16, thick=1.5, flat=.45, back_=.0030, muzzle=.0085):
+def card_map(at, skin, iris, mouth_, chin=.0105, open_=.72, wide=.88, tilt=.17, iris_=.93, brow=.0085, stern=.16, thick=1.5, flat=.45, back_=.0030, muzzle=.0085, near=0):
     """Lin's face: narrow angular eyes and low sharp brows after her card, jaw and nose after the owner's drawing over the model (30 December 2026: a round, smooth jaw and no point, the chin higher so that the neck shows, a small simple nose). Gives a function from places to places for card_face() and Tools/drafts/face.py; metres of the grown face, she looks to -y.
-    chin: the chin goes up by this, the mouth stays; the outline from the front follows JAW_LINE; open_, wide: height and width of the eyes; tilt: outer corners up; iris_: size of the iris; brow, stern: brows down, their inner ends more; thick: height of the brows; flat: the tip of the nose goes back by this part of what it stands out; back_: the tip of the chin back by this; muzzle: what stands out beside the mouth and over the chin back by this."""
+    near: each eye moves to the nose by this; chin: the chin goes up by this, the mouth stays; the outline from the front follows JAW_LINE; open_, wide: height and width of the eyes; tilt: outer corners up; iris_: size of the iris; brow, stern: brows down, their inner ends more; thick: height of the brows; flat: the tip of the nose goes back by this part of what it stands out; back_: the tip of the chin back by this; muzzle: what stands out beside the mouth and over the chin back by this."""
     at = np.asarray(at, float); ex, ez = float(np.abs(at[iris, 0]).mean()), float(at[iris, 2].mean()); low = float(at[skin, 2].min()); H = ez - low; ease = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1)); hill = lambda x, mid, w: np.exp(-((x - mid) / w) ** 2)
     raised = lambda z, y, a: z + chin * ease(.46, .04, (z - low) / H) * ease(.07, .0, y) * (1 - .6 * ease(.018, .070, a)); high = lambda z: (z - low - chin) / (H - chin)
     q = at[skin]; h_, a_ = high(raised(q[:, 2], q[:, 1], np.abs(q[:, 0]))), np.abs(q[:, 0]); jaw = (q[:, 1] < .05) & (a_ < .104); steps = np.linspace(0, .92, 24); own = np.array([a_[jaw & (np.abs(h_ - h) < .045)].max() for h in steps])
@@ -129,7 +129,7 @@ def card_map(at, skin, iris, mouth_, chin=.0105, open_=.72, wide=.88, tilt=.17, 
         # eyes: lower and a little longer, the outer end up; the iris stays round
         dx, dz = a - ex, z - ez; t = ease(1.75, .85, np.hypot(dx / .032, dz / .028)) * ease(.0, -.035, y) * ease(.004, .016, a) * ~special
         lid = np.where(dz > 0, open_ - .04, open_ + .06); nx = np.where(round_, dx * iris_, dx * (1 + (wide - 1) * t)); nz = np.where(round_, dz * iris_, dz * (1 + (lid - 1) * t) + tilt * np.clip(dx, -.016, .026) * t)
-        a2, z2 = ex + nx, ez + nz; a2 = np.where(a < .004, a, a2)
+        a2, z2 = ex + nx - near * np.where(round_, 1, t), ez + nz; a2 = np.where(a < .004, a, a2)
         # brows: down to the eye, the inner end lower
         if special.any(): fit = np.polyfit(a[special], z[special], 2); z = np.where(special, np.polyval(fit, a) + (z - np.polyval(fit, a)) * thick, z)
         z2 = np.where(special, z - brow + stern * np.clip(a - ex, -.026, .020), z2); y2 = y - np.where(special, .0008, 0)

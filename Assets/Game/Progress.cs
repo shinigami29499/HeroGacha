@@ -91,7 +91,7 @@ public static partial class Progress
     static Dictionary<string, object> Own(Job hero) { Load(); return Heroes.TryGetValue(keys[(int)hero], out var h) ? h as Dictionary<string, object> : null; }
     public static bool Owns(Job hero) => Own(hero) != null;
     /// <summary>0 if the player does not have this hero.</summary>
-    public static int Level(Job hero) => Own(hero) is { } h ? Int(h, "level") : 0;
+    public static int Level(Job hero) => Own(hero) is { } h ? Amounts.MaxAll ? Amounts.Top : Int(h, "level") : 0;
     public static int Shards(Job hero) => Own(hero) is { } h ? Int(h, "shards") : 0;
 
     static bool Stands(Job hero) => Owns(hero) && Array.IndexOf(Amounts.Built, hero) >= 0;

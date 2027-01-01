@@ -13,9 +13,9 @@ public static class ProgressCheck
     public static int Run(string folder, Action<string> say)
     {
         root = folder; log = say; wrong = 0;
-        try { Amounts.FreeUpgrades = false; New(); Everybody(); Keys(); Cut(); Broken(); Later(); Unknown(); Blocked(); Poor(); Raising(); Draws(); Alone(); Stars_(); Days(); Letters_(); Missions_(); Pace_(); Story(); Held(); Handlers(); Twice(); Apart_(); Teams_(); }
+        bool topped = Amounts.MaxAll; try { Amounts.MaxAll = false; Amounts.FreeUpgrades = false; New(); Everybody(); Keys(); Cut(); Broken(); Later(); Unknown(); Blocked(); Poor(); Raising(); Draws(); Alone(); Stars_(); Days(); Letters_(); Missions_(); Pace_(); Story(); Held(); Handlers(); Twice(); Apart_(); Teams_(); }
         catch (Exception e) { Ok("the check ran to its end: " + e, false); }
-        Amounts.FreeUpgrades = true; Progress.Folder = null; Progress.Clock = null; Progress.Reset(); StoryRun.Quit();
+        Amounts.FreeUpgrades = true; Amounts.MaxAll = topped; Progress.Folder = null; Progress.Clock = null; Progress.Reset(); StoryRun.Quit();
         log(wrong == 0 ? "progress: all ok" : $"progress: {wrong} WRONG"); return wrong;
     }
 

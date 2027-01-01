@@ -73,7 +73,7 @@ public partial class Hud
         var need = new List<string>();
         foreach (var x in new[] { Fighter.Mark.Stun, Fighter.Mark.Burn, Fighter.Mark.AttackUp, Fighter.Mark.AttackDown, Fighter.Mark.DefenseUp, Fighter.Mark.DefenseDown, Fighter.Mark.Dome, Fighter.Mark.Barrier }) need.Add("mark:" + x);
         foreach (var x in Enum.GetValues(typeof(Fighter.Reaction))) if ((Fighter.Reaction)x is not (Fighter.Reaction.None or Fighter.Reaction.Pull or Fighter.Reaction.Launch)) need.Add("reaction:" + x);
-        foreach (var x in Enum.GetValues(typeof(Job))) if ((Job)x is not (Job.Mage or Job.Supporter or Job.Frost or Job.Guard or Job.Wanderer)) need.Add("job:" + x);
+        foreach (var x in Enum.GetValues(typeof(Job))) if ((Job)x is not (Job.Mage or Job.Supporter or Job.Frost or Job.Guard or Job.Wanderer or Job.Priest or Job.Captain)) need.Add("job:" + x);
         need.Add("weather:Thunder");
         need.RemoveAll(known.Contains); need.AddRange(HelpFields(one.HelpBook)); return need;
     }

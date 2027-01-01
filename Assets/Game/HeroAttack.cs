@@ -6,7 +6,7 @@ public partial class Hero
 {
     public const int BlazeStacks = 2; public const float BlazeWide = Sizes.Small;          // Lin: burn stacks of the last blow of her chain, and metres around the one it lands on
     public const float FrostWide = Sizes.Small; public const int FrostSpread = 1;          // Isveig: the same for chill
-    public const float GuardShell = .05f, GuardShellTime = 3;          // Severine: the barrier of the last blow of her chain, part of her full health, and seconds
+    public const float GuardShell = .05f, GuardShellTime = 3;          // Amarante: the barrier of the last blow of her chain, part of her full health, and seconds
     public const int OpenMost = 3; public const float OpenTime = 4;          // Eva as a sister: defense stacks down, one for each hit, at most; seconds
     public const int QuellMost = 3; public const float QuellTime = 4;          // Mor as a sister: the same for attack
     public const int SweepStacks = 2; public const float SweepTime = 4;          // the angel with the spear: attack stacks down of the wide blow
@@ -30,6 +30,7 @@ public partial class Hero
         {
             Waves++; var wave = Wave_; wave.damage *= Kit.blow * Grown; wave.force = Wave_.damage / 9; foe.Hurt(this, wave, foe.Drawn + Vector3.up * .7f);
         }
+        else if (Captain) Rampart_(foe);
         else if (Sworn) { Rims++; foe.Grant(Source.IronRim, this, Trait.Attack, -RimStacks, RimTime); if (foe.Alive) foe.Startle(Vector3.zero); }
         else if (Wandering) { Measures++; Lower_(foe, Source.MeasuredCut, Trait.Defense, MeasureMost, MeasureTime); }
         else if (Bladed) { Bulwarks++; Shell(maxHealth * GuardShell, GuardShellTime); Holy.Barrier(this, GuardShellTime, false, from: this); }

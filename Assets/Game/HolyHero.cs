@@ -1,15 +1,18 @@
 using System.Collections;
+using System.Linq;
 using UnityEngine;
 
 /// <summary>What Celeste does in the fight, and what her light does for every hero: the barrier, the white light, the moment in which nobody can hurt her. The rules and numbers stand in Celeste, the pictures in Holy; Hero only calls in here.</summary>
 public partial class Hero
 {
-    Celeste holy; bool Healer => job == Job.Healer; Celeste Rules => holy ??= new Celeste();
+    Celeste holy; bool Healer => job is Job.Healer or Job.Priest; Celeste Rules => holy ??= new Celeste();
     float haven, unhurt, blest, veil, veiled, beat_; bool vowed; float unused, touched;        // seconds left: behind the petals of Sanctuary, nobody can hurt her, white light; beat_: seconds to the next bit of health from it; vowed: the blow that lands now was stopped by the vow; unused: seconds Sanctuary has been ready and not used; touched: seconds a touch of the player still waits
     /// <summary>Behind the petals of Sanctuary: takes less damage, and no blow pushes this one back or throws it down.</summary>
     public bool Sheltered => haven > 0 && Alive; protected override bool Unmoved => Sheltered || base.Unmoved;
     /// <summary>Third Remedy works in this one: seconds left, and seconds to the next bit of health from it.</summary>
     float steeped, sip; public bool Steeped => steeped > 0 && Alive;
+    /// <summary>The end time of each Rejuvenation stack on this hero (Celeste.Rejuv).</summary>
+    readonly System.Collections.Generic.List<float> rejuv = new(); public int Rejuvenated => Alive ? rejuv.Count(t => t > Time.time) : 0;
     /// <summary>She has the skills of Tansy, health by the second and Herb Screen, not Third Light and Sanctuary.</summary>
     bool Herbal => Kit.second == Kit.Second.Herbs;
     /// <summary>The white light of Return to Light is on this one.</summary>
@@ -17,7 +20,7 @@ public partial class Hero
     /// <summary>The barrier of Return to Light: how much damage it still takes, how much it took when it was new, the seconds it still stands, and the part that is left (0..1).</summary>
     public float LightBarrier => Alive && veiled > 0 ? veil : 0; public float LightBarrierFull => Celeste.LightBarrier * maxHealth; public float LightBarrierLeft => LightBarrier > 0 ? veiled : 0; public float LightShare => LightBarrier / LightBarrierFull;
     /// <summary>For the checks: how often each of her skills was used, and what it did.</summary>
-    public static int Bolts, BoltsMet, BoltsSpent, BoltsTurned, Thirds, Havens, Vows, Returns, Graces;
+    public static int Bolts, BoltsMet, BoltsSpent, BoltsTurned, Thirds, Havens, Vows, Returns, Graces, Brews;
     /// <summary>For the screen: seconds until the vow holds again at line 1 or 2.</summary>
     public float VowWait(int line) => Healer ? Rules.Wait(line, Time.time) : 0;
 
@@ -28,9 +31,9 @@ public partial class Hero
     /// <summary>Every picture, for every hero, before anything else.</summary>
     void Hallow(float dt)
     {
-        Twins_(); Smoulder(dt); Chart(); haven -= dt; unhurt -= dt; blest -= dt; veiled -= dt; vowed = false; if (!Alive) { haven = blest = steeped = veil = veiled = 0; fled = -1; return; } Flee_(dt);
+        Twins_(); Smoulder(dt); Chart(); haven -= dt; unhurt -= dt; blest -= dt; veiled -= dt; holding -= dt; vowed = false; if (!Alive) { haven = blest = steeped = veil = veiled = 0; rejuv.Clear(); fled = -1; return; } Flee_(dt);
         if (blest > 0 && (beat_ -= dt) <= 0) { beat_ += Celeste.Beat; Heal(maxHealth * Celeste.BlessMend * Celeste.Beat * Kit.Of(Job.Healer).healing); }
-        if (steeped > 0) { steeped -= dt; if ((sip -= dt) <= 0) { sip += Celeste.Beat; Heal(maxHealth * Celeste.Remedy * Celeste.Beat * Kit.Of(Job.Healer).healing); } }
+        if (rejuv.Count > 0) { rejuv.RemoveAll(t => t <= Time.time); steeped = rejuv.Count > 0 ? rejuv.Max() - Time.time : 0; if (rejuv.Count > 0 && (sip -= dt) <= 0) { sip += Celeste.Beat; Heal(Celeste.Rejuv * rejuv.Count * Celeste.Beat * Kit.Of(Job.Healer).healing); } } else steeped = 0;
         if (!Healer) return; unused = Wait <= 0 && Foe.Left > 0 && Arena.Fighting ? unused + dt : 0; Shelter_(); touched -= dt;
     }
 
@@ -47,6 +50,7 @@ public partial class Hero
         if (unhurt > 0) { struckBy = null; return 0; }
         loss *= Hardened_;
         if (LightBarrier > 0) { float took = Mathf.Min(veil, loss); veil -= took; loss -= took; if (loss <= 0) { struckBy = null; return 0; } }
+        loss = Shared_(loss); if (loss <= 0) { struckBy = null; return 0; }
         Pass_(loss); if (!Healer || !Alive) return loss;
         float left = Rules.Hold(Health, Health - loss, maxHealth, Time.time, out int line); if (line == 0) return loss;
         vowed = true; if (Cleanse()) Holy.Cleansed(this); Holy.Barrier(this, Celeste.VowSafe, true, true); unhurt = Celeste.VowSafe; Safe = true; Stand(Celeste.VowSafe); Vows++; Holy.Vow(this, line); Vowed_(); Texts.Say(this, Texts.Invulnerable, Texts.Event, 3); Celeste.Repel(this, Celeste.VowWide, Celeste.VowPush, Celeste.VowStun); fled = 0; pulsed = 0; Shake(.3f); return Health - left;
@@ -94,7 +98,7 @@ public partial class Hero
     /// <summary>Every attack of hers that lands lays Weaken on the enemy.</summary>
     protected override void Weakens(Fighter other)
     {
-        if (!Healer || other is not Foe || !other.Alive) return; if (!other.Weakened) Holy.Weakened(other); other.Weaken(this, Celeste.WeakenTime);
+        if (!Healer || Herbal || other is not Foe || !other.Alive) return; if (!other.Weakened) Holy.Weakened(other); other.Weaken(this, Celeste.WeakenTime);
     }
 
     void Shine(Fighter foe)
@@ -110,12 +114,17 @@ public partial class Hero
     /// <summary>The third attack: only a holy beam that comes down on the ally with the least health. It strikes nobody, so it also comes with somebody at her heels.</summary>
     void Gleam()
     {
-        Rules.Attack(); Thirds++; Holy.Glint(this, Holy.Head(this, GetComponent<Animator>().GetBoneTransform(Right ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand)));          // a light on the head of her staff: it is she who calls it
-        Holy.Third(Celeste.Weakest(this), f => { if (f && f.Alive) { Sound.Play(Cue.CelestiaHeal); var h = (Hero)f; if (Herbal) { h.Steep(); return; } h.Heal(f.maxHealth * Celeste.Third * Kit.healing); h.Shell(h.maxHealth * Celeste.ThirdShell, Celeste.ThirdShellTime); Holy.Barrier(h, Celeste.ThirdShellTime, false, true); } });
+        Rules.Attack(); Thirds++; if (Herbal) Tonic(); Holy.Glint(this, Holy.Head(this, GetComponent<Animator>().GetBoneTransform(Right ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand)));          // a light on the head of her staff: it is she who calls it
+        var first = Celeste.Weakest(this); var second = Herbal ? null : Celeste.Weakest(this, first); if (second == first) second = null;
+        foreach (var ally in new[] { first, second }) if (ally) Holy.Third(ally, f => { if (f && f.Alive) { Sound.Play(Cue.CelestiaHeal); var h = (Hero)f; if (Herbal) { h.Rejuvenate(1); return; } h.Heal(f.maxHealth * Celeste.Third * Kit.healing); h.Shell(h.maxHealth * Celeste.ThirdShell, Celeste.ThirdShellTime); Holy.Barrier(h, Celeste.ThirdShellTime, false, true); } });
     }
 
-    /// <summary>Third Remedy: health by the second. On one who has it already the time starts anew and the beat goes on, so it never gives more a second.</summary>
-    void Steep() { if (steeped <= 0) sip = Celeste.Beat; steeped = Celeste.RemedyTime + .01f; Holy.Bless(this, Celeste.RemedyTime, false); }          // the hundredth: the last bit still comes
+    /// <summary>Spare Tonic of Tansy (with every third attack): all allies who stand get one stack of the same chance kind, attack, attack speed or defense, with a time of its own. Kinds counts them, for the checks.</summary>
+    public readonly int[] Tonics = new int[3];
+    void Tonic() { int kind = Random.Range(0, 3); Tonics[kind]++; var of = kind == 0 ? Trait.Attack : kind == 1 ? Trait.Speed : Trait.Defense; foreach (var a in Team.ToArray()) if (a && a.Alive) a.Stack(Source.Tonic, this, of, Celeste.TonicTime, Celeste.TonicMost); }
+
+    /// <summary>Rejuvenation: so many stacks more, each with a time of its own. At the most there are RejuvMost; a new one then replaces the one that would run out first.</summary>
+    public void Rejuvenate(int stacks) { if (!Alive) return; rejuv.RemoveAll(t => t <= Time.time); if (rejuv.Count == 0) sip = Celeste.Beat; for (int i = 0; i < stacks; i++) { if (rejuv.Count >= Celeste.RejuvMost) rejuv.Remove(rejuv.Min()); rejuv.Add(Time.time + Celeste.RejuvTime + .01f); } steeped = rejuv.Max() - Time.time; Holy.Bless(this, Celeste.RejuvTime, false); }
 
     // ---------------------------------------------------------------- Herb Screen, and Sanctuary
 
@@ -133,8 +142,8 @@ public partial class Hero
     }
     void Cover(Celeste.Why why, Hero ally)
     {
-        Wait = Kit.rest; unused = touched = 0; Havens++; Reasons[(int)why]++; Sound.Play(Cue.CelestiaSanctuary); if (Herbal) foreach (var h in Team) Screen(h, this); else { Guard(this, this); if (ally) Guard(ally, this); } if (move == null && !Stunned && roll <= 0 && evade < 0) Attack(Lift);
-        static void Screen(Hero h, Hero by) { if (!h || !h.Alive) return; if (h.Cleanse()) Holy.Cleansed(h); h.Grant(Source.HerbScreen, by, Trait.Defense, Celeste.ScreenStacks, Celeste.ScreenTime); Holy.Screen(h); }
+        Wait = Kit.rest; unused = touched = 0; Havens++; Reasons[(int)why]++; Sound.Play(Cue.CelestiaSanctuary); if (Herbal) foreach (var h in Team) Screen(h, this); else { Guard(this, this); if (ally) Guard(ally, this); if (ally && Celeste.Endangered(this, false, ally) is { } more && Celeste.SanctuaryAllies > 1) Guard(more, this); } if (move == null && !Stunned && roll <= 0 && evade < 0) Attack(Lift);
+        static void Screen(Hero h, Hero by) { if (!h || !h.Alive) return; if (h.Cleanse()) Holy.Cleansed(h); h.Grant(Source.HerbScreen, by, Trait.Defense, Celeste.ScreenStacks, Celeste.ScreenTime); h.Rejuvenate(Celeste.ScreenRejuv); Holy.Screen(h); }
         static void Guard(Hero h, Hero by) { if (h.Cleanse()) Holy.Cleansed(h); h.haven = Celeste.SanctuaryTime; h.Grant(Source.Sanctuary, by, Trait.Defense, Celeste.SanctuaryStacks, Celeste.SanctuaryTime); Holy.Sanctuary(h, Celeste.SanctuaryTime); Celeste.Repel(h, Celeste.SanctuaryWide, Celeste.SanctuaryPush, Celeste.SanctuaryStun, true); }
     }
 
@@ -142,6 +151,8 @@ public partial class Hero
 
     IEnumerator Beckon()
     {
+        if (Herbal) { Brews++; Sound.Play(Cue.CelestiaHeal); foreach (var a in Team.ToArray()) if (a && a.Alive) { if (a.Cleanse()) Holy.Cleansed(a); a.Grant(Source.HerbScreen, this, Trait.Defense, Celeste.ScreenStacks, Celeste.BrewTime); a.Rejuvenate(Celeste.BrewRejuv); a.Shell(a.maxHealth * Celeste.LightBarrier, Celeste.LightBarrierTime); Holy.Barrier(a, Celeste.LightBarrierTime, false, true); Holy.Screen(a); } yield break; }
+        if (Celeste.TeamMend > 0) { bool any = false; foreach (var a in Team.ToArray()) { if (!a) continue; if (a.Alive) { any = true; Graces++; if (a.Cleanse()) Holy.Cleansed(a); Holy.Grace(a, Celeste.BlessTime); if (a != this) a.Heal(a.maxHealth * Celeste.TeamMend * Kit.healing); a.Hallowed_(); } else if (a.Standing_ == a && !Holy.Returning(a)) { any = true; Returns++; Holy.Return(a, Celeste.BlessTime, f => { if (f is Hero { Alive: false } x) { x.Rise(Celeste.Back, false); x.unhurt = HolyArt.Done - HolyArt.Stands; x.Safe = true; x.Stand(x.unhurt); x.next = x.unhurt; x.Hallowed_(); } }); } } Sound.Play(Cue.CelestiaReturn); if (!any) Power = 1; yield break; }
         var h = Celeste.Called(this); if (!h) { Power = 1; yield break; }          // nobody is left to cast it on: the mana stays
         if (h.Alive) { Graces++; Sound.Play(Cue.CelestiaHeal); if (h.Cleanse()) Holy.Cleansed(h); Holy.Grace(h, Celeste.BlessTime); h.Heal(h.maxHealth * Celeste.Grace(h.Health / h.maxHealth) * Kit.healing); h.Hallowed_(); yield break; }
         // Until she stands she lies for the game: nobody can hit her, and she does nothing.
