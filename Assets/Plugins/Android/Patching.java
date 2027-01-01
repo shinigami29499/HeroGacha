@@ -821,34 +821,42 @@ public final class Patching {
         /** The same container, its blocks and its table packed by the packers here. */
         void repack(RandomAccessFile file, File target) throws IOException {
             byte[] newTable = table.clone();
-            ByteArrayOutputStream blocks = new ByteArrayOutputStream();
+            File aside = new File(target.getPath() + ".blocks");          // not in memory: with 1.53 the growing array no longer fitted into the 1 GB of this step
+            long held = 0;
             long at = data;
-            for (int i = 0; i < sizes.length; i++) {
-                byte[] packed = new byte[packedSizes[i]];
-                file.seek(at);
-                file.readFully(packed);
-                at += packed.length;
-                if ((blockFlags[i] & 0x3F) != 0) {
-                    byte[] plain = unlz4(packed, sizes[i]);
-                    packed = lz4(plain, plain.length);
+            try (OutputStream blocks = new BufferedOutputStream(new FileOutputStream(aside), PIECE)) {
+                for (int i = 0; i < sizes.length; i++) {
+                    byte[] packed = new byte[packedSizes[i]];
+                    file.seek(at);
+                    file.readFully(packed);
+                    at += packed.length;
+                    if ((blockFlags[i] & 0x3F) != 0) {
+                        byte[] plain = unlz4(packed, sizes[i]);
+                        packed = lz4(plain, plain.length);
+                    }
+                    blocks.write(packed);
+                    held += packed.length;
+                    int entry = 20 + 10 * i + 4;
+                    for (int k = 0; k < 4; k++) newTable[entry + k] = (byte) (packed.length >>> (24 - 8 * k));
                 }
-                blocks.write(packed);
-                int entry = 20 + 10 * i + 4;
-                for (int k = 0; k < 4; k++) newTable[entry + k] = (byte) (packed.length >>> (24 - 8 * k));
             }
             byte[] told = (flags & 0x3F) != 0 ? lz4(newTable, newTable.length) : newTable;
             long header = align(start.length + 20), body = header + told.length;
             if ((flags & 0x200) != 0) body = align(body);
             try (DataOutputStream out = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(target), PIECE))) {
                 out.write(start);
-                out.writeLong(body + blocks.size());
+                out.writeLong(body + held);
                 out.writeInt(told.length);
                 out.writeInt(unpackedTable);
                 out.writeInt(flags);
                 out.write(new byte[(int) (header - start.length - 20)]);
                 out.write(told);
                 out.write(new byte[(int) (body - header - told.length)]);
-                blocks.writeTo(out);
+                try (InputStream in = new FileInputStream(aside)) {
+                    pass(in, out, held, new byte[PIECE]);
+                }
+            } finally {
+                aside.delete();
             }
         }
     }
