@@ -57,3 +57,31 @@ Third Lesson and Clean Cut put the blade into a scabbard, and she has none. The 
 **From below and from the game camera.** `draw` has a new view `below`. Run, Attack 2, thrown up and knocked down were drawn from both sides, every sixth frame from 2 to 56. The shorts are closed in all of these pictures and cover the seat. The apron flies up to her waist for a moment when she is thrown up (frames 14 and 32) and in Attack 2; under it there are only the shorts.
 
 **Not checked.** Anything in Unity, so also not the outline and the brightness of the game. Skills and ultimate in pictures. The frames between the drawn ones, and those after 56. The braid has no check of its own. The model in `Assets/Tansy` could not be read by the coat check, before or after the change.
+
+## 1 January 2027: third round, build k6, installed in Assets/Amarante
+
+The Model lead filmed build j in Unity and gave eight points, in the order in which they show in the game. Version 1.53 was merged in first (`f43d1ea2`). Build k6 has 476 bones, 102,926 triangles in Full, 56,606 in Body, and no open edges.
+
+**Why the crown and the stockings had brown patches.** They were not painted. `Toon.shader` adds a warm edge light to every surface that faces up, and a band of shine to hair at one height. From the game camera this made a brown cap on her crown and glossy patches on a raised thigh. The normals of her hair and stockings are now set in `hair_light()` in `make_amarante.py`, so that they turn less towards the sky. The shader and the other heroes are unchanged. `lit.py` in the work folder draws her with the light of the game, and it showed the same faults on build j.
+
+**What changed.**
+
+- Crown: the large patch is gone and the hair is dark brown from above. The painted shine is small and broken into strands.
+- Stockings: one even grey-brown, a little lighter down the middle.
+- Shoulder plates: they rise to a point beside the neck, with finer engraving, a scroll at both ends and a calmer gold.
+- Fur: tufts of different length and direction along both edges, with painted shade between them.
+- Long hair: ten ends of different length that bend to the side, and four loose strands. The loops of the bun are thinner.
+- Boots: one black toe cap with a thin gold edge.
+- Face: the angry mouth keeps a fifth of its bend and the clenched one two thirds, so the corners no longer hang. The eyes are a little smaller.
+- Small things: the loop of red cord beside the strap and the cord over the belts, the clasp at the collar with its drawing, and the hip knot with two wide loops. The sleeves, cuffs, gloves and sash were not touched.
+- Fringe: the lock at her left temple begins further out, so that the eye and the brow are freer from above.
+
+**Scores against the sheet, judged by eye by the one who built her.** Nobody else has looked yet. Crown 88 (new line), fringe 88, temple plait 91, face 90, long hair 86, bun and bow 86, blouse with emblem and collar 91, shoulder plates 85, cape sleeves 87, sleeves and cuffs 88, gloves and guards 88, sash and belts 89, hip knot 90, apron 92, coat 89, fur 81, lace shorts 87, stockings 92, boots 88, sword 90. Many pieces are still below the goal of 90.
+
+**What still differs from the sheet.** When she faces the camera in the court, the lit half of her crown is still lighter than the other half, with a visible border in the middle. The fur has more and sharper tufts, but at the front corners they still lie side by side like a comb. The raised point of the plates ends in a small blunt tip, and from the side the plate is narrower at the top than the round arch of the sheet. The ends of the long hair are still straighter than on the sheet. The bun stands between the front and the back view, which contradict each other. From straight ahead the toe is rounder and its gold edge flatter than on the sheet. The cord loop is thin.
+
+**The eyes from the game camera.** Idle and run were drawn large, facing right and facing left. In both directions the eye on the side of the camera is free. The other eye is behind the turned face or the fringe. In some pictures of the run to the right only a part of the iris shows, because the head turns further away.
+
+**Checks.** The coat check is ok and gives the same numbers as for build j (longest piece 165 % and 164 %). `attacks 4` reports 0 WRONG. `katana` with `SWORD=long` reports 10 WRONG in 50 runs, as before; these belong to the Motion lead. Run, Attack 2, thrown up and knocked down were drawn from below and from the game camera, from both sides, every sixth frame from 2 to 56. The shorts are closed in all of them.
+
+**Not checked.** Anything in Unity. Skills and ultimate in pictures. The frames between the drawn ones. In the Blender pictures two small dark specks appear above the brows when the angry brow and the angry eye are both at full strength (aim, shout). They are not in the textures and not in the outline, and the game does not shade the face, so they are probably an effect of Blender only. Nobody has looked for them in the game yet.
