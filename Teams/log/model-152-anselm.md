@@ -2,10 +2,10 @@
 
 **Task:** Build the knight Anselm from the owner's sheet (`D:/AnimeArt/HeroGacha/work/knight-owner-2027-01-01/`), with his own spear and sheathed sword, and install him in `Assets/Anselm`.
 **Held by:** builder worker (Sonnet 5.5) for the Model lead. Branch `claude/model-152-anselm`, made from `origin/claude/model-152-suyin-in`.
-**Status:** Built and installed (build e). Relaxed face check (owner, 1 January 2027): one look, acceptable is enough. Not seen in Unity.
-**Plan:** Builder on the Reinhart and Celestia pattern, the hero hooks in the game, the simulator checks, this log.
-**Result:** 440 bones, 81,834 triangles in the full body and 45,354 in the fight body, no open edges. Average likeness about 84 by my own reading of the pictures, so under the aim of 90, and several parts are under 85 (table below).
-**Next step:** Lead films him in Unity (word `anselm`), then the face, hair, cape ornaments and pauldron shape get a second pass if wanted. The arms are in T-pose in the file, the sheet is in A-pose.
+**Status:** Round two done (build l installed). Not shippable under the 90 percent rule: the average is about 85 and five parts are under 85. Not seen in Unity.
+**Plan:** Round two went after the biggest silhouette differences (hair, pauldrons, tassets, capes) and the cape clipping. The face got only a quick brow and eye change.
+**Result:** 425 bones, 82,402 triangles in the full body and 46,026 in the fight body, no open edges. Simulator coat check: 0 WRONG. attacks 4: 0 WRONG. compile.sh: compiles.
+**Next step:** Unity film by the lead. To reach 90, the remaining work is the head (hair shape at the back, narrower older face), a wider short cape that drapes over the arms, and pauldron shape. Each needs a closer look at the head mesh than the quick pass allowed.
 
 ## How to go on
 
@@ -29,37 +29,39 @@
 - `Assets/Game/Arena.cs`: `Arena.Paladin` makes `Arena.Of(Job.Guard)` load `Anselm` instead of Reinhart. `Assets/Game/FilmCheck.cs`: the film word `anselm` sets it (and resets it after). Without the word the game is unchanged. He plays Reinhart's guard moves with this body; his own spear and sword moves are not written.
 - Simulator: `who=anselm` in `Tools/sim/Coat.cs` and `Tools/sim/Main.cs`; `Tools/sim/Unity.cs` gives the guard a `Staff` bone in the right hand when `Component.Paladin` is set.
 
-## Likeness to the sheet (own reading of `cmp.py e`, front, side, back, other side)
+## Likeness to the sheet, round two (own reading of `cmp.py l`; round one was build e, average 84)
 
 | Part | Score | What differs |
 |---|---|---|
-| Hair | 78 | Spikier and lower than the sheet's swept, softer hair; odd V shape at the nape. |
-| Face | 78 | Narrower and younger than the sheet's man; eyes and brows right in place, goatee right. |
+| Hair | 79 | Fewer spikes and the nape tufts are gone, but the back is a flat slab that sticks out behind the neck, the sheet's hair is short and layered there. |
+| Face | 79 | Brows heavier and eyes a little smaller (older), still narrower and smoother than the sheet's man. |
 | Collar and gorget | 88 | Close. |
 | Chest tabard, sunburst, cross | 85 | Emblem simpler than the sheet's. |
 | Medallions and chain | 88 | Close. |
-| Pauldrons | 80 | Domes with a standing flange; the sheet has a sloped plate with a taller edge. |
+| Pauldrons | 82 | Lower and more angular now with a broad flange; the sheet's plate slopes more and its edge is scalloped. |
 | Arms and gauntlets | 85 | Same parts and gold bands; T-pose against the sheet's A-pose. |
 | Belt, strap, buckle | 90 | Close. |
 | Tabard and fleur-de-lis | 85 | Shape and gold edge right, ornament simpler. |
-| Tassets | 78 | Flat plates. |
+| Tassets | 82 | Curved, flared and with gold and iron lames now; still plainer than the sheet. |
 | Legs, knees, greaves, sabatons | 88 | Close. |
-| Long cape | 82 | Shape and length right, gold hem band is plain lines without the sheet's leaf flourishes. |
-| Short cape | 80 | Plain dome without the scalloped edge and ornament. |
+| Long cape | 85 | Hem band of three gold lines, a row of diamonds and a star diamond with leaves; the sheet's band is a scroll, and its hem is scalloped. |
+| Short cape | 78 | A back drape with a curved hem, as on the sheet, but narrower: it stops short of the arms so that it never touches them in falls. The sheet's mantle reaches over the upper arms. |
 | Spear | 88 | Close. |
 | Sword and scabbard | 88 | Close. |
 
-Average about 84. Under 85: hair, face, pauldrons, tassets, long and short capes. I did not push these up, because the owner asked for acceptable and fast.
+Average about 85 (1270 of 1500). Under 85: hair, face, pauldrons, tassets, short cape. This is under the aim of 90, and I say so plainly.
 
-## Checks
+## Checks (round two, build l)
 
-- `bash Tools/compile.sh`: "compiles" and "editor code compiles" (run after the hook edits, before builds d to f; builds change only the model files).
-- `bash Tools/sim/run.sh build` then `coat e.bin who=anselm`: 3 of 12 WRONG. All three are the short cape within 2.3 to 2.4 cm of the upper arm in fall poses (limit 2.05 cm): Attack 2 right, knocked down right and left. The tabard passes everywhere (first build: all 12 wrong because of the tabard in the leg; fixed by the strip rows). For comparison `coat r.bin who=reinhart` gives 1 WRONG (his own skirt, thrown up), not changed by my work.
-- `attacks 4`: 0 WRONG.
-- The sword and spear pose checks of the simulator do not apply: they are written for Reinhart's greatsword and shield, Suyin's blade and Celestia's staff.
+- `bash Tools/compile.sh`: "compiles" and "editor code compiles".
+- `bash Tools/sim/run.sh coat l.bin who=anselm`: all 12 ok, 0 WRONG. Round one had 3 WRONG (short cape 2.3 to 2.4 cm from the upper arm in falls). A wider cape made it worse (up to 6 WRONG), so the short cape now hangs from the neck down the back only, with its side radius kept inside the shoulder joint. The price is the narrower cape in the table.
+- `bash Tools/sim/run.sh attacks 4`: 0 WRONG.
+- The sword and spear pose checks of the simulator do not apply (written for Reinhart's greatsword and shield, Suyin's blade and Celestia's staff).
+- No `.meta` files are checked in for `Assets/Anselm`, and none were made by hand. Unity makes them on import, which the lead does on the first film.
 
 ## Not checked
 
 - Unity itself: no import, no prefab build, no film, no panel or night picture, no phone speed. No `.meta` files.
+- The face in the game camera, Unity import, films.
 - Motion with the spear and sword in hand (he plays Reinhart's moves), the defeated fall with the sword and spear.
 - A second look at the face in the game camera (only the turnaround pictures and one head picture).
