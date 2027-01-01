@@ -209,3 +209,9 @@
 - **Checks:** `coat who=suyin` ok, `attacks 4` 0 WRONG, `gourd 3` ok, `poise` 2 of 50 and `blade` 15 of 62 (her poses, known).
 - **Not checked:** hero page of the new Suyin, a phone, other graphics levels.
 - **For others:** Story lead: her sword is slightly curved on the new sheet, the text says "A straight sword". Fight and VFX: her own skills unchanged.
+
+## Orca Model lead, taken over 1 January 2027 (from Desktop Model lead 152)
+
+- **Done:** Suyin round three READY (`842b4a30`, above). Celestia round two: a builder worker continues in `.claude/worktrees/agent-acbbe92cb2a426f61` on `claude/model-152-celestia` (from `977cb908`); its log is `Teams/log/model-152-celestia.md` there.
+- **Next:** when the worker returns: join `claude/model-152-celestia` into this branch, Unity film (`turnx.sh celestia-i "celestia,side,Stand,Run,Attack 1"` style, see `work/model-152/turnx.sh`), grade, then her own calm high-priestess moves. After Celestia: Anselm, the twins with their two true forms, Isveig. Amarante and Solenne stay as READY on `claude/model-152-two` `9d6cc5bf`.
+- **How to go on:** read this file's last sections, then the Celestia log on its branch.
