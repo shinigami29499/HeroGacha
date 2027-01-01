@@ -13,7 +13,7 @@ public class Dangle : MonoBehaviour
     {
         public bool tail, free, near, cord; public int axe = -1;          // axe: the chain behind the left (0) or right (1) one; free: a chain that swings with a blade; near: lies on the leg; cord: lies on the cloth before or behind the leg
         public Transform[] bone; public Quaternion[] rest; public Vector3[] axis; public float[] length, hold, thick; public Vector3[] now, last;          // hold: how strongly a piece goes back to its shape, per second
-        public float drag, bend, falls, goes;          // bend: most a piece may turn away from the one before it, radians; falls: metres a second squared; goes: how much of the way of the body it goes along at once
+        public Transform[,] over; public Transform behind; public float drag, bend, falls, goes;          // bend: most a piece may turn away from the one before it, radians; falls: metres a second squared; goes: how much of the way of the body it goes along at once; over: the long panel a cord lies on, its chains from her right to her left and their pieces from the top down; behind: a place of the other panel, which lies on the inner side
     }
     /// <summary>How far the straw hat of Suyin is tipped back in the fight, degrees (bone Hat, which stands at the rear edge of the opening for her knot of hair; at rest the hat sits as on her sheet). From the camera of the game, 44 degrees above her, the brim hid her whole face; the card of the owner shows the hat tipped back. 17 degrees are the least that show both eyes while she stands half turned to the camera, 25 while she runs, when she looks further away from it.</summary>
     public const float HatTip = 25;
@@ -41,6 +41,7 @@ public class Dangle : MonoBehaviour
                 float t = i / (float)(n - 1); s.hold[i] = s.tail ? Mathf.Lerp(26, 5.5f, Mathf.Sqrt(t)) : s.axe >= 0 || s.free ? 0 : 3; s.thick[i] = s.tail ? Thick[i] : name == "Gourd" ? .036f : .012f; s.now[i] = s.last[i] = b.TransformPoint(tip);
             }
             (s.drag, s.bend, s.falls, s.goes) = s.tail ? (2.4f, .42f, 1.6f, .72f) : s.axe >= 0 || s.free ? (1.6f, 1.25f, 9.8f, .80f) : (2.2f, name == "Gourd" ? .45f : .9f, 9.8f, .85f); all.Add(s);
+            if (s.cord && by.ContainsKey("Cloth_Apron_6_8") && by.ContainsKey("Cloth_Train_6_8")) { string mine = name == "Cord_back" ? "Train" : "Apron"; s.over = new Transform[7, 9]; for (int c = 0; c < 7; c++) for (int r = 0; r < 9; r++) s.over[c, r] = by[$"Cloth_{mine}_{c}_{r}"]; s.behind = by[mine == "Train" ? "Cloth_Apron_3_0" : "Cloth_Train_3_0"]; }
         }
     }
 
@@ -83,6 +84,54 @@ public class Dangle : MonoBehaviour
             }
         }
     }
+
+    /// <summary>The cords of Suyin lie on the outer side of her long panels. Called by Cloth.cs when the cloth of this picture stands: only then one knows where the panels are, and a raised thigh or a stride carries them far from where the cords would hang by themselves.</summary>
+    public void Lay()
+    {
+        foreach (var s in all)
+        {
+            if (s.over == null) continue;
+            float size = s.bone[0].lossyScale.x; int n = s.bone.Length; Vector3 root = s.bone[0].position, top = root;
+            for (int i = 0; i < n; i++)
+            {
+                float long_ = s.length[i] * size, room = (i < n - 2 ? CordLies : TasselLies) * size; var at = s.now[i];
+                for (int k = 0; k < 6; k++)
+                {
+                    at += Under(s, at, room); at += Under(s, (root + at) / 2, room) * 2;          // its middle too: the cloth may bend between the two ends of a piece
+                    var line = at - root; at = root + (line.sqrMagnitude > 1e-8f ? line.normalized : Vector3.down) * long_;
+                }
+                s.last[i] += at - s.now[i]; s.now[i] = at; root = at;
+            }
+            root = top; var turn = s.bone[0].parent.rotation;
+            for (int i = 0; i < n; i++) { turn *= s.rest[i]; turn = Quaternion.FromToRotation(turn * s.axis[i], s.now[i] - root) * turn; s.bone[i].rotation = turn; root = s.now[i]; }
+        }
+    }
+    const float CordLies = .020f, TasselLies = .024f;          // how far the middle of a cord stands off the cloth, metres of the grown body
+
+    /// <summary>What is missing to lie this far outside the panel; nothing beside the panel.</summary>
+    static Vector3 Under(Strand s, Vector3 p, float room)
+    {
+        int C = s.over.GetLength(0), R = s.over.GetLength(1), c0 = 0, r0 = 0; float near = float.MaxValue; for (int c = 0; c < C; c++) for (int r = 0; r < R; r++) { float d = (s.over[c, r].position - p).sqrMagnitude; if (d < near) (near, c0, r0) = (d, c, r); }
+        float best = float.MaxValue; Vector3 hit = p, way = Vector3.zero;
+        for (int c = Mathf.Max(0, c0 - 1); c < Mathf.Min(C - 1, c0 + 1); c++) for (int r = Mathf.Max(0, r0 - 1); r < Mathf.Min(R - 1, r0 + 1); r++)
+        {
+            Vector3 a = s.over[c, r].position, b = s.over[c + 1, r].position, d = s.over[c, r + 1].position, e = s.over[c + 1, r + 1].position; Try(a, b, d); Try(b, e, d);
+        }
+        if (best == float.MaxValue) return Vector3.zero;
+        // which side is the outer one: at the belt it looks away from the other panel
+        var belt = Vector3.Cross(s.over[4, 0].position - s.over[2, 0].position, s.over[3, 1].position - s.over[3, 0].position); if (Vector3.Dot(belt, s.over[3, 0].position - s.behind.position) < 0) way = -way;
+        var off = p - hit; float high = Vector3.Dot(off, way); return high >= room || (off - way * high).magnitude > .02f ? Vector3.zero : way * (room - high);
+        void Try(Vector3 a, Vector3 b, Vector3 c)
+        {
+            var n = Vector3.Cross(b - a, c - a).normalized; var q = p - n * Vector3.Dot(p - a, n); float u = Vector3.Dot(Vector3.Cross(b - a, q - a), n), v = Vector3.Dot(Vector3.Cross(c - b, q - b), n), w = Vector3.Dot(Vector3.Cross(a - c, q - c), n);
+            if (u < 0 || v < 0 || w < 0) { Vector3 x = Edge(q, a, b), y = Edge(q, b, c), z = Edge(q, c, a); q = (x - q).sqrMagnitude < (y - q).sqrMagnitude ? x : y; if ((z - p).sqrMagnitude < (q - p).sqrMagnitude) q = z; }
+            float d = (q - p).sqrMagnitude; if (d < best) { best = d; hit = q; way = n; }
+        }
+        static Vector3 Edge(Vector3 p, Vector3 a, Vector3 b) { var ab = b - a; return a + ab * Mathf.Clamp01(Vector3.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-9f)); }
+    }
+
+    /// <summary>For the checks: how far the middle of a cord stands off its panel where it is nearest, metres; below 0 it is under the cloth.</summary>
+    public float Cords() { float least = 1; foreach (var s in all) if (s.over != null) for (int i = 0; i < s.now.Length; i++) { float room = .3f; var miss = Under(s, s.now[i], room); if (miss != Vector3.zero) least = Mathf.Min(least, room - miss.magnitude); } return least; }
 
     /// <summary>The free end of the short chain behind an axe, in the world.</summary>
     public Vector3 End(bool left) { foreach (var s in all) if (s.axe == (left ? 0 : 1)) return s.now[^1]; return axes != null ? axes.Tail(left) : transform.position; }

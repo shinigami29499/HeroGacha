@@ -87,7 +87,7 @@ def paint(one, at):
         at_ = placed([one.data.loops[l].vertex_index - first for l in p.loop_indices])
         for i, l in enumerate(p.loop_indices): uv[l].uv = at_[i] if at_ else uv[l].uv * (4 * CELL / WIDE_)
 
-JAW_LINE = ((0, .04, .085, .185, .285, .36, .435, .535, .635, .835, .92), (.0060, .0115, .0178, .0305, .0418, .0498, .0565, .0650, .0712, .0805, .0850))          # the edge of her face on the sheet: narrow, with a small pointed chin; heights from the chin (0) to the eyes (1)
+JAW_LINE = ((0, .04, .085, .185, .285, .36, .435, .535, .635, .835, .92), (.0092, .0160, .0228, .0346, .0448, .0522, .0585, .0662, .0718, .0805, .0850))          # the edge of her face on the sheet: narrow, with a small round chin; heights from the chin (0) to the eyes (1)
 slim(.045, .060); large_eyes(1.10, .0012, 1.08, 1.06)
 LIGHTS = {}; OWN_KINDS = ("WHITE_CLOTH", "VEIL_CLOTH"); parts("suyin_parts.py"); HANDFROM = _ax(.516)          # her white cloth, and the sheer sleeves with the small gold on her chest: both have a shade colour of their own in Assets/Editor/Vrm.cs, the second one a thin outline as well
 def kept(c, name):
@@ -105,7 +105,7 @@ def hair_light():
             if not way: continue
             p, n = me.vertices[l.vertex_index].co, out[l.index]; d = Vector((p.x - mid.x, p.y - mid.y, (p.z - mid.z) * .40)).normalized()
             if isinstance(way, tuple): out[l.index] = Vector(way); continue
-            if way == "head": q = side_of[l.index]; k = q.dot(d); out[l.index] = d if k > .35 else -d if k < -.35 else q.copy(); continue
+            if way == "head": q = side_of[l.index]; k = q.dot(d); n = d if k > .35 else -d if k < -.35 else (q * .35 - d).normalized()          # the narrow sides of a lock too: pushed aside, their dark line stood a centimetre beside it on her forehead
             if n.z > LEVEL: flat = Vector((n.x, n.y, 0)); flat = flat.normalized() if flat.length > .08 else Vector((d.x, d.y, 0)).normalized(); n = flat * math.sqrt(1 - LEVEL ** 2) + Vector((0, 0, LEVEL))
             out[l.index] = n
         me.normals_split_custom_set(out)
@@ -114,10 +114,17 @@ def last_size():
     global chin_back
     old, chin_back = chin_back, lambda: None; smaller_head(SMALLER, ahead=STILL); chin_back = old
 def brows_off(far=.0014):
-    """The brows are painted on clear cards that lay on the skin; at full anger both came to the same depth and showed dark specks. So the cards stand off the skin, in every expression."""
+    """The brows are painted on clear cards that lay on the skin; at full anger both came to the same depth and showed dark specks. So the cards stand off the skin, in every expression. Her left brow lies under the fringe and goes into the head: in front of the skin it came through the thin locks."""
     ids = sorted({i for p in face.data.polygons if "FaceBrow" in face.data.materials[p.material_index].name for i in p.vertices}); m, back = face.matrix_world, face.matrix_world.inverted(); keys = face.data.shape_keys.key_blocks
     for i in ids:
-        for k in keys: k.data[i].co = back @ (m @ k.data[i].co + Vector((0, -far, 0)))
+        for k in keys: p = m @ k.data[i].co; k.data[i].co = back @ (p + Vector((0, .012 if p.x > 0 else -far, 0)))
+        face.data.vertices[i].co = keys[0].data[i].co
+def whites_back(deep=.010):
+    """Her face is narrow: beyond the outer corner the white of the eye came out of the skin as a torn white mark. Out there it goes back into the head, in every expression."""
+    of = lambda part: sorted({i for p in face.data.polygons if part in face.data.materials[p.material_index].name for i in p.vertices}); m, back = face.matrix_world, face.matrix_world.inverted(); keys = face.data.shape_keys.key_blocks; ex = float(np.mean([abs((m @ keys[0].data[i].co).x) for i in of("EyeIris")]))
+    for i in of("EyeWhite"):
+        t = step(ex + .018, ex + .025, abs((m @ keys[0].data[i].co).x))
+        for k in keys: k.data[i].co = back @ (m @ k.data[i].co + Vector((0, deep * t, 0)))
         face.data.vertices[i].co = keys[0].data[i].co
 def calm_mouth(much=.20, eyes=.12):
     """The angry mouth, brows and lids, which she shows all through a fight, keep only a little of their bend: on the sheet and the card she is calm."""
@@ -127,13 +134,31 @@ def calm_mouth(much=.20, eyes=.12):
             for q, p in zip(k.data, base): q.co = p.co + (q.co - p.co) * eyes
         if k.name.endswith(("MTH_Angry", "MTH_I")):
             for q, p in zip(k.data, base): q.co = p.co + (q.co - p.co) * (much if k.name.endswith("Angry") else .65)
+PULLED = .85
+plain_rig = rig_face
+def rig_face():
+    """The game pulls the face bones on top of the expressions (Assets/Game/FaceRig.cs): brows and inner lids down, the corners of the mouth down and its middle up, which drew an angry bow on her small mouth. She is calm on sheet and card, so her own angry shapes hold against most of it. The numbers are those of Mood.Features()."""
+    plain_rig(); k_, up_ = 1.6 * (JOINT["Face_Brow_L_0"] - JOINT["Face_Brow_L_2"]).length, (JOINT["Face_Brow_L_1"] + JOINT["Face_Brow_R_1"]) / 2 - JOINT["Face_LipUp_C"]; up_.x = 0; up_.normalize(); ahead_ = Vector((0, -up_.z, up_.y)); hinge = JOINT["Face_Jaw"]; pulls = {"BRW_Angry": {}, "EYE_Angry": {}, "MTH_Angry": {}}
+    for s, k in ((1, "L"), (-1, "R")):
+        for part, inner in ((0, 1), (1, .4), (2, -.2)): pulls["BRW_Angry"][f"Face_Brow_{k}_{part}"] = Vector((-.02 * s * (part == 0), 0, 0)) - up_ * .05 * inner + ahead_ * .012 * inner; pulls["EYE_Angry"][f"Face_LidUp_{k}_{part}"] = -up_ * (.025 if part == 0 else .008); pulls["EYE_Angry"][f"Face_LidLow_{k}_{part}"] = up_ * .030
+        pulls["MTH_Angry"][f"Face_Corner_{k}"] = -up_ * .02; pulls["MTH_Angry"][f"Face_LipUp_{k}"] = up_ * .02
+    pulls["MTH_Angry"]["Face_LipUp_C"] = up_ * .02; names = {g.index: g.name for g in face.vertex_groups}; back = face.matrix_world.inverted().to_3x3(); rest_ = math.radians(.45) / .3          # her jaw rests a little open, in a fight the angry mouth stands at .3: so it closes it
+    for key in face.data.shape_keys.key_blocks:
+        mine = next((q for n, q in pulls.items() if key.name.endswith(n)), None)
+        if mine is None: continue
+        for v in face.data.vertices:
+            d, hung = Vector(), 0
+            for g in v.groups: n = names[g.group]; d -= mine.get(n, Vector()) * g.weight * k_ * PULLED; hung += g.weight * (n == "Face_Jaw" or n.startswith("Face_LipLow"))
+            if hung and key.name.endswith("MTH_Angry"): p = face.matrix_world @ v.co - hinge; d += Vector((0, rest_ * p.z, -rest_ * p.y)) * hung
+            if d.length > 1e-7: key.data[v.index].co += back @ d
+    print("FACE BONES held against, brow %.4f" % (k_ / 1.6))
 def mole():
     """Where the two small moles under her left eye lie in the picture of the face: Tools/paint_face.py paints them there."""
     m = face.matrix_world; me = face.data; uv = me.uv_layers.active.data; iris = [m @ me.vertices[i].co for p in me.polygons if "EyeIris" in me.materials[p.material_index].name for i in p.vertices]; mine = [p for p in iris if p.x > 0]; ex, ez = (sum(p[k] for p in mine) / len(mine) for k in (0, 2)); S_ = PX / BIG * SMALLER
     for name, dx, dz in (("lower", 1.0, -13.5), ("upper", 2.3, -8.0)):
         want = (ex + dx * S_, ez + dz * S_); near = sorted((abs((m @ me.vertices[me.loops[l].vertex_index].co).x - want[0]) + abs((m @ me.vertices[me.loops[l].vertex_index].co).z - want[1]), l) for p in me.polygons if "_Face_00_SKIN" in me.materials[p.material_index].name and p.center.y < 0 for l in p.loop_indices)[:12]
         print("MOLE", name, [tuple(round(c, 4) for c in (1024 * uv[l].uv.x, 1024 * (1 - uv[l].uv.y), d)) for d, l in near[:4]])
-LAST = lambda: (card_face(open_=.60, wide=.94, iris_=.92, brow=-.0010, thick=.62, tilt=.07, stern=-.04, near=.0020), calm_mouth(), brows_off(), ears_back(), close_needles(), mole(), last_size(), hair_light())          # calm grey eyes under thin brows, a small pale mouth, as on the sheet
+LAST = lambda: (card_face(chin=.0140, open_=.74, wide=.86, iris_=1.0, brow=-.0010, thick=.62, tilt=.01, stern=-.04, near=.0020), whites_back(), calm_mouth(), brows_off(), ears_back(), close_needles(), mole(), last_size(), hair_light())          # calm grey eyes under thin brows, a small pale mouth, as on the sheet
 save(lambda g: np.clip(np.where(g < .5, np.array([.44, .41, .50]) * (.35 + .65 * g / .5), np.array([.44, .41, .50]) + (g - .5) / .5 * np.array([.44, .44, .40])), 0, 1))          # grey; Tools/paint_eyes.py Assets/Suyin suyin paints her own
 own_face()
 show()

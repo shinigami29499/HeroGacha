@@ -44,7 +44,7 @@ public partial class Cloth : MonoBehaviour
     }
 
     readonly List<Sheet> sheets = new();
-    Matrix4x4 before; Fighter who; Vector3 flown;          // flown: how far the angel was off her place in the last picture (Fighter.Raised)
+    Matrix4x4 before; Fighter who; Dangle cords; Vector3 flown;          // flown: how far the angel was off her place in the last picture (Fighter.Raised)
 
     void Start()
     {
@@ -109,7 +109,7 @@ public partial class Cloth : MonoBehaviour
             if (s.drapes && !skirt) s.limbs = new[] { s.limbs[0], left ? L(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, .052f) : L(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, .052f), trunk };          // her upper arm came through the thin cloth as a pale spot
             sheets.Add(s); if (cloak) Cape = s.now;
         }
-        before = transform.localToWorldMatrix; who = GetComponent<Fighter>(); stood = transform.position;
+        before = transform.localToWorldMatrix; who = GetComponent<Fighter>(); cords = GetComponent<Dangle>(); stood = transform.position;
     }
 
     const float FootThick = .045f;                    // Solenne's foot in its sandal
@@ -179,6 +179,7 @@ public partial class Cloth : MonoBehaviour
                 s.bone[i].SetPositionAndRotation(s.shown[i], lies * s.anchor.rotation * s.turn[i]);
             }
         }
+        if (cords) cords.Lay();
     }
 
     /// <summary>Solenne's sleeves, and her skirt in a fall: a piece of cloth also turns about its own length, so that it faces where the cloth between its two neighbours faces. Otherwise its folds crumpled and took the light of the place where they were cut.</summary>

@@ -84,26 +84,29 @@ def low_row(az):
     """The hair line as a row of the sheet: in front high up to the parting, over the temples down to the ear, behind the ear deep to the nape."""
     a = abs(turned(math.radians(az))) * 180 / math.pi; return float(np.interp(a, (0, 12, 30, 48, 62, 76, 86, 97, 104, 112, 124, 150, 180), (107, 107, 109, 113, 120, 131, 138, 139, 149, 158.5, 166.5, 167.5, 167)))
 def hood_y(x, py):
-    """How far in front (pixels) the fringe lies over the forehead: rounder than the crown, because it swings out of the parting."""
-    u = min(1, abs(x) / 43); f = np.interp(py, (100, 110, 120, 130, 138, 150, 160), (-40, -46, -49.5, -50, -48.5, -46, -44)); over = float(f) * (1 - u ** 2.4); right_ = float(np.interp(-x, (0, 8, 14, 20, 24, 28, 32, 36, 42), (-50, -48, -47, -43.5, -41.5, -38, -33, -22, -4))); t = step(110, 130, py) * step(6, 14, -x); return over * (1 - t) + right_ * t
+    """How far in front (pixels) the fringe lies: out of the crown it comes down close to the skin, a finger's breadth of hair off it and no more. The camera of the game looks down by 44 degrees: when it lay 9 pixels before the eyes, its tips covered them."""
+    u = abs(x); top = float(_hf(min(py, 125))) * math.sqrt(max(0, 1 - (u / float(_hw(min(py, 125)))) ** 2)) + .8; skin_ = float(np.interp(u, (0, 8, 16, 24, 28, 32, 38, 43), (45.3, 45, 43.2, 39.5, 36.5, 32.5, 23, 12))); low = float(np.interp(u, (0, 16, 24, 32, 38, 43), (43.5, 40.5, 35.5, 28, 19, 9))); t, q = step(108, 121, py), step(139, 152, py)
+    near = (skin_ * (1 - q) + low * q + 1.4)
+    if x < 0: near = near * (1 - step(20, 30, u)) + float(np.interp(u, (0, 20, 24, 28, 32, 36, 42), (47, 43, 41, 37.8, 33.5, 23, 5))) * step(20, 30, u)
+    return -(top * (1 - t) + near * t)
 def fringe(px, py, off=0): x = px - 204; return x * PX, hood_y(x, py) * PX - off, Zy(py)
 # the fringe in locks of their own, each between two edges (column, row of the front view) from the parting to its tip; how far it lies out
-PIECES = [("Hair_lock_front0", [(194, 104), (194.6, 113), (196, 120), (199, 128), (203, 135), (207.4, 141.4)], [(208, 103), (212, 112), (213, 120), (211.5, 129), (209.5, 136), (208, 141.4)], .0030),
-          ("Hair_lock_front1", [(200, 104), (204, 113), (208, 122), (211.5, 130), (215, 136), (217.7, 140.4)], [(219, 103), (223, 112), (223.5, 121), (222, 130), (220, 136), (218.2, 140.4)], .0042),
-          ("Hair_lock_front2", [(211, 103), (215, 112), (218, 121), (221.5, 130), (224, 136), (226.3, 141)], [(229, 104), (233, 113), (233.5, 121), (231.5, 130), (229.5, 136), (226.8, 141)], .0030),
-          ("Hair_lock_front3", [(219, 103), (225, 113), (229.5, 124), (233, 134), (233.5, 144), (230, 151), (225.4, 158.4)], [(238, 105), (242.5, 114), (243.5, 125), (242.8, 136), (240, 145), (234, 151.5), (226, 158.9)], .0040),
-          ("Hair_lock_front4", [(194.4, 104), (191, 112), (185.5, 119), (180, 126), (175.5, 132), (172, 138), (170.5, 144)], [(178, 103), (168.5, 112), (163.5, 120), (161.2, 129), (161.8, 136), (164.5, 141), (169.5, 146)], .0016),
-          ("Hair_lock_front5", [(232, 104), (239, 114), (242.5, 125), (243.5, 135), (243, 143), (240.6, 151)], [(246, 106), (250, 115), (251, 126), (250.5, 136), (248, 144), (241.6, 151.6)], .0026)]
+PIECES = [("Hair_lock_front0", [(194, 104), (194.6, 113), (196, 120), (199, 128), (202.5, 133.5), (206, 138.8)], [(208, 103), (212, 112), (213, 120), (211.5, 129), (209, 134), (206.6, 138.8)], .0008),
+          ("Hair_lock_front1", [(200, 104), (204, 113), (207, 120), (209, 126), (211, 131), (212.6, 135.2)], [(219, 103), (223, 112), (223, 119), (219.5, 126), (216, 131.5), (213.2, 135.2)], .0018),
+          ("Hair_lock_front2", [(211, 103), (215, 112), (216, 119), (218.5, 125), (221, 130), (224.2, 133.6)], [(229, 104), (233, 113), (233.5, 119), (231.5, 126), (228.5, 130.5), (224.8, 133.6)], .0008),
+          ("Hair_lock_front3", [(219, 103), (225, 113), (230, 123), (234.4, 133), (236.2, 143), (234, 150), (229.2, 156.6)], [(238, 105), (242.5, 114), (243.5, 125), (242.8, 136), (240.6, 145), (236, 151), (229.8, 157)], .0016),
+          ("Hair_lock_front4", [(194.4, 104), (191, 112), (185.5, 119), (180, 126), (175.5, 132), (172, 138), (170.5, 144)], [(178, 103), (168.5, 112), (163.5, 120), (161.2, 129), (161.8, 136), (164.5, 141), (169.5, 146)], .0006),
+          ("Hair_lock_front5", [(232, 104), (239, 114), (242.5, 124), (243.5, 132), (243.6, 139), (242.6, 146), (240.8, 152.5)], [(246, 106), (250, 115), (251, 124), (249.8, 132), (247, 139.5), (244, 146.5), (241, 153)], .0012)]
 def smooth_way(q, n): return [(p[0], p[2]) for p in flow([(x, 0, y) for x, y in q], n)]
 def piece_grid(i, n, m):
     """Rows of places of one lock. It grows out of the crown, swells a little in its middle and bends back to the forehead at its tip."""
-    _, e0, e1, off = PIECES[i]; q0, q1 = smooth_way(e0, n), smooth_way(e1, n); rise = lambda k, t: (off + .0024 * math.sin(math.pi * t) + .020) * step(0, .2, k / (n - 1)) - .020 - (.0045 if i < 4 else .0015) * step(.6, 1, k / (n - 1))
+    _, e0, e1, off = PIECES[i]; q0, q1 = smooth_way(e0, n), smooth_way(e1, n); rise = lambda k, t: (off + .0012 * math.sin(math.pi * t) + .020) * step(0, .2, k / (n - 1)) - .020 - (.0012 if i < 4 else .0008) * step(.6, 1, k / (n - 1))
     return [[fringe(float(a[0] + (b[0] - a[0]) * t), float(a[1] + (b[1] - a[1]) * t), rise(k, t)) for t in np.linspace(0, 1, m)] for k, (a, b) in enumerate(zip(q0, q1))]
 P_ = lambda *q: [(x * PX, y * PX, Zy(r)) for x, y, r in q]          # aside, depth, row
-SIDE = dict(Hair_lock_longL=P_((41, -17, 114), (43, -13, 128), (40.5, -10, 142), (36.5, -9, 155), (33.5, -9.5, 167), (29.5, -13.5, 180), (22.5, -23, 193)), Hair_lock_longL2=P_((36, -11, 152), (32.5, -13, 166), (28, -17, 176), (19.5, -21.5, 183)), Hair_lock_longL3=P_((38, -7, 154), (38.5, -6, 166), (37.5, -5.5, 176), (33.5, -6.5, 184)),
+SIDE = dict(Hair_lock_longL=P_((33, -12, 103), (40.5, -16.5, 114), (43, -13, 128), (40.5, -10, 142), (36.5, -9, 155), (33.5, -9.5, 167), (29.5, -13.5, 180), (22.5, -23, 193)), Hair_lock_longL2=P_((36, -11, 152), (32.5, -13, 166), (28, -17, 176), (19.5, -21.5, 183)), Hair_lock_longL3=P_((38, -7, 154), (38.5, -6, 166), (37.5, -5.5, 176), (33.5, -6.5, 184)),
             Hair_lock_fineL=P_((44.5, -10, 140), (43.5, -11, 154), (41.5, -12, 168), (35.5, -17, 181)),
-            Hair_lock_curlL=P_((43, -8, 122), (46, -6, 133), (46.5, -5, 143), (44, -5.5, 151), (38.5, -7, 155.5)), Hair_lock_nape=P_((-16, 18, 165), (-20.5, 20.5, 168.5), (-24.3, 23, 173.5), (-23.6, 22.5, 181)), Hair_lock_thinR=P_((-27.5, -14, 134), (-28.5, -12.5, 144), (-27, -15, 153), (-23.5, -21, 160.5)), Hair_lock_dropR=P_((-29.5, -9, 136), (-29.6, -8, 144), (-28, -6.5, 151)))
-SWIDE = dict(Hair_lock_longL=(.0135, .55), Hair_lock_longL2=(.0068, .5), Hair_lock_longL3=(.0062, .5), Hair_lock_fineL=(.0032, .6), Hair_lock_curlL=(.0032, .6), Hair_lock_nape=(.0030, .6), Hair_lock_thinR=(.0032, .6), Hair_lock_dropR=(.0044, .5))
+            Hair_lock_curlL=P_((43, -8, 122), (46, -6, 133), (46.5, -5, 143), (44, -5.5, 151), (38.5, -7, 155.5)), Hair_lock_nape=P_((-14.5, 17, 165.3), (-19, 19.5, 167.6), (-22.5, 21.6, 171.6), (-23.8, 22.5, 176.4), (-22.4, 22.2, 182)), Hair_lock_thinR=P_((-27.5, -14, 134), (-28.5, -12.5, 144), (-27, -15, 153), (-23.5, -21, 160.5)), Hair_lock_dropR=P_((-29.5, -9, 136), (-29.6, -8, 144), (-28, -6.5, 151)))
+SWIDE = dict(Hair_lock_longL=(.0165, .48), Hair_lock_longL2=(.0068, .5), Hair_lock_longL3=(.0062, .5), Hair_lock_fineL=(.0032, .6), Hair_lock_curlL=(.0032, .6), Hair_lock_nape=(.0038, .6), Hair_lock_thinR=(.0032, .6), Hair_lock_dropR=(.0044, .5))
 CHAINS_ = {n: [fringe((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, .003) for a, b in ((e0[k], e1[k]) for k in (1, 3, len(e0) - 1))] for n, e0, e1, _ in PIECES}
 for n_, q_ in SIDE.items(): CHAINS_[n_] = [tuple(p) for p in (flow(q_, 6) if n_ == "Hair_lock_longL" else q_[::2] + ([q_[-1]] if len(q_) % 2 == 0 else []))]
 TOPBUN, TOPR = np.array((0, 13 * PX, Zy(66))), np.array((18.2, 17.6, 18.2)) * PX          # the knot of hair through the crown of the hat
@@ -126,7 +129,7 @@ LOWERED = deg(51); SHOULDER = (.107, .019, 1.195)
 def turned_back(s, q, far=LOWERED): x, z = q[0] - SHOULDER[0], q[2] - SHOULDER[2]; c, n = math.cos(far), math.sin(far); return (s * (SHOULDER[0] + x * c - z * n), q[1], SHOULDER[2] + x * n + z * c)
 def hanging_arm(l, up, y): c, n = math.cos(LOWERED), math.sin(LOWERED); return (SHOULDER[0] + l * c + up * n, y, SHOULDER[2] - l * n + up * c)
 ARMT = [(-.020, .0300, .0330), (.020, .0320, .0335), (.060, .0302, .0315), (.110, .0284, .0296), (.160, .0266, .0272), (.205, .0262, .0262), (.245, .0262, .0262), (.290, .0248, .0246), (.330, .0220, .0218), (.370, .0188, .0190), (.400, .0180, .0192), (.418, .0180, .0205)]          # along, half thickness up and down, half to front and back
-TUBE = [(-.034, .0330, .0410, -.002), (-.020, .0375, .0410, 0), (.000, .0385, .0400, 0), (.030, .0382, .0385, .0005), (.070, .0380, .0372, .0010), (.110, .0374, .0364, .0012), (.140, .0374, .0364, .0014), (.160, .0376, .0366, .0018), (.172, .0378, .0368, .0020)]          # the upper sleeve lies round the arm: along, half up and down, half to front and back, its middle outwards
+TUBE = [(-.034, .0330, .0410, -.002), (-.020, .0375, .0410, 0), (.000, .0385, .0400, 0), (.030, .0382, .0385, .0005), (.070, .0380, .0372, .0010), (.110, .0352, .0348, .0010), (.140, .0318, .0318, .0006), (.160, .0290, .0294, .0002), (.172, .0272, .0274, 0)]          # the upper sleeve lies round the arm: along, half up and down, half to front and back, its middle outwards
 def round_arm(table, s, l, a, off=0):
     """A place round the stretched arm: a = 0 is above, a quarter turn in front."""
     q = [t[0] for t in table]; r, d = _c(l, q, [t[1] for t in table]), _c(l, q, [t[2] for t in table]); m = _c(l, q, [t[3] for t in table]) if len(table[0]) > 3 else 0
@@ -148,7 +151,7 @@ SHAFT = [(634, 34.8, 17.4, -12, 27), (642, 34.6, 16.3, -12, 26.2), (652, 33.9, 1
 SHAFT = SHAFT[::-1]; _shaft = [even([Zy(r[0]) for r in SHAFT], [r[k] * PX for r in SHAFT]) for k in (1, 2, 3, 4)]
 def boot_top(a): a = abs(turned(a)); return Zy(637.5 + 2.5 * math.cos(a)) - .0235 * max(0, 1 - a / .42) ** 1.15          # the cut in front
 def shaft(s, z, a, off=0): x, r, f, b = (q(z) for q in _shaft); n, c = math.sin(a), math.cos(a); return L(s * (x + n * (r + off)), (f + b) / 2 - c * ((b - f) / 2 + off), z)
-FOOT = [(.0595, .0190, .0170, .0420), (.0570, .0270, .0160, .0680), (.0460, .0325, .0155, .0860), (.0300, .0335, .0150, .0960), (.0120, .0330, .0150, .1010), (-.0060, .0325, .0150, .1030), (-.0190, .0322, .0150, .1000), (-.0290, .0322, .0150, .0940), (-.0440, .0340, .0150, .0790), (-.0600, .0362, .0145, .0650), (-.0760, .0374, .0140, .0530), (-.0920, .0366, .0135, .0435), (-.1070, .0325, .0132, .0375), (-.1190, .0255, .0130, .0325), (-.1275, .0165, .0130, .0260), (-.1315, .0080, .0130, .0200)]          # depth, half width, sole, upper outline; the instep runs up into the shaft without a step
+FOOT = [(.0595, .0190, .0200, .0420), (.0570, .0270, .0190, .0680), (.0460, .0325, .0185, .0860), (.0300, .0335, .0180, .0960), (.0120, .0330, .0165, .1010), (-.0060, .0325, .0150, .1030), (-.0190, .0322, .0150, .1000), (-.0290, .0322, .0150, .0940), (-.0440, .0340, .0150, .0790), (-.0600, .0362, .0145, .0650), (-.0760, .0374, .0140, .0530), (-.0920, .0366, .0112, .0470), (-.1070, .0325, .0096, .0415), (-.1190, .0255, .0086, .0365), (-.1275, .0165, .0084, .0300), (-.1315, .0080, .0084, .0225), (-.1325, .0025, .0095, .0140)]          # depth, half width, sole, upper outline; the instep runs up into the shaft without a step
 YF = [-q[0] for q in FOOT]; FOOTX = 34.5 * PX
 def foot(s, d, a, off=0):
     r, z0, z1 = (float(np.interp(-d, YF, [q[k] for q in FOOT])) for k in (1, 2, 3)); c, h = (z0 + z1) / 2, (z1 - z0) / 2; m_ = lambda v: math.copysign(abs(v) ** .92, v)

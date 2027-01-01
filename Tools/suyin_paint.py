@@ -84,18 +84,18 @@ def paint_blouse():
     return out
 SR0, SR1 = 351, 283
 def on_sash(a, z): return spot_in("sash", (turned(a) + math.pi) / math.tau, (row(z) - SR0) / (SR1 - SR0))
+# the waves in the silk of the sash: where each fan stands (along the waist, row of the sheet), its size, how far it leans; then the small clouds. In front and at her left as on the sheet, the rest in the same manner, with black silk between them
+WAVES = [(-34, 300, 13, .2), (-8, 305, 21, .1), (26, 309, 25, -.45), (1, 329, 14, .3), (45, 349, 20, -.15), (62, 303, 20, 0), (68, 348, 14, .2), (88, 330, 17, -.3), (106, 304, 22, .2), (124, 342, 19, .1), (-126, 306, 20, .35), (-104, 334, 16, -.2), (-86, 300, 15, 0), (-70, 331, 18, .3), (-47, 334, 12, -.3)]
+CLOUDS = [(26, 323), (58, 322), (-84, 317), (104, 322), (-120, 326), (-20, 289)]
 def paint_sash():
-    """Black silk with fans of waves in thin grey lines, and a few small clouds."""
-    a, b = across("sash"); ang = a * math.tau - math.pi; s, r = ang * 42.0, SR0 + (SR1 - SR0) * b; R, lay = 17.0, np.zeros(a.shape); cover = np.zeros(a.shape, bool); wide = math.tau * 42 / 8
-    for j in range(7):          # from the lowest row of fans up, each covers the one above it
-        cy = 362 - 11.5 * j
-        for i in range(-5, 6):
-            if (i * 7 + j * 5) % 5 == 1: continue          # here and there one is left out, as on the sheet
-            cx = (i + .5 * (j % 2)) * wide; h = np.hypot(s - cx, (r - cy)); on = (h < R) & (r < cy) & ~cover; q = np.zeros(a.shape)
-            for k in (16.2, 12.6, 9.0, 5.4): q = np.maximum(q, st(.62, .28, np.abs(h - k)))
-            lay[on] = q[on]; cover |= on
-    cloud = strokes([(line_([(cx - 9, cy), (cx - 3, cy - 2.4), (cx + 2, cy - .4), (cx + 9, cy - 2.2)], .5), .9) for cx, cy in ((22, 322), (25, 326), (-62, 320), (-58, 324), (92, 318), (-118, 322), (-114, 326), (60, 292))], s, r); lay = np.maximum(lay, cloud * ~cover)
-    t = .46 + .10 * np.cos(ang * 2) - .20 * st(287, 284, r) - .18 * bell(r, 306, 9); out = inks("sash", t); return over(out, .62 * np.clip(lay, 0, 1), inks("line", .30 + .25 * st(300, 330, r)))
+    """Black silk with fans of waves in thin grey lines, none like the next, and a few small clouds with corners."""
+    a, b = across("sash"); ang = a * math.tau - math.pi; s, r = ang * 42.0, SR0 + (SR1 - SR0) * b; lay = np.zeros(a.shape); full_ = math.tau * 42
+    for i, (c, cy, R, lean) in enumerate(WAVES):
+        x = (s - c + full_ / 2) % full_ - full_ / 2; h = np.hypot(x, r - cy); way = np.arctan2(x, cy - r) - lean; on = (h < R) & (np.abs(way) < 1.45 - .15 * (i % 3)); q = np.zeros(a.shape)
+        for k in range(4 + i % 2): q = np.maximum(q, st(.60, .26, np.abs(h - (R - .8 - k * (2.7 + .25 * (i % 3))))) * st(1.45, 1.2, np.abs(way) + .10 * k * (i % 2)))
+        lay[on] = q[on]
+    cloud = strokes([(w_, .9) for c, r0 in CLOUDS for w_ in ([(c - 9, r0 + 3, .42), (c - 2, r0 - 3, .5), (c + 1, r0 - 1.4, .5), (c + 7, r0 - 4, .42)], [(c - 6, r0 + 3.4, .42), (c + 1, r0 + 1, .5), (c + 3, r0 + 2.4, .5), (c + 9, r0 - .4, .42)], [(c - 1, r0 + 5, .4), (c + 7, r0 + 3.2, .4)])], s, r); lay = np.maximum(lay, cloud)
+    t = .46 + .10 * np.cos(ang * 2) - .20 * st(287, 284, r) - .18 * bell(r, 306, 9); out = inks("sash", t); return over(out, .70 * np.clip(lay, 0, 1), inks("line", .34 + .25 * st(300, 330, r)))
 def paint_frontp():
     """The front panel: border lines along its edges, one long fold in the middle that ends in a point, blue shade to the hem (front view)."""
     a, b = across("frontp"); u, q = 2 * a - 1, PTOP + (PHEM - PTOP) * (1 - b); fc, fw = (np.interp(q, np.linspace(PTOP, 617, 60), [f(v) for v in np.linspace(PTOP, 617, 60)]) for f in (_fc, _fw)); x = 204 + fc + fw * u; W = (x, q)
@@ -117,8 +117,8 @@ def paint_tube():
     """a: round the arm (0 above, a quarter in front), b: 1 at the shoulder, 0 at the hem."""
     a, b = across("tube"); g = a * math.tau; streak = np.zeros(a.shape)
     for k in range(9): m = (k + .5) / 9 + .03 * np.sin(5 * b + k * 2.1); d = np.abs(around_(math.tau * (a - m))); streak = np.maximum(streak, st(.16, .05, d) * st(.05 + .09 * (k % 3), .5, b) * (.35 + .65 * ((k * 4) % 5) / 4))
-    sees = np.maximum(bell(around_(g - 1.57 - .12 * st(.5, 0, b)), 0, .74), bell(around_(g - 4.71), 0, .74)); arm_ = np.maximum(.84 * sees, .78 * st(.50, .92, b)) * st(1.0, .96, b) * (.80 + .20 * st(.0, .10, b)); warm = np.clip(arm_ * (1 - .58 * streak), 0, 1); t = .60 - .16 * bell(around_(g - 2.9), 0, .7) + .16 * streak
-    out = inks("sheer", t, warm); return over(out, .30 * np.maximum(st(.026, .010, np.abs(b - .030)), st(.024, .010, np.abs(b - .965))), inks("line", np.full(a.shape, .7)))
+    sees = np.maximum(bell(around_(g - 1.57 - .12 * st(.5, 0, b)), 0, .74), bell(around_(g - 4.71), 0, .74)); arm_ = np.maximum(.84 * sees, .78 * st(.50, .92, b)) * st(1.0, .96, b) * (.80 + .20 * st(.0, .10, b)); skin_ = st(.20, .04, b); warm = np.clip(np.maximum(arm_ * (1 - .58 * streak), skin_), 0, 1); t = .60 - .16 * bell(around_(g - 2.9), 0, .7) + .16 * streak
+    out = inks("sheer", t, warm); return over(out, .30 * st(.024, .010, np.abs(b - .965)), inks("line", np.full(a.shape, .7)))
 def paint_drape():
     """a: u of the hanging cloth, b: 1 at the arm, 0 at the hem."""
     a, b = across("drape"); v = 1 - b; t = np.full(a.shape, .60)
@@ -129,12 +129,12 @@ def paint_drape():
 
 # ---------------------------------------------------------------- legs, hips and boots
 HR0, HR1 = 426, 316; LR0, LR1 = 656, 364
-def lace_row(a): return 359.5 + 4.6 * abs(math.sin(5.5 * a))          # the lower edge of the lace, in bows
+def lace_row(a): return 358.0 + 6.4 * (1 - abs(math.sin(4 * a)))          # the lower edge of the lace, in bows that end in points
 def paint_hips():
     """Opaque brown tights that end above in a border of dark lace."""
-    a, b = across("hips"); g = a * math.tau - math.pi; r = HR0 + (HR1 - HR0) * b; low = 359.5 + 4.6 * np.abs(np.sin(5.5 * g)); out = inks("tights", .42 + .12 * np.abs(np.sin(g)) - .10 * st(375, 360, r)); x = g * 58; k = st(low + .5, low - .5, r)
+    a, b = across("hips"); g = a * math.tau - math.pi; r = HR0 + (HR1 - HR0) * b; low = 358.0 + 6.4 * (1 - np.abs(np.sin(4 * g))); out = inks("tights", .42 + .12 * np.abs(np.sin(g)) - .10 * st(375, 360, r)); x = g * 58; k = st(low + .5, low - .5, r)
     lace = inks("lace", np.full(a.shape, .40)); w = math.tau * 58 / 11; dy = low - r; p1, p2 = (x + dy * .8) / 6.2, (x - dy * .8) / 6.2; near = lambda q: np.abs(q - np.round(q)) * 6.2; net = st(.85, .35, np.minimum(near(p1), near(p2))); petal = st(1.5, .8, np.hypot(near(p1 + .5), near(p2 + .5)))          # a net of fine threads with a small flower in every mesh
-    p = np.maximum(.75 * net * (dy > 6), petal * (dy > 6)); p = np.maximum.reduce([p, st(.9, .4, np.abs(dy - 1.6)), st(.9, .4, np.abs(dy - 6)), .9 * st(.9, .4, np.abs(np.mod(x, w / 4) - w / 8)) * (dy > 1.6) * (dy < 6)]); return over(out, k, over(lace, .80 * p, inks("lace", np.full(a.shape, 1.))))
+    p = np.maximum(.75 * net * (dy > 6), petal * (dy > 6)); p = np.maximum.reduce([p, st(.9, .4, np.abs(dy - 1.6)), st(.9, .4, np.abs(dy - 6)), .9 * st(.9, .4, np.abs(np.mod(x, w / 4) - w / 8)) * (dy > 1.6) * (dy < 6)]); return over(out, k, over(lace, .80 * p, "7c6862"))
 on_hips = on_field("hips", HR0, HR1)
 def on_leg(a, z): return spot_in("leg", (turned(a) + math.pi) / math.tau, (row(z) - LR0) / (LR1 - LR0))
 def paint_leg():
@@ -196,9 +196,12 @@ def on_crown_(az, py): lo = low_row(az); return spot_in("crown", (az + 180) / 36
 def paint_crown():
     """Combed back to the low knot: all lines run towards it. Under the brim lies the shade of the hat, below it a broken light."""
     a, b = across("crown"); az = a * 360 - 180; lo = np.interp(az, np.linspace(-180, 190, 300), [low_row(q) for q in np.linspace(-180, 190, 300)]); r = lo - (lo - CTOP) * b; x, y, _ = places(lambda p, q: (lambda z_: crown(z_, low_row(z_) - (low_row(z_) - CTOP) * q))(360 * p - 180), a, b, 145, 65); x, y = x / PX, y / PX
-    way = np.arctan2(r - 152, np.hypot(x * .55, y - 34) + 4); seam = np.zeros(a.shape); light = np.zeros(a.shape)
+    up_ = st(116, 106, r); way = np.arctan2(r - 152, np.hypot(x * .55, y - 34) + 4); seam = np.zeros(a.shape); light = np.zeros(a.shape)
     for k in range(13): m = -1.15 + .17 * k; d = way - m - .03 * np.sin(y * .12 + 2 * k); seam = np.maximum(seam, st(.030, .009, np.abs(d)) * (.4 + .6 * ((k * 5) % 7) / 6)); light = np.maximum(light, bell(d, .085, .045) * (.35 + .65 * ((k * 3) % 4) / 3))
-    shade_ = st(121 + 5 * st(0, 20, y) + 7 * st(15, 35, y), 112, r); hairs = grain(way * 95, 1); gloss = bell(r, 137 + 3 * np.sin(way * 17), 6.5) * st(-.25, .55, hairs); t = .50 + .24 * light * st(118, 130, r) + .44 * gloss - .46 * seam + .11 * hairs - .20 * shade_; return inks("hair", np.clip(t, 0, 1))
+    shade_ = st(121 + 5 * st(0, 20, y) + 7 * st(15, 35, y), 112, r); hairs = grain(way * 95, 1); gloss = bell(r, 137 + 3 * np.sin(way * 17), 6.5) * st(-.25, .55, hairs)
+    rise = np.radians(az) * 11.5 + .12 * np.sin(r * .3); high_ = np.zeros(a.shape)          # above the line of the brim the hair runs up into the knot
+    for k in range(-36, 37, 2): high_ = np.maximum(high_, st(.16, .05, np.abs(rise - k - .5 * math.sin(k * 3.1))) * (.4 + .6 * ((k * 5) % 7) / 6))
+    seam = seam * (1 - up_) + .8 * high_ * up_; hairs = hairs * (1 - up_) + grain(rise * 6, 3) * up_; light = light * (1 - up_); t = .50 + .24 * light * st(118, 130, r) + .44 * gloss - .46 * seam + .11 * hairs - .20 * shade_ * (1 - .5 * up_); return inks("hair", np.clip(t, 0, 1))
 def paint_piece(i):
     """A lock of the fringe: dark under the brim, then a light that breaks up, and lines that run to its tip."""
     a, b = across(f"piece{i}"); g = np.array(piece_grid(i, 33, 17)); x, z = (larger(g[..., k], a, b) for k in (0, 2)); c, r = x / PX + 204, 724 - z / PX; wide = larger(np.linalg.norm(g[:, -1] - g[:, 0], axis=-1)[:, None].repeat(2, 1), a, b); seam = np.zeros(a.shape)
