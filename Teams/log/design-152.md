@@ -20,6 +20,10 @@ lin-village story-221 / ground-101; mountain-yard 202 / 102; ford 203 / 103; val
 
 ## Not checked, or weak
 - No floor looked at in the running game by me (the Environment lead put them in).
-- The views are not in the game.
 - Weaker views: valley-road (no table with cups), sheepfold-fork (no gold milestone; drawn before the last word change, so the flow does not repeat it exactly), dawn-road (no old milestone).
 - Night from a day picture stays bright at KEEP COLOURS 0.3; 0 not tried.
+
+## In the game (coordinator's next order, after 1.53)
+- The views of chapters 1 to 12 are on the scene, result and chapter pages and on the shut cards of the chapter list: `Assets/UI/Resources/Places/<place>.jpg`, `Views` in `HudScene.cs`. Later chapters keep the court. `village.png` is gone (Git holds it).
+- Mipmaps off, so the phone can compress them although their sides are no powers of two. Not looked at in a build or on a phone.
+- Check: `touch views` (`ViewCheck.cs`). Run without a window, wide and phone glass: all ok. Pictures in `D:/AnimeArt/HeroGacha/work/backgrounds-2027-01-01/ingame/` (`sheet-scenes-wide.jpg`, `sheet-pages.jpg`). The result page was not photographed; it takes the same picture as the scene.
