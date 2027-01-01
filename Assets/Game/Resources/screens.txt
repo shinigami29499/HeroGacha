@@ -117,22 +117,6 @@ result.heroes = Heroes
 
 world = The world
 
-team.hint = Drag heroes to add, move or swap them, or off the field to remove them. Or tap a column, then a hero.
-team.call = Now choose a hero from the list for this spot.
-team.full = A column holds {0} heroes at most.
-team.wrong.far = Ranged and support heroes cannot stand in front.
-team.wrong.near = Melee heroes cannot stand in the back.
-team.wrong.eva = Eva fights up close and cannot stand in the back.
-team.wrong.mor = Mor shoots from afar and cannot stand in front.
-team.gives.1 = +{0} defense stacks, shared
-team.gives.2 = +{0} attack stacks each
-team.gives.3 = Mana fills {0}% faster
-team.gives.needs = Needs a living hero in front
-team.choose = Tap a column for {0}, or another hero to change places.
-team.now = Your heroes move there right away.
-team.later = New positions take effect in the next round.
-team.moved = The new positions take effect in the next round. Restart this round to use them now.
-
 fight.round = Round {0} of {1}
 fight.first = Chapter {0}
 fight.next = Stronger enemies
