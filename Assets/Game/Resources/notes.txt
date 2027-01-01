@@ -1,3 +1,11 @@
+# 58 1.52 2027-01-01
+- Evamor's sisters now count as two heroes, both stronger, each with her own health and card in the fight.
+- The sisters have changed weapons: Mor now fights up close, and Eva shoots the bow.
+- Tap a hero to put her in the team or take her out. She takes her best place herself, and places give no stats.
+- New battle places in the story: Lin's home, the mountain yard, the silver city, the lamp road and Vellamar's quay.
+- The hero list now shows tall cards, with a class filter at the left.
+- Reinhart has a new model, and Lin's fringe now looks right.
+
 # 57 1.51 2027-01-01
 ## Fight
 - A team can now have up to 7 heroes.
