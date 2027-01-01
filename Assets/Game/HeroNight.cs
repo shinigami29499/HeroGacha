@@ -9,7 +9,7 @@ public partial class Hero
 {
     public const int BlindStacks = 2; public const float BlindTime = 3;          // a star on whoever carries all night stars already: attack stacks down, seconds
     public const int NightHit = 1; public const float StarWide_ = Sizes.Small, SweepApart = 2.2f, SweepPart = .55f; const float StarFalls = .45f, StarLeads = .30f;          // stacks of a falling star; metres one star reaches; metres between the three of attack 2; damage of each of these, against attack 1; seconds of the fall; so many seconds ahead of a walking enemy she aims
-    public const int DarkBurn = BurnStep, NightBurn = BurnStep;          // burn stacks the burst of Sun Well leaves on each enemy; burn stacks each burst of Crimson Dawn leaves
+    public const int DarkBurn = BurnStep;          // burn stacks (one level) the burst of Sun Well leaves on each enemy
     public const float DarkFar = 8, DarkDraws = Sizes.Medium, DarkTime = 1.5f, DarkWide = Sizes.Small, DarkRest = 10; public const int DarkStars = 1, DarkWorth = 3;          // Dark Star: metres; metres around it from which it draws; seconds; metres of the burst; night stars; so many enemies are worth it
     const float DarkSpeed = 2.5f, DarkPoints = .35f, DarkAfter = .25f, DomeGap = 2.4f;          // metres a second; seconds she points, and stands afterwards; so far from an open dome it stays
     public const float NightFar = 8, NightWide = Sizes.Large; public const int NightAdds = 1; const float NightBegins = .60f, NightEach = .12f, NightEnds = .45f; const int NightMost = 12;          // Nightfall: metres; metres around the place; night stars for everybody in it; seconds; enemies that burst one after the other, the rest go with the last
@@ -90,7 +90,7 @@ public partial class Hero
         FollowCam.Kick(.25f); Acts("dawn", NightEnds, at); yield return new WaitForSeconds(NightEnds); Over_(me);
     }
     /// <summary>All night stars on this one burst in one blow and are gone. While it lands they still count as defense stacks down.</summary>
-    void Bursts_(Foe f) { int stars = Mathf.Max(1, f.NightStars); NightBursts += stars; var s = Strong(Nightfall_); s.damage *= stars; Acts("burst", 0, f.transform.position, f); f.Hurt(this, s, f.Drawn + Vector3.up * .7f); f.Star_(0); f.Sear(this, NightBurn); }
+    void Bursts_(Foe f) { int stars = Mathf.Max(1, f.NightStars); NightBursts += stars; var s = Strong(Nightfall_); s.damage *= stars; Acts("burst", 0, f.transform.position, f); f.Hurt(this, s, f.Drawn + Vector3.up * .7f); f.Star_(0); }
 
     // ---------------------------------------------------------------- Out of Reach
 

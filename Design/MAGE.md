@@ -6,8 +6,8 @@
 |---|---|---|
 | Star Rain (stars) | Meteor Fall (fireballs) | nothing |
 | night star | scorch (a defense stack down, 8 s, up to 3) | nothing; internal names in code (`NightStars`, `Source.NightStar`) are kept |
-| Dark Star | Sun Well | the burst also leaves `Hero.DarkBurn` (2) burn stacks on each enemy in the middle |
-| Nightfall | Crimson Dawn | each burst of scorch also leaves `Hero.NightBurn` (1) burn stack on that enemy |
+| Dark Star | Sun Well | the burst also leaves `Hero.DarkBurn` (5 burn stacks, one burn level)  on each enemy in the middle |
+| Nightfall | Crimson Dawn | nothing (a first try with a burn level on every burst made her ten points stronger in chapters 4 to 9, so the fire there is the damage itself) |
 | Out of Reach | Out of Reach | nothing |
 
 Burn counts for Solenne on her own entry like every hero's (`Fighter.Sear`, `Hero.Flame`). The names are drafts in `Kit.cs` until the UI writer writes them. **VFX still owes** the fire look for the moments named below (`point`, `sweep`, `star`, `dark`, `draws`, `bursts`, `night`, `burst`, `dawn`): they still draw violet stars and a night sky.
