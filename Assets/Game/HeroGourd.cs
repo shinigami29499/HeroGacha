@@ -48,18 +48,34 @@ public partial class Hero
         foreach (var f in All) if (f is Foe { Alive: true, Safe: false } r && Mathf.Abs(r.transform.position.x) <= Edge) { float v = All.Count(o => o is Foe { Alive: true, Safe: false } && Flat(o.transform.position - r.transform.position).magnitude < CrossWide) - .01f * Flat(r.transform.position - transform.position).magnitude; if (!best || v > most) { best = r; most = v; } }
         return best;
     }
+    int crossing = -1; float crossedAt;          // which of the cuts she is at, below 0: none yet, and since when: for her poses (Crossing_)
     IEnumerator Crosses_()
     {
-        int me = Scene_(); Acts("cross", CrossCoil, transform.position); yield return new WaitForSeconds(CrossCoil); if (!On_(me)) yield break;
+        int me = Scene_(); crossing = -1; Acts("cross", CrossCoil, transform.position); yield return new WaitForSeconds(CrossCoil); if (!On_(me)) yield break;
         var foe = Thickest_(); if (!foe) { Power = 1; Over_(me); Safe = false; yield break; }          // nobody left: the mana comes back
         Crosses++; var mid = Flat(foe.transform.position); var from = Flat(transform.position) - mid; from = from.magnitude > .1f ? from.normalized : -Aim;
         Fx.Shade(this, Tone, .22f, .30f, true, .55f, .4f, 0, .05f); Fx.Dust(transform.position, Vector3.zero, 8); Breakaway();
         for (int i = 0; i < CrossCuts; i++)
         {
             var side = Quaternion.AngleAxis(i * 360f / CrossCuts, Vector3.up) * from * (CrossWide * .5f); var at = mid + side; at.x = Mathf.Clamp(at.x, -Edge + .1f, Edge - .1f); at.z = Mathf.Clamp(at.z, Front_ + .05f, Back - .05f);
-            Ghosts.Leave(this, 4, CrossWide, CrossBeat); Place_(at + Vector3.up * .02f); Face(mid - at); Play(i == 1 ? "hit2" : "hit9", .04f); Fx.Dust(at, Vector3.zero, 6); yield return new WaitForSeconds(CrossBeat); if (!On_(me)) yield break;
+            Ghosts.Leave(this, 4, CrossWide, CrossBeat); Place_(at + Vector3.up * .02f); Face(mid - at); crossing = i; crossedAt = Time.time; Play(i == 1 ? "hit2" : "hit9", .04f); Fx.Dust(at, Vector3.zero, 6); yield return new WaitForSeconds(CrossBeat); if (!On_(me)) yield break;
             FollowCam.Kick(.2f); Sweep_(mid, CrossWide, Cross_, i == CrossCuts - 1 ? CrossStagger : 0);
         }
         yield return new WaitForSeconds(CrossEnds); Over_(me); Safe = false;
+    }
+
+    // ---------------------------------------------------------------- how both look (SuyinMoves.cs)
+
+    /// <summary>The pose of her skill or her ultimate; null: neither runs. A blow of hers or a step afterwards ends the picture.</summary>
+    Pose Crossing_
+    {
+        get
+        {
+            if (!Fences || !Wandering || !Alive || Act is not ("draw" or "cross")) return null; bool cross = Act == "cross"; float t = Time.time - ActedAt, last = cross ? crossing < CrossCuts - 1 ? 99 : Time.time - crossedAt - CrossBeat - .34f : t - DrawCoil - .30f;
+            if (!casting && (last > 0 || Going.sqrMagnitude > .04f || cross && crossing < 0)) return null;
+            if (momentAt != ActedAt) { momentAt = ActedAt; momentFrom = Pose.Mix(Posed, Posed, 0); }
+            if (cross ? crossing >= 0 : t > DrawCoil * .7f) Frame.Blade.Struck = Time.frameCount;
+            return cross ? SuyinMoves.Crosses(momentFrom, Right, t, CrossCoil, crossing, Time.time - crossedAt, CrossBeat) : SuyinMoves.Draws(momentFrom, Right, t, DrawCoil);
+        }
     }
 }

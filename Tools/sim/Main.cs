@@ -26,6 +26,7 @@ public static partial class Sim{
   if(a[0]=="progress"){Store_(a);return;}
   if(a[0]=="film"){Film(a);return;}
   if(a[0]=="blade"){Blade_(a);return;}
+  if(a[0]=="poise"){Poise_(a);return;}
   if(a[0]=="spirit"){Spirit_(a);return;}
   if(a[0]=="wolf"){Wolves_(a);return;}
   if(a[0]=="night"&&a.Length>1&&a[1].EndsWith(".bin")){Hands_(a);return;}

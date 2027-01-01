@@ -175,6 +175,7 @@
 <Compile Include="Parry.cs"/>
 <Compile Include="Places.cs"/>
 <Compile Include="Play.cs"/>
+<Compile Include="Poise.cs"/>
 <Compile Include="Punch.cs"/>
 <Compile Include="Rise.cs"/>
 <Compile Include="Robe.cs"/>

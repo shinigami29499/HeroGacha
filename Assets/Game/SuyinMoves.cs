@@ -1,59 +1,90 @@
 using UnityEngine;
 using static LielleMoves;
 
-/// <summary>Suyin's own key poses, a Chinese swordswoman with a straight sword, the jian (owner, 31 December 2026: "fix animation be be more of chinese assassin swordmen style. allow pierce + slash").
-/// The empty hand holds the "sword fingers" and balances the blade: raised behind her in the stance and in the thrust, pointing at the enemy before it. The blows: a thrust in a long bow step, a chop from over her head, a level sweep from the waist.
+/// <summary>Suyin's own key poses, a Chinese swordswoman and assassin with a long, slightly curved blade (owner, 31 December 2026: "fix animation be be more of chinese assassin swordmen style. allow pierce + slash").
+/// The blows follow one another: the cut falls from over her right shoulder down to her left side, there the blade is as if still in its scabbard and is drawn out to her right, and from her right it goes back to her hip and is thrust out. The sword stays in her right hand both ways. The left hand lies before her breast or on the scabbard while she winds up and is thrown back as the blade goes out, so it never looks like the one that strikes.
 /// Only the poses: when a blow lands, how far it reaches and what it does stand in Hero.cs. Counted as in LielleMoves.cs, every pose once for each side.</summary>
 public static class SuyinMoves
 {
     static Vector2 H(float x, float y) => new(x, y);
     static Vector3 P(float x, float y, float z = 0) => new(x, y, z);
+    /// <summary>A place or a way told from her own breast, which is turned so many degrees from the enemy to us: to her right, up, ahead of her.</summary>
+    static Vector3 W_(float twist, float right, float up, float ahead) { float s = Mathf.Sin(twist * Mathf.Deg2Rad), c = Mathf.Cos(twist * Mathf.Deg2Rad); return new(right * s + ahead * c, up, ahead * s - right * c); }
+    static Vector3 E_(float twist, float right, float up, float ahead) { float s = Mathf.Sin(twist * Mathf.Deg2Rad), c = Mathf.Cos(twist * Mathf.Deg2Rad); return new(ahead * c - right * s, up, ahead * s + right * c); }
 
-    /// <summary>The empty step: weight on the back leg, the front foot light on its toe, the point at the enemy's throat, the sword fingers raised in an arc behind her head.</summary>
+    static Pose Lifts(Pose p) { p.leadHeel = 30; p.hold = 1; return p; }          // hold: the left hand at the rim of the hat (RapierHand.Brim)
+
+    /// <summary>The stance of her card: upright in an empty step, the weight on the back leg and the front foot light on its toe, the left hand at the front left edge of the straw hat, the blade low and ahead of her.</summary>
     public static readonly Two
         Stance = new(
-            But(W(H(-.10f, .80f), 2, 58, 2, 56, P(.56f, -.24f, .06f), P(-.3f, -1, -.35f), P(1, .34f, .04f), P(-.26f, .36f, .24f), P(-.8f, .1f, .6f), .24f, -.22f, 4), p => p.leadHeel = 34),
-            But(E(H(-.10f, .80f), 2, 40, 2, 32, P(.58f, -.26f, .08f), P(-.3f, -1, .45f), P(1, .34f, -.05f), P(-.30f, .36f, -.24f), P(-.8f, .1f, -.6f), .24f, -.22f, 4), p => p.leadHeel = 34)),
+            Lifts(W(H(-.07f, .86f), 1, 56, 0, 58, W_(58, .34f, -.70f, .24f), W_(58, .5f, -.6f, -.8f), P(.84f, -.44f, .10f), W_(58, -.30f, .34f, .52f), W_(58, -.8f, -1, .1f), .20f, -.20f, 3)),
+            Lifts(E(H(-.07f, .86f), 1, 40, 0, 24, E_(24, .22f, -.62f, .50f), E_(24, .5f, -.8f, -.6f), P(.86f, -.44f, .12f), E_(24, -.30f, .34f, .52f), E_(24, -.8f, -1, .1f), .20f, -.20f, 3))),
         Low = new(
-            But(Stance.west, p => { p.hip = H(-.10f, .775f); p.lead += P(.01f, -.03f); p.rear += P(0, -.04f); p.staff = P(1, .27f, .04f); }),
-            But(Stance.east, p => { p.hip = H(-.10f, .775f); p.rear += P(.01f, -.03f); p.lead += P(0, -.04f); p.staff = P(1, .27f, -.05f); }));
+            But(Stance.west, p => { p.hip.y = .845f; p.lead.y -= .02f; p.staff = P(.86f, -.41f, .08f).normalized; }),
+            But(Stance.east, p => { p.hip.y = .845f; p.rear.y -= .02f; p.staff = P(.88f, -.41f, .10f).normalized; })),
+        /// <summary>Won: she stands tall, one hip out, and looks up from under the rim.</summary>
+        Won = new(
+            Lifts(W(H(-.02f, .96f), -1, 62, -3, 66, W_(66, .42f, -.84f, .10f), W_(66, .6f, -.3f, -.8f), P(.62f, -.72f, -.10f), W_(66, -.30f, .34f, .52f), W_(66, -.8f, -1, .1f), .15f, -.13f, 3, 2)),
+            Lifts(E(H(-.02f, .96f), -1, 56, -3, 52, E_(52, .42f, -.84f, .10f), E_(52, .6f, -.3f, -.8f), P(.62f, -.72f, .30f), E_(52, -.30f, .34f, .52f), E_(52, -.8f, -1, .1f), .15f, -.13f, 3, 2)));
 
     public static readonly Hit
-        /// <summary>The thrust: the hilt drawn back to her waist while the sword fingers point the way, then the whole body in one line behind the point.</summary>
+        /// <summary>The thrust: deep on the back leg, the hilt at her right hip and the point already on the enemy; then the whole body in one line behind the point, the left arm flung back.</summary>
         Pierce = new(
-            new() { coil = W(H(-.20f, .72f), 0, 44, 4, 24, P(.06f, -.34f, -.08f), P(-1, -.2f, -.4f), P(1, .06f, 0), P(.52f, -.02f, .26f), P(-.2f, -1, .5f), .28f, -.42f, 14),
-                    hit = W(H(.28f, .66f), 10, 78, 14, 92, P(1, .02f, 0), P(0, -1, -.2f), P(1, 0, 0), P(-.72f, .34f, .20f), P(-.5f, .5f, .6f), .76f, -.66f, 40) },
-            new() { coil = E(H(-.20f, .72f), 0, 58, 4, 76, P(-.20f, -.34f, .24f), P(-1, -.2f, .4f), P(1, .06f, -.04f), P(.50f, -.02f, -.20f), P(-.2f, -1, -.5f), .28f, -.42f, 14),
-                    hit = E(H(.28f, .66f), 8, 26, 12, 2, P(1, .04f, -.06f), P(-.1f, -1, .3f), P(1, 0, -.02f), P(-.68f, .30f, -.22f), P(-.5f, .5f, -.6f), .76f, -.66f, 40) }),
-        /// <summary>The chop: the blade high over her head, its point behind her, and straight down before her as she sinks.</summary>
+            new() { coil = W(H(-.24f, .70f), 0, 50, 4, 32, W_(32, .12f, -.36f, -.28f), W_(32, .6f, -.1f, -1), P(1, .04f, 0), P(.02f, .30f, .52f), P(-.3f, -.8f, .6f), .30f, -.48f, 10),
+                    hit = W(H(.30f, .64f), 10, 78, 14, 92, P(1, .02f, 0), P(0, -1, -.2f), P(1, 0, 0), P(-.72f, .28f, .24f), P(-.5f, .3f, .7f), .80f, -.68f, 42),
+                    wide = W(H(.32f, .60f), 12, 80, 16, 96, P(.95f, .12f, 0), P(0, -1, -.3f), P(.93f, .34f, .04f), P(-.76f, .14f, .26f), P(-.5f, .2f, .7f), .80f, -.68f, 46) },
+            new() { coil = E(H(-.24f, .70f), 0, 56, 4, 50, E_(50, .50f, -.32f, -.06f), E_(50, .5f, -.2f, -1), P(1, .04f, 0), P(.02f, .30f, -.52f), P(-.3f, -.8f, -.6f), .30f, -.48f, 10),
+                    hit = E(H(.30f, .64f), 8, 24, 12, 0, P(1, .04f, -.06f), P(-.1f, -1, .3f), P(1, 0, -.02f), P(-.68f, .26f, -.26f), P(-.5f, .3f, -.7f), .80f, -.68f, 42),
+                    wide = E(H(.32f, .60f), 10, 20, 14, -6, P(.95f, .12f, 0), P(-.1f, -1, .3f), P(.93f, .34f, -.04f), P(-.72f, .12f, -.28f), P(-.5f, .2f, -.7f), .80f, -.68f, 46) }),
+        /// <summary>The cut: the blade laid back beside her right shoulder, outside the hat, then down across the enemy as she drops into the step, and on to her left side.</summary>
         Chop = new(
-            new() { swing = 70, coil = W(H(-.10f, .90f), -8, 56, -10, 50, P(-.02f, .56f, .08f), P(.5f, -.2f, -.9f), P(-.80f, .50f, .06f), P(.50f, -.06f, .24f), P(-.2f, -1, .5f), .26f, -.30f, 8),
-                    way = W(H(.06f, .86f), 2, 66, 2, 70, P(.56f, .46f, 0), P(0, -.6f, -.8f), P(.36f, .93f, 0), P(-.20f, .02f, .34f), P(-.6f, -.4f, .6f), .42f, -.36f, 16),
-                    hit = W(H(.20f, .68f), 12, 74, 18, 86, P(.92f, -.14f, 0), P(0, -1, -.3f), P(.94f, -.34f, 0), P(-.54f, .40f, .24f), P(-.8f, .2f, .6f), .60f, -.50f, 30) },
-            new() { swing = 70, coil = E(H(-.10f, .90f), -8, 50, -10, 60, P(-.14f, .56f, .18f), P(.5f, -.2f, .9f), P(-.80f, .50f, -.04f), P(.50f, -.06f, -.22f), P(-.2f, -1, -.5f), .26f, -.30f, 8),
-                    way = E(H(.06f, .86f), 2, 36, 2, 26, P(.54f, .46f, .10f), P(0, -.6f, .8f), P(.36f, .93f, -.04f), P(-.20f, .02f, -.34f), P(-.6f, -.4f, -.6f), .42f, -.36f, 16),
-                    hit = E(H(.20f, .68f), 10, 24, 16, 2, P(.94f, -.14f, -.08f), P(0, -1, .4f), P(.94f, -.34f, -.03f), P(-.50f, .40f, -.26f), P(-.8f, .2f, -.6f), .60f, -.50f, 30) }),
-        /// <summary>The level sweep: wound up on the far side of her waist, then drawn across at chest height as the hips turn.</summary>
+            new() { swing = -140, coil = W(H(-.16f, .86f), -4, 32, -8, 5, W_(5, .66f, .26f, -.18f), W_(5, .5f, -1, -.4f), W_(5, .70f, .50f, -.50f), P(.02f, -.72f, .42f), P(-.3f, .3f, 1), .34f, -.36f, 10),
+                    way = W(H(.06f, .82f), 2, 56, 4, 50, P(.58f, .40f, -.30f), P(.1f, -.8f, -.7f), P(.74f, .62f, -.14f), P(-.20f, -.62f, .48f), P(-.5f, .2f, 1), .44f, -.38f, 18),
+                    hit = W(H(.20f, .70f), 10, 70, 16, 84, P(.94f, -.06f, .04f), P(0, -1, -.3f), P(.97f, -.16f, 0), P(-.62f, .04f, .34f), P(-.6f, -.2f, .7f), .62f, -.52f, 30),
+                    wide = W(H(.23f, .62f), 12, 76, 26, 96, P(.66f, -.52f, .26f), P(-.1f, -.9f, -.5f), P(.68f, -.66f, .30f), P(-.70f, .16f, .34f), P(-.6f, 0, .7f), .62f, -.52f, 34) },
+            new() { swing = 140, coil = E(H(-.16f, .86f), -4, 54, -8, 50, E_(50, .66f, .26f, -.18f), E_(50, .5f, -1, -.4f), E_(50, .70f, .50f, -.50f), P(-.08f, -.68f, -.50f), P(-1, .2f, -.3f), .34f, -.36f, 10),
+                    way = E(H(.06f, .82f), 2, 44, 4, 36, P(.58f, .40f, .30f), P(.1f, -.8f, .7f), P(.74f, .62f, .14f), P(-.24f, -.60f, -.52f), P(-1, .1f, -.3f), .44f, -.38f, 18),
+                    hit = E(H(.20f, .70f), 10, 26, 16, 6, P(.94f, -.06f, -.04f), P(0, -1, .4f), P(.97f, -.16f, 0), P(-.60f, .04f, -.34f), P(-.6f, -.2f, -.7f), .62f, -.52f, 30),
+                    wide = E(H(.23f, .62f), 12, 20, 26, -6, P(.66f, -.52f, -.26f), P(-.1f, -.9f, .5f), P(.68f, -.66f, -.30f), P(-.68f, .16f, -.34f), P(-.6f, 0, -.7f), .62f, -.52f, 34) }),
+        /// <summary>The draw: low, the blade laid back along her left hip where the scabbard hangs and the left hand on it; then level across the enemy to her right, and on.</summary>
         Sweep = new(
-            new() { swing = 62, coil = W(H(-.10f, .76f), 4, 30, 6, 0, P(.02f, -.14f, .46f), P(.3f, -.4f, .9f), P(-.86f, .04f, .52f), P(.34f, -.10f, .40f), P(-.4f, -.8f, .6f), .30f, -.38f, 16),
-                    way = W(H(.08f, .74f), 6, 56, 8, 50, P(.64f, -.08f, .44f), P(.1f, -.9f, .4f), P(.50f, .02f, .86f), P(-.14f, .04f, .38f), P(-.7f, -.2f, .6f), .48f, -.42f, 24),
-                    hit = W(H(.18f, .72f), 6, 82, 8, 102, P(.92f, .02f, -.22f), P(0, -1, -.4f), P(.82f, .06f, -.56f), P(-.70f, .24f, .24f), P(-.6f, .4f, .6f), .56f, -.46f, 30) },
-            new() { swing = 62, coil = E(H(-.10f, .76f), 4, 64, 6, 90, P(-.44f, -.14f, .38f), P(-.8f, -.1f, .5f), P(-.70f, .04f, .72f), P(.40f, -.10f, -.24f), P(-.4f, -.8f, -.6f), .30f, -.38f, 16),
-                    way = E(H(.08f, .74f), 6, 34, 8, 20, P(.48f, -.08f, .60f), P(-.4f, -.8f, .5f), P(.48f, .02f, .88f), P(.06f, .04f, -.36f), P(-.5f, -.5f, -.6f), .48f, -.42f, 24),
-                    hit = E(H(.18f, .72f), 6, 12, 8, -24, P(.92f, .02f, -.14f), P(0, -1, .5f), P(.80f, .06f, -.60f), P(-.62f, .24f, -.28f), P(-.6f, .4f, -.6f), .56f, -.46f, 30) });
+            new() { swing = 85, coil = W(H(-.12f, .74f), 6, 34, 12, 12, W_(12, -.62f, -.52f, .42f), W_(12, .3f, -.6f, .8f), W_(12, -.85f, -.05f, -.50f), W_(12, -.40f, -.68f, .05f), W_(12, -.6f, -.2f, -.8f), .32f, -.40f, 16),
+                    way = W(H(.06f, .73f), 8, 52, 10, 50, P(.52f, -.20f, .52f), P(.1f, -.9f, .4f), P(.62f, 0, .78f), P(-.50f, -.56f, .36f), P(-1, 0, .3f), .48f, -.42f, 24),
+                    hit = W(H(.18f, .71f), 6, 74, 6, 88, P(.94f, 0, .02f), P(0, -1, -.4f), P(1, .05f, .06f), P(-.64f, -.30f, .32f), P(-.6f, .1f, .7f), .58f, -.48f, 30),
+                    wide = W(H(.16f, .74f), 4, 78, 2, 94, P(.66f, .08f, -.60f), P(-.2f, -1, -.4f), P(.46f, .14f, -.88f), P(-.70f, -.14f, .32f), P(-.6f, .1f, .7f), .58f, -.48f, 28) },
+            new() { swing = -85, coil = E(H(-.12f, .74f), 6, 30, 12, -8, E_(-8, -.62f, -.52f, .42f), E_(-8, .3f, -.6f, .8f), E_(-8, -.85f, -.05f, -.50f), E_(-8, -.50f, -.64f, .05f), E_(-8, -.6f, -.2f, -.8f), .32f, -.40f, 16),
+                    way = E(H(.06f, .73f), 8, 44, 10, 18, P(.52f, -.20f, -.50f), P(.1f, -.9f, .2f), P(.60f, 0, -.80f), P(-.34f, -.62f, -.46f), P(-1, 0, -.3f), .48f, -.42f, 24),
+                    hit = E(H(.18f, .71f), 6, 56, 6, 42, P(.92f, 0, -.02f), P(-.1f, -1, .4f), P(1, .05f, -.06f), P(-.44f, -.50f, -.46f), P(-.6f, 0, -.8f), .58f, -.48f, 30),
+                    wide = E(H(.16f, .74f), 4, 62, 2, 62, P(.62f, .08f, .66f), P(-.3f, -1, .3f), P(.46f, .14f, .88f), P(-.50f, -.40f, -.48f), P(-.6f, 0, -.8f), .58f, -.48f, 28) });
 
-    /// <summary>Past the hit the blade goes on: the thrust flicks up, the chop sinks to the floor, the sweep travels on round her.</summary>
-    static SuyinMoves()
+    /// <summary>A critical blow ends in her own follow-through too; the common one would tear the blade back.</summary>
+    static SuyinMoves() { foreach (var h in new[] { Pierce, Chop, Sweep }) h.west.own = h.east.own = true; }
+
+    // ---------------------------------------------------------------- her skill and her ultimate (HeroGourd.cs)
+
+    /// <summary>At the end of the great draw: the blade has gone on past her right side and points behind her.</summary>
+    static readonly Two Round = new(
+        But(Sweep.west.wide, p => { p.hip = H(.08f, .74f); p.turn = 62; p.twist = 52; p.lead = P(.10f, -.10f, -.86f); p.leadElbow = P(-.5f, -1, -.2f); p.staff = P(-.52f, .06f, -.85f).normalized; }),
+        But(Sweep.east.wide, p => { p.hip = H(.08f, .74f); p.turn = 76; p.twist = 88; p.rear = P(-.06f, -.06f, .86f); p.rearElbow = P(-.6f, -1, .2f); p.staff = P(-.56f, .06f, .83f).normalized; }));
+    static float S(float a, float b, float t) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(a, b, t));
+    /// <summary>From the wind-up into the hit, 0 to 1.</summary>
+    static Pose Cuts(Blow b, float t) => t < .5f ? Pose.Mix(b.coil, b.way, t * 2) : Pose.Mix(b.way, b.hit, t * 2 - 1);
+
+    /// <summary>Still Water Draw: down over the scabbard, still for a moment, and one level cut that goes on as far round her as the arm reaches. lands: seconds until it counts.</summary>
+    public static Pose Draws(Pose from, bool right, float t, float lands)
     {
-        foreach (var right in new[] { false, true })
-        {
-            float z = right ? -1 : 1;
-            Follow(Pierce.At(right), right, H(.30f, .62f), 14, P(.94f, .14f, .04f * z), P(.86f, .50f, -.04f * z));
-            Follow(Chop.At(right), right, H(.22f, .62f), 24, P(.80f, -.44f, .04f * z), P(.70f, -.70f, .06f * z));
-            Follow(Sweep.At(right), right, H(.14f, .76f), 2, P(.56f, .06f, -.50f * z), P(.14f, .10f, -.98f * z));
-        }
+        var b = Sweep.At(right); var deep = But(b.coil, p => { p.hip += H(-.04f, -.08f); p.pelvis += 4; p.chest += 8; });
+        if (t < lands * .72f) return Pose.Mix(from, deep, S(0, lands * .60f, t));
+        if (t < lands) { float u = Mathf.InverseLerp(lands * .72f, lands, t); return u < .5f ? Pose.Mix(deep, b.way, u * 2) : Pose.Mix(b.way, b.hit, u * 2 - 1); }
+        t -= lands; return t < .08f ? Pose.Mix(b.hit, b.wide, S(-.03f, .08f, t)) : Pose.Mix(b.wide, Round.At(right), S(.06f, .22f, t));
     }
-    static void Follow(Blow b, bool right, Vector2 hip, float chest, Vector3 hand, Vector3 point) => b.wide = But(b.hit, p => { p.hip = hip; p.chest = chest; p.staff = point.normalized; if (right) p.rear = hand; else p.lead = hand; });
+    /// <summary>Three Crossings: a cut from her right, one back from her left, one from her right again, each where the one before has ended. cut: which one, below 0: not yet; since: seconds since she stands there; beat: seconds from there until it counts.</summary>
+    public static Pose Crosses(Pose from, bool right, float t, float first, int cut, float since, float beat)
+    {
+        var b = (cut == 1 ? Sweep : Chop).At(right); if (cut < 0) return Pose.Mix(from, b.coil, S(0, first * .8f, t));
+        var before = cut == 0 ? b.coil : (cut == 1 ? Chop : Sweep).At(right).wide; float u = since / beat;
+        return u < .48f ? Pose.Mix(before, b.coil, S(0, .40f, u)) : u < 1 ? Cuts(b, Mathf.InverseLerp(.48f, 1, u)) : Pose.Mix(b.hit, b.wide, S(-.03f, .10f, since - beat));
+    }
 
     /// <summary>Which of them a blow is.</summary>
     public static Hit For(in Fighter.Strike s) => s.name == "hit9" ? Chop : s.name == "hit2" ? Sweep : Pierce;
