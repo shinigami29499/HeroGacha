@@ -128,8 +128,8 @@ def lobe(p, q):
     return (q - .5 * (p > 0) - .85 * (1 - np.abs(p)) ** 1.15) % 1
 def paint_braid():
     a, b = across("braid"); p, q = 2 * a - 1, b * PLAITS; m = .17 * np.sin(math.tau * (q + .10)); d = p - m; p_ = np.where(d > 0, d / (1 - m), d / (1 + m)); f = lobe(p_, q); w = np.abs(p_); edge = np.minimum(f, 1 - f)
-    dark = np.maximum(np.maximum(st(.085, .035, edge), st(.055, .02, w)), .7 * st(.93, 1, np.abs(p))); fine = .30 * st(.05, .02, np.abs(f - .36)) * st(.15, .3, w) * st(.95, .7, w) + .22 * st(.05, .02, np.abs(f - .64)) * st(.2, .35, w)
-    return drawn_over(inks("hair", .60 - .46 * st(.55, 1, f) - .22 * st(.22, .0, f) + .40 * bell(f, .30, .13) * bell(w, .55, .26) - .18 * st(.35, .0, w) - fine), .85 * dark, "9a3a24")
+    dark = np.maximum(np.maximum(st(.115, .050, edge), st(.085, .03, w)), .7 * st(.93, 1, np.abs(p))); fine = .30 * st(.05, .02, np.abs(f - .36)) * st(.15, .3, w) * st(.95, .7, w) + .22 * st(.05, .02, np.abs(f - .64)) * st(.2, .35, w)
+    return drawn_over(inks("hair", .60 - .46 * st(.55, 1, f) - .22 * st(.22, .0, f) + .40 * bell(f, .30, .13) * bell(w, .55, .26) - .18 * st(.35, .0, w) - fine), .95 * dark, "8e3320")
 def on_wall(u, z): return spot_in("wall", (u + 1) / 2, (z - 1.020) / .405)
 STREAKS = ((-.88, .030), (-.66, .022), (-.47, .034), (-.27, .020), (-.10, .030), (.09, .018), (.24, .032), (.43, .022), (.61, .034), (.80, .024), (.95, .020))          # narrow shadows between the strands of the long hair: place, half width
 def paint_wall():

@@ -77,7 +77,7 @@ def rosette(s):
     c = lambda x, y, off=0: front(s * .0765 + x, 1.1670 + y, off); n = 18; rings = [[c(math.cos(q) * r * .0172 * (1 + .05 * math.cos(9 * q)), math.sin(q) * r * .0135 * (1 + .05 * math.cos(9 * q)), h) for q in np.linspace(0, math.tau, n, False)] for r, h in ((.95, .002), (1, .0065), (.86, .0100), (.66, .0092), (.52, .0116), (.25, .0132))]
     first = len(V); loft(rings, "gold", trunk)
     for i in range(6):
-        for q in range(n): TONE[first + i * n + q] = (.20, .46, .74, .16, .66, .92)[i] + .14 * math.cos(math.tau * q / n - 1.9) - (.30 if q % 2 and i in (1, 2) else 0)
+        for q in range(n): TONE[first + i * n + q] = (.20, .46, .74, .16, .66, .92)[i] + .14 * math.cos(math.tau * q / n - 1.9) - (.42 if q % 2 and i in (1, 2, 4) else 0)
 for s in (1, -1): rosette(s)
 # the pendant under the crossing: a small lily
 WHOLE = True
@@ -175,7 +175,7 @@ def tie_skirt(u, v, p):
     for b, x in on_chains(u, v).items(): got[b] = got.get(b, 0) + x * own
     return best4(got)
 FRONTU = lambda x, z: 1 - (x - _c(z, EZ, FROX)) / -.6
-cloth(lambda u, v: G(*skirt(u, z_(u, v))), vs_, 92 if LOW else 150, .0040, tie_skirt, "white", "lining", small_skirt, .0045, "white", tuple(G(0, .01, .60)), light=lambda u, v: .7, uv_out=on_skirt, under=lambda u, v: .50 - .26 * math.cos(math.tau * 9 * u + .6) * v - .30 * step(.25, 0, v))
+cloth(lambda u, v: G(*skirt(u, z_(u, v))), vs_, 112 if LOW else 160, .0046, tie_skirt, "white", "lining", small_skirt, .0045, "white", tuple(G(0, .01, .60)), light=lambda u, v: .7, uv_out=on_skirt, under=lambda u, v: .50 - .26 * math.cos(math.tau * 9 * u + .6) * v - .30 * step(.25, 0, v))
 # ---------------------------------------------------------------- arms: bare to the band, the sleeve over the forearm, the hand of the common body
 def around_arm(s, x, a, off=0):
     """a: 0 is behind, a quarter turn is up (the outside, once the arm hangs). x: how far from the middle, the arm straight."""
@@ -253,7 +253,7 @@ for name, _, points, wide, colour in LOOSE:
     thin = wide < .008; tie = there(follow(name, [H(*q) for q in CHAINS_[name]]), None); lock(points, wide, colour, .66 if thin else .30, tie, n=(17 if thin else 13) if LOW else 20, streak=.34, shine=.42 if "front" in name else .16, lie="side" if thin else None, shape=(lambda u: min(1, .5 + 2 * u) * (1 - max(0, (u - .55) / .45) ** 1.6)) if thin else clean, centre="axis" if thin else None)
 # the two thin braids before her shoulders, each with a tie and a loose end
 for s, k in ((1, "L"), (-1, "R")):
-    pts = CHAINS_[f"Hair_braid{k}"]; tie = there(follow(f"Hair_braid{k}", [H(*q) for q in pts]), None); plait(through(pts[:7]), lambda t: .0155 - .0045 * t, lambda t: .0115 - .0035 * t, 4.5, tie, lambda c, s=s: U((s * .75, -.66, .1)), begin=.8)
+    pts = CHAINS_[f"Hair_braid{k}"]; tie = there(follow(f"Hair_braid{k}", [H(*q) for q in pts]), None); plait(through(pts[:7]), lambda t: .0155 - .0045 * t, lambda t: .0115 - .0035 * t, 4.5, tie, lambda c, s=s: U((s * .50, -.84, .1)), begin=.8)
     q6, q7, q8 = (np.array(q) for q in pts[6:9]); at = lambda t, a=0, b=0: tuple((q6 * (1 - t) ** 2 + 2 * t * (1 - t) * q7 + t * t * q8) + np.array((s * a, b, .5 * a)))          # the tail lies on the back half of the shoulder and falls over it
     WHOLE = True; tube([H(*at(t)) for t in (-.06, .02, .10)], .0068 / BIG, "deep", tie, "HAIR", 7); WHOLE = False
     for wide, colour, path in ((.0095, "hair", [at(.04), at(.35, .001, -.001), at(.70, .002, -.002), at(1.0, -.003, -.003), at(1.15, -.008, -.003)]), (.0085, "mid", [at(.04, 0, .003), at(.40, .003, .007), at(.75, .004, .010), at(1.02, .001, .012), at(1.12, -.004, .013)]), (.0070, "hair", [at(.04, 0, -.003), at(.35, .002, -.009), at(.65, .004, -.013), at(.88, .002, -.015), at(1.0, -.003, -.015)])): lock(path, wide, colour, .62, tie, n=9 if LOW else 14, streak=.4, shine=.25, lie="side", centre="axis")
@@ -278,14 +278,14 @@ def wall():
     for i, p in enumerate(out + ins): LENGTH[first + i] = pinkness(p[0], p[2]) if i < o else 0; TONE[first + i] = .50 - .16 * step(1.30, 1.38, p[2]); SPOT.update({first + i: on_wall(us_[i], p[2])} if i < o else {})
 wall()
 # outer strands, their ways and ends read on the back view (BACK)
-soft_root = lambda u: min(1, .05 + 3.2 * u) * (1 - max(0, (u - .5) / .5) ** 1.5)          # a strand that comes out of the mass, pointed at both ends
+soft_root = lambda u: min(1, .02 + 2.3 * u) ** 1.2 * (1 - max(0, (u - .5) / .5) ** 1.5)          # a strand that comes out of the mass, pointed at both ends
 def long_shape(u): return min(1, .50 + 1.8 * u) * (1 - max(0, (u - .56) / .44) ** 1.7)
 for i_, (u0, way, wide, colour, lift, swing) in enumerate(BACK):
     pts, us = back_way(u0, way, lift + (.005 if colour == "hair" else 0), swing); n = 28 if LOW else 38; q = flow(pts, n); shift = .018 * math.sin(7.7 * u0 + 1); short = len(way) < 7 and abs(u0) < .9
     lock(pts, wide, colour, .34, long_tie(list(flow([(u, 0, 0) for u in us], n)[:, 0]), [p[2] for p in q], 8, n), centre="axis", shape=long_shape, n=n, streak=.40 + .06 * math.sin(9 * u0), shine=.12, lie="side", pink=lambda x, z, shift=shift: pinkness(x, z + shift))
 def rooted(path):
     """The root well inside the long hair, so that a strand comes out of it at a clear angle; half in and half out its outline was torn."""
-    return [(x - .024 * step(1.160, 1.240, z), y + (-.020 if y > .11 else .006) * step(1.160, 1.240, z), z) for x, y, z in path]
+    return [(x - .009 * step(1.160, 1.240, z), y + .010 * step(1.160, 1.240, z), z) for x, y, z in path]
 # seen from the side, a few tips curl forward out of the mass
 for s in (1, -1):
     for path, wide in (([(.128, .085, 1.300), (.158, .118, 1.220), (.184, .140, 1.150), (.196, .146, 1.105), (.190, .134, 1.080), (.180, .114, 1.074), (.176, .098, 1.082)], .0150), ([(.128, .095, 1.290), (.160, .130, 1.210), (.190, .152, 1.130), (.200, .154, 1.080), (.192, .140, 1.050), (.182, .118, 1.042), (.177, .098, 1.050)], .0165)):
@@ -313,7 +313,7 @@ for s in (1, -1):
     WHOLE = True; surface([[shell(a, k, d) for a in np.linspace(0, math.tau, 16, False)] for k, d in ((.55, -.010), (.92, -.004), (1.0, .0010), (.94, .0042), (.80, .0036), (.62, .0006), (.30, .0002))], "skin", HEADW, lambda i, j: .62 if i < .65 else .10, "SKIN"); WHOLE = False
     line([shell(a, .52, .0022) for a in np.linspace(-1.6, 1.9, 9)], .0016 / BIG, "skin", HEADW, sides=4)
 # the flower at her right temple: five pointed petals round a gold heart
-FC, FO = U((-.1190, .0180, 1.4450)), U((-.70, -.70, .10)).normalized(); fa = FO.cross(U((0, 0, 1))).normalized(); fb = fa.cross(FO).normalized()
+FC, FO = U((-.1200, .0020, 1.4460)), U((-.70, -.70, .10)).normalized(); fa = FO.cross(U((0, 0, 1))).normalized(); fb = fa.cross(FO).normalized()
 @whole
 def blossom():
     wide_ = lambda t: _c(t, (0, .12, .30, .50, .70, .88, 1), (.0032, .0052, .0100, .0128, .0104, .0046, .0004))
@@ -323,7 +323,9 @@ def blossom():
         for t in np.linspace(.04, 1, 7 if LOW else 11): h = wide_(t); g.append([H(*q) for q in (at(t) - s * h + FO * h * .34, at(t) - s * h * .55 + FO * h * .10, at(t), at(t) + s * h * .55 + FO * h * .10, at(t) + s * h + FO * h * .34)])
         surface(g, "petal", HEADW, lambda i, j: .92 - .62 * step(.30, 0, i) - .42 * g_(j, .5, .13) * step(.92, .5, i), thick=.0020 / BIG)
     one_light(first, "petal")
-    for i in range(6): a = math.tau * i / 6; p = FC + (fa * math.cos(a) + fb * math.sin(a)) * .0042 + FO * .0095; ball(H(*p), (.0026 / BIG,) * 3, "gold", HEADW, n=6, m=5)
-    ball(H(*(FC + FO * .0100)), (.0036 / BIG,) * 3, "gold", HEADW, n=8, m=6)
+    k0 = len(V); n = 15; loft([[H(*(FC + (fa * math.cos(a) + fb * math.sin(a)) * r * (1 + .22 * math.cos(5 * a)) + FO * d)) for a in np.linspace(0, math.tau, n, False)] for r, d in ((.0078, .0040), (.0080, .0080), (.0050, .0105), (.0020, .0112))], "gold", HEADW)          # the gold heart, a small star
+    for i in range(4):
+        for q in range(n): TONE[k0 + i * n + q] = (.45, .95, .70, .98)[i]
+    one_light(k0, "petal")
 blossom()
 LIGHTS[LOW] = (len(V), dict(SMOOTHED))

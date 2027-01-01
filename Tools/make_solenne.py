@@ -80,7 +80,15 @@ def paint(one, at):
         at_ = placed([one.data.loops[l].vertex_index - first for l in p.loop_indices])
         for i, l in enumerate(p.loop_indices): uv[l].uv = at_[i] if at_ else uv[l].uv * (4 * CELL / WIDE_)
 
-slim(.020, .060); large_eyes(1.16, .0012, 1.16, 1.10)
+def at_rest():
+    """A small soft smile: the corners of the mouth a little higher, the mouth a little narrower, in every expression (after make_nashira.py)."""
+    m, inv = face.matrix_world, face.matrix_world.inverted().to_3x3(); keys = face.data.shape_keys.key_blocks; base = [k.co.copy() for k in keys[0].data]
+    used = {i for p in face.data.polygons if "FaceMouth" in face.data.materials[p.material_index].name for i in p.vertices}; mouth = float(np.mean([(m @ base[i]).z for i in used if abs((m @ base[i]).x) > .012])); d = []
+    for b in base: p = m @ b; near = math.exp(-((p.z - mouth) / .013) ** 2) * step(.034, .018, abs(p.x)) * step(-.04, -.07, p.y); d.append(inv @ Vector((-.14 * p.x * near, 0, near * .0062 * (min(1, abs(p.x) / .018) ** 1.8 - .3))))
+    for k in keys:
+        for i, q in enumerate(k.data): q.co += d[i]
+    for v, q in zip(face.data.vertices, keys[0].data): v.co = q.co
+at_rest(); slim(.020, .060); large_eyes(1.16, .0012, 1.16, 1.10)
 LIGHTS = {}; parts("solenne_parts.py")
 def kept(c, name):
     """Of the old body only the neck and the hands stay; trunk, arms, legs, feet and scalp are made in solenne_parts.py."""
@@ -104,7 +112,7 @@ def hair_light():
             if ways.get(p.vertices[0] - first) != "head": continue
             high = sum(out[l].z for l in p.loop_indices) / p.loop_total > .55
             for l in p.loop_indices:
-                n = out[l]; z = max(n.z, .655) if high else min(n.z, .445)
+                n = out[l]; z = max(n.z, .630) if high else min(n.z, .470)
                 if z != n.z: k = math.sqrt((1 - z * z) / max(1e-6, n.x * n.x + n.y * n.y)); out[l] = Vector((n.x * k, n.y * k, z))
         me.normals_split_custom_set(out)
 def last_size():
@@ -112,7 +120,7 @@ def last_size():
     global chin_back
     old, chin_back = chin_back, lambda: None; smaller_head(SMALLER, ahead=(0, AHEAD, 0)); chin_back = old
 JAW_LINE = (JAW_LINE[0], (.0105, .0172, .0256, .0436, .0590, .0685, .0758, .0838, .0890, .0950, .0970))
-LAST = lambda: (card_face(open_=.80, wide=1.02, iris_=.87, brow=.0010, thick=.60, tilt=-.10, stern=-.22), ears_back(), close_needles(), last_size(), hair_light())          # calm open eyes, thin flat brows, a soft mouth, as on the sheet
+LAST = lambda: (card_face(open_=.70, wide=1.00, iris_=.87, brow=.0010, thick=.60, tilt=-.10, stern=-.22), ears_back(), close_needles(), last_size(), hair_light())          # calm open eyes, thin flat brows, a soft mouth, as on the sheet
 save(lambda g: np.clip(np.where(g < .5, np.array([.24, .47, .72]) * (.35 + .65 * g / .5), np.array([.24, .47, .72]) + (g - .5) / .5 * np.array([.44, .40, .26])), 0, 1))          # blue; Tools/paint_eyes.py Assets/Solenne solenne paints her own
 own_face()
 show()
