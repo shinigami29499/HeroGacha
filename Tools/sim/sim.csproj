@@ -171,6 +171,7 @@
 <Compile Include="Night.cs"/>
 <Compile Include="Oath.cs"/>
 <Compile Include="Gourd.cs"/>
+<Compile Include="Palms.cs"/>
 <Compile Include="Parry.cs"/>
 <Compile Include="Places.cs"/>
 <Compile Include="Play.cs"/>

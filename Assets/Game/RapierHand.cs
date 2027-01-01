@@ -34,6 +34,9 @@ public class RapierHand
     /// <summary>The bone of the blade; null: this body has none.</summary>
     public static Transform Find(Animator body) { foreach (var t in body.GetComponentsInChildren<Transform>()) if (t.name is "Rapier" or "Katana" or "Greatsword") return t; return null; }
 
+    // The long sword only: her trunk as she is modelled, a flat round shape round hips, spine, chest and upper chest, so that the left hand stays outside it.
+    readonly Transform[] trunk = new Transform[5]; readonly Quaternion[] trunkRest = new Quaternion[5];
+
     /// <summary>To be made while the body still stands in its rest pose.</summary>
     public RapierHand(Animator body, Transform blade)
     {
@@ -43,6 +46,7 @@ public class RapierHand
         upperL = B(HumanBodyBones.LeftUpperArm); lowerL = B(HumanBodyBones.LeftLowerArm); handL = B(HumanBodyBones.LeftHand); handRestL = back * handL.rotation; for (int k = 0; k < 15; k++) if (B(HumanBodyBones.LeftThumbProximal + k) is { } t && t) { fingerL[k] = t; fingerRestL[k] = back * t.rotation; }
         hips = B(HumanBodyBones.Hips); chest = B(HumanBodyBones.UpperChest); neck = B(HumanBodyBones.Neck); head = B(HumanBodyBones.Head); headRest = back * head.rotation;
         for (int i = 0; i < 2; i++) { leg[i, 0] = B(i == 0 ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg); leg[i, 1] = B(i == 0 ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot); }
+        if (Long) { trunk[0] = hips; trunk[1] = B(HumanBodyBones.Spine); trunk[2] = B(HumanBodyBones.Chest); trunk[3] = chest; trunk[4] = neck; for (int i = 0; i < 4; i++) trunkRest[i] = Quaternion.Inverse(back * trunk[i].rotation); }
     }
 
     // How the right hand closes round the grip (model lead, the end of Tools/make_lielle.py; SpiritHand.cs uses it too): for each joint, on top of the one before, the turn against the open hand, in the axes of her body as she stands.
@@ -133,12 +137,31 @@ public class RapierHand
     }
     Vector3 Chest => Vector3.Cross(upper.position - upperL.position, Vector3.up).normalized; Vector3 Right_ => (upper.position - upperL.position).normalized;
 
-    /// <summary>The long grip behind her fist never runs through her: where a turn would bring it into trunk, head or leg, the hands give way with it, straight out of her.</summary>
+    // For each part of the trunk, metres on the body in the fight: half its breadth and half its depth at its lower and upper end, and how far its middle is ahead of the bone there.
+    static readonly float[,] Round_ = { { .136f, .106f, .132f, .110f, .004f, .006f }, { .114f, .096f, .102f, .088f, -.002f, .014f }, { .102f, .090f, .094f, .084f, .014f, .020f }, { .096f, .084f, .100f, .096f, .028f, .026f } };
+    /// <summary>How deep a ball of this thickness, a piece of the left hand or its forearm, is in her trunk, head or legs, metres, and which way is out. On her right side there is no way behind or through her for a left arm: there it stays ahead of her.</summary>
+    float Flesh(Vector3 p, float thick, out Vector3 out_)
+    {
+        float deep = 0; var away = Vector3.zero;
+        for (int k = 0; k < 4; k++)
+        {
+            var turn = trunk[k].rotation * trunkRest[k]; var o = Quaternion.Inverse(turn) * (p - trunk[k].position); float t = o.y / Mathf.Max(.02f, (trunk[k + 1].position - trunk[k].position).magnitude); if (t < (k == 0 ? -1.8f : -.08f) || t > (k == 3 ? 1.12f : 1.08f)) continue; t = Mathf.Clamp01(t);
+            float a = Mathf.Lerp(Round_[k, 0], Round_[k, 2], t), b = Mathf.Lerp(Round_[k, 1], Round_[k, 3], t); o.y = 0; o.z -= Mathf.Lerp(Round_[k, 4], Round_[k, 5], t); float far = o.magnitude, size = far < 1e-4f ? b : far / Mathf.Sqrt(o.x * o.x / (a * a) + o.z * o.z / (b * b)), d = size + thick - far;
+            if (o.x > 0) { if (o.x > a + .22f) continue; d = b - .5f * Mathf.Max(0, o.x - .6f * a) + thick - o.z; if (d > deep) { deep = d; away = turn * Vector3.forward; } }
+            else if (d > deep) { deep = d; away = turn * (o + new Vector3(0, 0, .6f * Mathf.Max(0, size - far))).normalized; }
+        }
+        void Part(Vector3 a, Vector3 b, float r) { var ab = b - a; var from = p - (a + ab * Mathf.Clamp01(Vector3.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-9f))); float d = r + thick - from.magnitude; if (d > deep) { deep = d; away = from.normalized; } }
+        Part(neck.position, head.position + (head.position - neck.position).normalized * .12f, .10f); for (int i = 0; i < 2; i++) { Part(hips.position, leg[i, 0].position, .07f); Part(leg[i, 0].position, leg[i, 1].position, .05f); }
+        out_ = away; return deep;
+    }
+
+    /// <summary>The long grip behind her fist never runs through her, nor does the left fist on it: where a turn would bring them into trunk, head or leg, the hands give way with it, straight out of her.</summary>
     void Gives()
     {
-        for (int k = 0; k < 3; k++)
+        if (both > 0) Slides_();
+        for (int k = 0; k < 4; k++)
         {
-            float deep = Within(blade.position, -Way, .05f, Pommel, Cloth, out var out_); if (deep <= .001f) break; var to = Way; var elbow = lower.position - (upper.position + hand.position) / 2;
+            float deep = Within(blade.position, -Way, .05f, Pommel, Cloth, out var out_); if (both > 0) { float fist = Flesh(blade.position - Way * slot, Knuckles, out var off) * Mathf.SmoothStep(0, 1, both); if (fist > deep) { deep = fist; out_ = off; } } if (deep <= .001f) break; var to = Way; var elbow = lower.position - (upper.position + hand.position) / 2;
             Reach(upper, lower, hand, hand.position + out_ * deep, elbow.sqrMagnitude > 1e-5f ? elbow : Vector3.down); Turn(to, 1);
         }
         // Neither the point nor the ring at the other end goes under the floor: what the wrist cannot do the arm does.
@@ -148,14 +171,72 @@ public class RapierHand
             Reach(upper, lower, hand, hand.position + Vector3.up * under, bend.sqrMagnitude > 1e-5f ? bend : Vector3.up); Turn(at, 1);
         }
     }
-    const float Cloth = .02f;          // metres her clothes and the thickness of the grip add to the body
+    const float Cloth = .02f, Knuckles = .035f, Sleeve = .03f, Cuff = .06f;          // metres her clothes and the thickness of the grip add to the body; half the thickness of a fist, of a forearm and of the guard at the wrist
+
+    float slot = Apart; int slotAt = -9; float elbowOut; int elbowAt = -9;          // how far behind the right fist the left one holds the long grip now; how many degrees its elbow is lifted away from her, and in which picture
+    /// <summary>The left fist slides along the long grip to where the arm reaches it and it is outside her.</summary>
+    void Slides_()
+    {
+        float arm = (lowerL.position - upperL.position).magnitude + (handL.position - lowerL.position).magnitude, best = Apart, least = 99;
+        for (int k = 0; k <= 14; k++) { float s = .11f + k * .02f; var at = blade.position - Way * s; float cost = Mathf.Abs(s - Apart) * .12f + Mathf.Max(0, (at - upperL.position).magnitude - arm - .01f) * 3 + Flesh(at, Knuckles, out _); if (cost < least) { least = cost; best = s; } }
+        slot = slotAt < Time.frameCount - 1 ? best : slotAt == Time.frameCount ? slot : Mathf.MoveTowards(slot, best, Dt * 1.5f); slotAt = Time.frameCount;
+    }
+
+    /// <summary>The left arm of the long sword brings its wrist here: outside her, and with the elbow lifted so far that the forearm is outside her too.</summary>
+    void ReachOut(Vector3 goal, float held = 0)
+    {
+        if (held < 1) for (int k = 0; k < 3; k++) { float deep = Flesh(goal, Sleeve, out var off); if (deep <= .001f) break; goal += off * (deep * (1 - held)); }
+        if (held <= 0) goal.y = Mathf.Max(goal.y, root.position.y + .04f); var hint = Vector3.down - Right_ * .55f + Chest * .1f; var axis = (goal - upperL.position).normalized; float best = 0, least = 99; bool first = elbowAt < Time.frameCount - 1;
+        for (int k = -3; k <= 12; k++) { float lift = k * 10, cost = Mathf.Abs(lift) * .0002f; Reach(upperL, lowerL, handL, goal, Quaternion.AngleAxis(lift, axis) * hint); for (int i = 0; i <= 7; i++) cost += Flesh(Vector3.Lerp(lowerL.position, handL.position, i / 8f), Sleeve, out _) * (i < 2 ? .15f : 1); if (cost < least) { least = cost; best = lift; } }
+        if (elbowAt != Time.frameCount) { elbowOut = first ? best : Mathf.MoveTowards(elbowOut, best, Dt * 700); elbowAt = Time.frameCount; }
+        Reach(upperL, lowerL, handL, goal, Quaternion.AngleAxis(elbowOut, axis) * hint);
+    }
+
+    Vector3 wristAt, faced; int wristSeen = -9; const float Hurries = 9;          // where the left wrist was at the end of the picture before, in the axes of her body; metres a second it moves at most on its way to the grip or from it
+    /// <summary>The left hand of the long sword does not leap when it takes the grip or leaves it.</summary>
+    void Calms(float much)
+    {
+        var at = Quaternion.Inverse(root.rotation) * (handL.position - root.position);
+        if (wristSeen == Time.frameCount - 1 && Vector3.Angle(faced, root.forward) < 30 && much < 1 && (at - wristAt).magnitude > Hurries * Dt && Dt > 0) { var turn = handL.rotation; ReachOut(root.position + root.rotation * Vector3.MoveTowards(wristAt, at, Hurries * Dt)); handL.rotation = turn; at = Quaternion.Inverse(root.rotation) * (handL.position - root.position); }
+        wristAt = at; faced = root.forward; wristSeen = Time.frameCount;
+    }
 
     /// <summary>The left hand: on the end of the grip, or on the scabbard just behind its mouth.</summary>
     void Second()
     {
-        Slips = -1; if (both <= 0 && rests <= 0) return; float size = hand.lossyScale.x / size0; if (rests > 0 && scabbard) Grasp(scabbard.position + Lies * (Rests * Big), -Lies, Mathf.SmoothStep(0, 1, rests));
+        Slips = -1; Loose = 0; if (Long && both <= 0) { Frees(); Calms(0); return; } if (both <= 0 && rests <= 0) return; float size = hand.lossyScale.x / size0; if (rests > 0 && scabbard) Grasp(scabbard.position + Lies * (Rests * Big), -Lies, Mathf.SmoothStep(0, 1, rests));
         // Where the arm does not reach the grip at the end of a wide cut, the left hand lets go of it for a moment.
-        if (both > 0) { var end = blade.position - Way * ((Long ? Apart : Behind) * size * Big); float arm = (lowerL.position - upperL.position).magnitude + (handL.position - lowerL.position).magnitude, over = (end - upperL.position).magnitude - arm - .04f; Grasp(end, Way, Mathf.SmoothStep(0, 1, both) * (1 - Mathf.SmoothStep(0, 1, over / .07f))); }
+        if (both > 0)
+        {
+            var end = blade.position - Way * (Long ? slot : Behind * size * Big); float arm = (lowerL.position - upperL.position).magnitude + (handL.position - lowerL.position).magnitude, over = (end - upperL.position).magnitude - arm - .04f;
+            // With the long sword it is the right arm that bends then, so that both fists stay on the grip.
+            if (Long) for (int k = 0; k < 2 && over > -.02f; k++) { var to = Way; var elbow = lower.position - (upper.position + hand.position) / 2; Reach(upper, lower, hand, hand.position + (upperL.position - end).normalized * (Mathf.Min(over + .02f, .12f) * Mathf.SmoothStep(0, 1, both)), elbow.sqrMagnitude > 1e-5f ? elbow : Vector3.down); Turn(to, 1); end = blade.position - Way * slot; over = (end - upperL.position).magnitude - arm - .04f; }
+            float holds = 1 - Mathf.SmoothStep(0, 1, over / .07f); if (both >= 1) Loose = 1 - holds; float much = Mathf.SmoothStep(0, 1, both) * holds; Grasp(end, Way, much);
+            // Where her fist or the long grip would be in her, both hands give way with the sword; an end that would be under the floor is lifted.
+            if (Long) for (int k = 0; k < 6; k++)
+            {
+                float deep = Palm(out var off) * much; off = (off + Chest * .7f).normalized; float poked = Within(blade.position, -Way, .05f, Pommel, Cloth, out var away); if (poked > deep) { deep = poked; off = away; } float low = root.position.y + Clear * .5f - blade.position.y - Mathf.Min(Way.y * Blade, -Way.y * Pommel); if (low > deep) { deep = low; off = Vector3.up; } if (deep <= .002f) break; var to = Way; var elbow = lower.position - (upper.position + hand.position) / 2; Reach(upper, lower, hand, hand.position + off * deep, elbow.sqrMagnitude > 1e-5f ? elbow : Vector3.down); Turn(to, 1); Grasp(blade.position - Way * slot, Way, much);
+            }
+            if (Long && much < 1) { var turn = handL.rotation; for (int k = 0; k < 5; k++) { float deep = Palm(out var off); if (deep <= .002f) break; ReachOut(handL.position + off * deep); handL.rotation = turn; } }
+            if (Long) Calms(much);
+        }
+    }
+    /// <summary>For the checks: how much the left hand lets go of a grip which the pose wants it to hold, 0 to 1.</summary>
+    public float Loose { get; private set; }
+
+    /// <summary>How deep the left hand, as it is now, is in her: forearm, wrist, knuckles, the tips of its fingers.</summary>
+    float Palm(out Vector3 out_)
+    {
+        float deep = Flesh(Vector3.Lerp(lowerL.position, handL.position, .88f), Cuff, out out_); void Try(Vector3 p, float thick) { float d = Flesh(p, thick, out var off); if (d > deep) { deep = d; } else return; outest = off; }
+        outest = out_; for (int i = 3; i <= 6; i++) Try(Vector3.Lerp(lowerL.position, handL.position, i / 8f), Sleeve); for (int f = 1; f < 5; f++) if (fingerL[f * 3] && fingerL[f * 3 + 2]) { var a = fingerL[f * 3].position; var c = fingerL[f * 3 + 2].position; Try(a, .025f); Try(c + (c - fingerL[f * 3 + 1].position) * .6f, .012f); } if (fingerL[2]) Try(fingerL[2].position, .02f); out_ = outest; return deep;
+    }
+    Vector3 outest;
+
+    /// <summary>The left hand when it holds nothing: where the pose or the recording has it, but never in her.</summary>
+    void Frees()
+    {
+        var turn = handL.rotation; float arm = 0; for (int i = 1; i <= 6; i++) arm = Mathf.Max(arm, Flesh(Vector3.Lerp(lowerL.position, handL.position, i / 8f), Sleeve, out _)); float deep = Palm(out var off); if (Mathf.Max(arm, deep) <= .001f && elbowAt < Time.frameCount - 1) return;
+        ReachOut(handL.position); handL.rotation = turn; for (int k = 0; k < 4; k++) { deep = Palm(out off); if (deep <= .002f) break; ReachOut(handL.position + off * deep); handL.rotation = turn; }
     }
 
     /// <summary>The left fist round something at this place that runs this way, the thumb ahead. What the fist cannot turn the wrist bends.</summary>
@@ -168,7 +249,7 @@ public class RapierHand
             var thumb = off < .5f ? along : Vector3.Slerp(along, across, Mathf.Min(1, (Vector3.Dot(along, fore) > 0 ? Fist : -Back) / off)); var fingers = Vector3.ProjectOnPlane(fore, thumb).normalized;
             turn = Quaternion.LookRotation(thumb, fingers) * back; wrist = at - turn * palm; Reach(upperL, lowerL, handL, wrist, Vector3.down - Right_ * .55f + Chest * .1f);
         }
-        Reach(upperL, lowerL, handL, Vector3.Lerp(from, wrist, much), Vector3.down - Right_ * .55f + Chest * .1f); var full = turn * handRestL; handL.rotation = Quaternion.Slerp(free, full, much); if (much >= 1) Slips = (handL.position + turn * palm - at).magnitude;
+        if (Long) ReachOut(Vector3.Lerp(from, wrist, much), much); else Reach(upperL, lowerL, handL, Vector3.Lerp(from, wrist, much), Vector3.down - Right_ * .55f + Chest * .1f); var full = turn * handRestL; handL.rotation = Quaternion.Slerp(free, full, much); if (much >= 1) Slips = (handL.position + turn * palm - at).magnitude;
         var stands = handL.rotation * Quaternion.Inverse(handRestL); var bent = Quaternion.identity;
         for (int k = 0; k < 15; k++) { var c = Closed[k < 3 ? k : 3 + k % 3]; c = new Quaternion(c.x, -c.y, -c.z, c.w); bent = k % 3 == 0 ? c : bent * c; if (fingerL[k]) fingerL[k].rotation = Quaternion.Slerp(fingerL[k].rotation, stands * bent * fingerRestL[k], much); }
     }
