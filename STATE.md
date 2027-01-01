@@ -266,6 +266,6 @@ In 1.30: Fight `7c82de61` (with Interface), Design art `e7211b34`, Sound `e4ccab
 - Uncommitted files in the main folder are not ours to commit or throw away. `Assets/Moves/Lin Fast Run.fbx` lies there only.
 - Up to three heavy jobs, 15 GB together: `WORKING.md`, "The computer". Pushing: `Teams/release.md`.
 - Backup of the signing key, the address and `Assets/Moves`: `I:\My Drive\HeroGacha private`. New PC: `RECOVERY.md`. Download address and key: `E:\Secrets\HeroGacha`.
-- The general rules, `E:\Project\agent-workflow` (public), are in step up to 4.1 (the project's 5.0).
+- The general rules, `E:\Project\agent-workflow` (public), are in step 6.2; this project is in step 7.7.
 - Do not touch: the old cloudflared service, existing DNS records, ShinigaCim, the signing key.
 - Next merge: write "Celestia" in prose in START.md and ASSETS.md; names in code stay `celeste`.
