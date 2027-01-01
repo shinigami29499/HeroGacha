@@ -2,6 +2,60 @@
 
 Based on `claude/model-152-suyin-in`, with the builder's branch `claude/model-152-suyin` (`0b4ee39e`, the tipped hat) merged in. Pictures and numbers are in `D:/AnimeArt/HeroGacha/work/model-152-suyin-poses/`. Everything was made and checked in the simulator. Nobody has seen it in Unity yet.
 
+- **1 January 2027, second part finished: hits, falls and the hand at the hat.** It is described in the next section. Nobody has seen this part in Unity yet.
+
+## Second part: what is done to her, and the hand at the brim
+
+`117a7dc0` (the hat that tips about the line of her eyes) is merged in.
+
+- **Hit, pushed, staggered, stunned on her feet:** she gives way with the upper body and keeps the blade low in front of her. The left hand no longer swings through the brim.
+- **Thrown up:** she rises with her legs together, draws the knees up at the top and lands in a crouch. The arms stay below the hat.
+- **Knocked down:** she gives way, comes down on her hip and her left forearm, and lies propped up with the blade flat towards the enemy. She does not lie on the back of her head, so the brim stays out of the floor. She gets up low behind the blade.
+- **Dizzy on the floor:** she tries to get up and sinks back; the sword stays flat.
+- **Defeated:** she falls with the same poses and ends on her side. The sword leaves her hand on landing and lies flat beside her, pointing the way it pointed in her hand. She no longer uses the recorded fall, which was made without a hat.
+- **The hand at the brim:** the hand comes from outside. Four fingers lie loosely bent on the straw and point to the crown, the thumb is under the rim, and the shoulder rises a little with the arm. The closed fist was not a fault between Unity and the simulator. The simulator showed the same fist from close by; the old code made a fist round the rim.
+- **Three Crossings facing right, picture 81:** hand and forearm are free (they were 3.1 and 4.2 cm in her chest).
+
+### Code
+
+`SuyinMoves.cs` holds the poses. `Daze.cs` lets a hero bring her own falls (`Tumbles_`), `Fighter.cs` and `Reactions.cs` ask for the first picture of a push, a pull or a throw, and `LielleFighter.cs` chooses them for Suyin only. `RapierHand.cs` has the new hand at the brim, keeps the grip and the left hand out of her, and lifts the blade over the floor.
+
+### Bone axes
+
+These places were read for bone axes used without the rest pose: `RapierHand.cs` (brim, lips, grip, fingers, scabbard, body shapes), `Daze.cs` (head, face), `Fighter.cs` with the `Eyes` of `HeroDodge.cs` and the `Chin` of `NightFighter.cs`, `Poses.cs` (opening of the hands), `SuyinMoves.cs`, `LielleFighter.cs` and `HeroGourd.cs`. All of them go through the rest pose or use no bone axes. This was checked by reading, not in Unity.
+
+### Checks
+
+"Before" is `117a7dc0` with the same model.
+
+| Check | Before | After |
+| --- | --- | --- |
+| `poise` | 50 runs, 19 WRONG | 50 runs, 2 WRONG |
+| `coat who=suyin` | 3 WRONG | ok |
+| `blade who=suyin` | 62 runs, 14 WRONG | 62 runs, 15 WRONG, the false alarms explained below |
+| `gourd 3` | everything ok | identical |
+| `attacks 4` | 0 WRONG | identical (she is not in this check) |
+
+- **The check itself changed in three places.** The scabbard counted as part of her trunk and made false alarms. "Defeated" stopped at its first picture, so its old zeros mean nothing. The brim under the floor is new. The "before" of `poise` was measured with the changed check.
+- **Worst numbers, before and after:** blade under the floor 33.5 cm, now 0.9. Blade in the hat 20.8, now 0. Hand in her body 15.0, now 2.3. Forearm 15.2, now 3.2. Grip 13.6, now 2.6. Brim under the floor 9.8, now not over the limit of 3 cm.
+- **The rules did not change.** A temporary list of every hit of her attacks, and of her state and place in every picture after each kind of hit, is identical before and after: when she lies, when she is free again, and when she is called back to life. One thing differs: a dead Suyin now counts as `Downed` from her landing on, because she falls with the common fall code. I read the places that use `Downed` and found none that matters for a dead fighter.
+- **No other hero changed.** 52 results are identical: `blade` of Lielle, `coat` of Solenne, and drawings of Lielle, Solenne, Isveig and Amarante with attacks, run, idle, hits, falls and defeat.
+- **`blade`:** the one new line is "Attack 1 swapped 23, left": the empty hand is 15 cm ahead in picture 50, in the guard between two blows. The hand now goes round the edge of the hat, so it is further ahead in the first pictures of a blow than before (up to 53 cm instead of 40).
+
+### What remains
+
+- **Defeated facing right:** the blade is 0.9 cm under the floor in one picture. **Defeated facing left:** the left forearm is 3.2 cm in her body for three pictures; the limit is 3.
+- **The scabbard goes into the floor when she lies on it:** 42 cm when she is defeated facing right, about 26 cm when she is knocked down facing left (39 cm before). It is fixed to the bone of the hips, so no pose can free it; turning her further brought only 8 cm. It would need a bone of its own, which is the builder's work.
+- **When she is defeated facing left,** the scabbard stands up at a slant behind her, for the same reason.
+
+### Look at in Unity
+
+The hand at the brim from close by, both ways; the way of the hand from the hat into the first blow; getting up; the sword leaving her hand when she is defeated; and the scabbard when she lies.
+
+# First part: stance, idle and blows
+
+The numbers and remaining faults in this part are from before the second part.
+
 - **1 January 2027, finished.** The stance, the idle, both attacks, the skill, the ultimate, the run, the walk and the victory look right both ways. What is left over is listed under "What remains".
 
 ## What she does now
