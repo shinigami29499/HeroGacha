@@ -7,6 +7,15 @@ Show the entries again: delete `.local/workflow-version`.
 
 ## Entries (newest first)
 
+### 7.6 · 2027-01-01 · The proportion standard holds body features only; one face for men and women
+
+- **Before:** the standard also set collision sizes and a camera angle, and gave men a narrower jaw only in words.
+- **After:** collision, capsule and camera lines are gone. Men and women share head and face size; only the jaw and chin may differ, by 1 unit at most.
+- **Why:** the owner: "some of my instruction was ai generated ... only focus on those that specify model body feature" and "male face and female should look with same size".
+- **Read:** `Design/MODEL_RULES.md`, "Proportion standard" and "Faces".
+- **On the next request:** build the male base from the female head and face; drop footprint checks.
+- **Ask first:** nothing new.
+
 ### 7.5 · 2027-01-01 · The proportion standard's five points are settled
 
 - **Before:** torso 42 and 48, male capsule radius 25, a camera of 50 degrees, and the scope open.

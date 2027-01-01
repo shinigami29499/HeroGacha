@@ -6,7 +6,9 @@ Read this, the proportion standard and the redo log below before building or che
 
 ## Proportion standard (owner, 1 January 2027, effective immediately)
 
-Reference picture: [models/proportion-reference-2027-01-01](models/proportion-reference-2027-01-01.png). One unit is one centimetre in Blender (our reading). The owner's 4-view T-pose sheet gives **features, outfit, hair and face only**; never its proportions or picture scale.
+The owner on 1 January 2027: "some of my instruction was ai generated. So u should only focus on those that specify model body feature". So this standard holds **body features only**. Collision sizes, capsule radii, camera angle and tool steps in the text as first sent are dropped: the game's own stay as they are.
+
+Reference picture, for the look of the body only: [models/proportion-reference-2027-01-01](models/proportion-reference-2027-01-01.png). One unit is one centimetre in Blender (our reading). The owner's 4-view T-pose sheet gives **features, outfit, hair and face only**; never its proportions or picture scale.
 
 Head `H` = **30 units ± 1**, chin to crown, without hair or accessories, the same on every model.
 
@@ -17,24 +19,29 @@ Head `H` = **30 units ± 1**, chin to crown, without hair or accessories, the sa
 | Torso | 52 ± 2 | 49 ± 2 |
 | Neck | 8 | 8 |
 | Legs | 84 ± 3 (2.8 H) | 81 ± 3 (2.7 H) |
-| Ground footprint | Ø 45 ± 2 (capsule radius 22.5) | Ø 40 ± 2 (capsule radius 20) |
-| Shape | jaw slightly narrower and sharper than female, to read a little older | clear curve on chest and hips, inside the same height and footprint |
+| Shape | see "Faces" below | clear curve on chest and hips, inside the same height |
 
-- **Limbs:** decent, readable thickness of forearms, hands, calves and boots on every model, for the fight camera overhead (44 degrees down). Male and female share the same limb language: men neither spindly nor bulky beside the women. Silhouettes stay clear when foreshortened.
+- **Limbs:** decent, readable thickness of forearms, hands, calves and boots on every model, for the fight camera overhead. Male and female share the same limb language: men neither spindly nor bulky beside the women. Silhouettes stay clear when foreshortened.
 - **Redesign:** every existing and new model is rebuilt or adjusted to this standard.
 - **Consistency first:** the whole roster reads as one set, standing front and 3/4 and from the overhead camera.
-- **Check before export:** height in range; head chin to crown 29 to 31; feet at `Z = 0` ± 0.5 inside the footprint.
+- **Check before export:** height in range; head chin to crown 29 to 31; feet at `Z = 0` ± 0.5.
 - Project rule, unchanged: heroes are adults and read as adults, never sexualised.
+
+### Faces
+
+The owner on 1 January 2027: "For faces u need to define so that male face and female should look with same size, problem no diff or minor diff in chin".
+
+- **One head and face for both.** The male base takes the female base's head and face as they are: chin to crown 30, the same face width, the same eye height and the same space between the eyes.
+- **Only the jaw and chin may differ**, and only a little: a man's jaw line may be slightly sharper, by 1 unit at most anywhere. The head height, the face width at eye level and everything from the mouth up stay the same.
+- A man does not get a longer, wider or smaller face to look older or stronger. His character comes from eyes, brows, hair and paint, as his sheet shows them.
+- The same holds for human-like enemies with a bare face.
 
 ### Settled points (1 January 2027)
 
-The owner on the five points that did not add up in the text as sent: "U decide what best", and for the fifth "We rebuild all human like model include hero and enemy". The numbers above already hold these.
+The owner: "U decide what best", and "We rebuild all human like model include hero and enemy".
 
 1. **Neck 8** for both, the torso takes the rest: female 49, male 52 (sent as 42 and 48, which left a neck of 15 and 12).
-2. **Male footprint** Ø 45, so radius 22.5 (sent as radius 25).
-3. **Camera** stays as in the game, 44 degrees down (`FollowCam.Slope`; sent as 50). Judge models from it.
-4. **Fight spacing** stays (`Fighter.Body`, 52 cm). The footprint is a check of the model only.
-5. **Who is rebuilt** (the owner): every human-like model, heroes and enemies. Our reading: person-shaped bodies, also the angel, the soldiers of every kingdom and the plain playground body; each takes the male or female column by the body it shows, and a scale-up in the game stays on top. Not human-like, so left: the wolves, Mor's wolf form, the stone giants (giant, Eldest, Lantern Eater) and the Kiln Brute.
+2. **Who is rebuilt** (the owner): every human-like model, heroes and enemies. Our reading: person-shaped bodies, also the angel, the soldiers of every kingdom and the plain playground body; each takes the male or female column by the body it shows, and a scale-up in the game stays on top. Not human-like, so left: the wolves, Mor's wolf form, the stone giants (giant, Eldest, Lantern Eater) and the Kiln Brute.
 
 ## Rules
 

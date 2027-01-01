@@ -22,8 +22,8 @@ Measured on 1.55 (`Hero.fbx` of each, in Blender, centimetres). All heroes stand
 
 | # | Step | Who | Done when |
 | --- | --- | --- | --- |
-| 0 | Done: the five points are settled (`MODEL_RULES.md`, "Settled points") | | |
-| 1 | Female base in `hero_base.py` to 5.6 H; a male base at 5.8 H; a check script `Tools/proportions.py` that measures head, height, torso, legs and feet and fails outside the tolerances | Model lead | both plain bodies pass the script |
+| 0 | Done: the open points are settled (`MODEL_RULES.md`, "Settled points") | | |
+| 1 | Female base in `hero_base.py` to 5.6 H; a male base at 5.8 H; a check script `Tools/proportions.py` that measures head, height, torso, legs and feet, compares the male face with the female one above the mouth, and fails outside the tolerances | Model lead | both plain bodies pass the script |
 | 2 | Proof pair: Lin and Reinhart, with pictures front, 3/4 and from the fight camera | Model lead | the pair passes the script and the 90 % rule; shown to the owner in the game |
 | 3 | What leans on the old skeleton: joint sizes (`Joints.cs`), cloth and hair (`Cloth.cs`, `Sway.cs`), weapon grips and sizes, the key poses written in metres in the `*Moves.cs` files, recorded motion on the new avatar, the face crops of the fight cards | Model, Motion | films of the proof pair: idle, walk, run, both attacks, skills, falls |
 | 4 | Women: Amarante, Solenne, Lielle, Suyin, Tansy, Celestia, Isveig, Eva, Mor | Model lead | each passes step 2's checks |
