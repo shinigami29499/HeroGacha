@@ -11,9 +11,9 @@ public static class SceneryCheck
 
     static bool Stands(string id)
     {
-        var s = Object.FindAnyObjectByType<Scenery>(); if (Scenery.Here != id || !s || Court) return false; int n = 0;
-        foreach (var r in s.GetComponentsInChildren<MeshRenderer>(true)) { if (!r.sharedMaterial || !r.sharedMaterial.shader.isSupported || r.GetComponent<MeshFilter>().sharedMesh.vertexCount == 0) return false; n++; }
-        return n >= 4;
+        var s = Object.FindAnyObjectByType<Scenery>(); if (Scenery.Here != id || !s || Court) return false; int n = 0;          // land, court and back belong to every place; water, fire and small things only to some
+        foreach (var r in s.GetComponentsInChildren<MeshRenderer>(true)) { if (!r.sharedMaterial || !r.sharedMaterial.shader.isSupported || r.GetComponent<MeshFilter>().sharedMesh.vertexCount == 0) return false; if (r.name is "land" or "court" or "back") n++; }
+        return n == 3;
     }
 
     static IEnumerator Frames(int n) { for (int i = 0; i < n; i++) yield return null; }

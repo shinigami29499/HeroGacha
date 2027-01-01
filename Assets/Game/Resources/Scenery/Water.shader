@@ -20,11 +20,11 @@ Shader "Game/Water"
             float Waves(float2 p, float t) { return Noise(p * float2(1.1, 2.6) + float2(t * .22, t * .10)) + .55 * Noise(p * float2(2.7, 6.1) + float2(-t * .31, t * .17) + 9) + .3 * Noise(p * float2(6.3, 13) + float2(t * .5, -t * .2) + 4); }
             half4 Ice(V i)
             {
-                float2 p = i.w.xz; float k = .05, h = Noise(p * 1.3), crack = saturate(Crack(p * .9, .016) + .7 * Crack(p * 2.3 + 40, .020)), frost = smoothstep(.50, .86, Noise(p * float2(.55, .9) + 3) * .75 + Noise(p * 3.7) * .25);
+                float2 p = i.w.xz; float k = .05, h = Noise(p * 1.3), crack = saturate(Crack(p * .9, .016) + .7 * Crack(p * 2.3 + 40, .020)), frost = smoothstep(.62, .95, Noise(p * float2(.55, .9) + 3) * .75 + Noise(p * 3.7) * .25);
                 float3 n = normalize(float3((h - Noise((p + float2(k, 0)) * 1.3)) / k * .05, 1, (h - Noise((p + float2(0, k)) * 1.3)) / k * .05)), eye = normalize(_WorldSpaceCameraPos - i.w);
                 half see = pow(1 - saturate(dot(n, eye)), 2.2), lit = saturate(crack * .8 + frost * .55); half3 o = lerp(i.c.rgb, half3(.86, .93, 1), lit) * (_SkyTone.rgb + _SunTone.rgb * .45) + _SkyTone.rgb * see * .35;
                 half shine = pow(saturate(dot(n, normalize(_Sun.xyz + eye))), 90); o += _SunTone.rgb * shine * .9 * Open(i.w) + Pools(i.w, n) * .14;
-                return half4(Air(o, i.w), saturate(i.c.a + see * .3 + lit * .55 + shine * .6));
+                return half4(Air(o, i.w), saturate(i.c.a + see * .3 + lit * .45 + shine * .6));
             }
             half4 frag(V i) : SV_Target
             {
