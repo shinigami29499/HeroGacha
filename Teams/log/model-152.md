@@ -167,3 +167,10 @@
 - **Suyin, build `f`, not accepted.** From the game camera the hat hides her whole face while she stands, runs and attacks. The owner's card shows the answer: she lifts the brim with her left hand and the hat is tipped back. Second round for her builder: a hat that can be tipped, the chest opening in gourd shape, finer clasps, hair with strands and shine, eyes as on the sheet, sheer sleeves, longer hat bands, less blue in the shade of the white.
 - **Her poses:** 23 of 62 runs of `blade who=suyin` are WRONG: the blade up to 5.7 cm in her body, turns of 60 degrees from one picture to the next outside a blow. They are older than the new model. A pose worker takes them.
 - **In work:** Suyin (builder and pose worker), Celestia (first build). Next: Anselm.
+
+## Hero pages of the joined branch (1 January 2027, 16:06)
+
+- **Checked:** `touch pages` at 1920x1080 on `claude/model-152-suyin-in` `fb8cc470` (holds all of `claude/model-152-two`): 54 pictures in `D:/AnimeArt/HeroGacha/work/model-152/pages-two/`, 0 WRONG. Run with `turnpages.sh <name> "pages"` beside `turnx2.sh`. Looked at: hero pages of Solenne, Amarante, Suyin and Reinhart, hero list, team, recruit, home, before the fight. Cards, faces and the small figures on the team field are right.
+- **Must be done before a release:** the pages of both new heroines show the raw key `role.Solenne` and `role.Amarante` to the player, because `screens.txt` still names Nashira and Severine. UI writer.
+- **Known:** the three small faces at the foot of each card are the same picture; Solenne's skill pictures, her skill names and the accent of her page are still Nashira's violet night.
+- **Not checked:** the shape of a phone.
