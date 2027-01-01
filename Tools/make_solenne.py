@@ -89,7 +89,8 @@ def at_rest():
         for i, q in enumerate(k.data): q.co += d[i]
     for v, q in zip(face.data.vertices, keys[0].data): v.co = q.co
 at_rest(); slim(.020, .060); large_eyes(1.00, .0012, 1.16, 1.10)
-LIGHTS = {}; parts("solenne_parts.py")
+LIGHTS = {}; OWN_KINDS = ("VEIL_CLOTH", "INNER_HAIR")          # the thin sleeves and the pale hair inside have a shade colour and a thinner outline of their own in Assets/Editor/Vrm.cs: with those of the dress and of the orange hair they turned grey and brown
+parts("solenne_parts.py")
 def kept(c, name):
     """Of the old body only the neck and the hands stay; trunk, arms, legs, feet and scalp are made in solenne_parts.py."""
     if "Body_00_SKIN" in name and (abs(c.x) > HANDFROM or 1.345 < c.z < 1.56 and abs(c.x) < (.050 if c.z < 1.385 else .105)): return "SKIN", "skin"
@@ -105,7 +106,7 @@ def hair_light():
             if not way: continue
             p, n = me.vertices[l.vertex_index].co, out[l.index]; d = Vector((p.x - mid.x, p.y - mid.y, (p.z - mid.z) * .68)).normalized()
             if isinstance(way, Vector): n = way
-            elif way == "sunk": f = Vector((0, -.94, .34)); k = n.dot(f); n = (n + f * .6).normalized() if k > .45 else ((n - f * k) * .45 - f * .9).normalized()
+            elif way == "sunk" or isinstance(way, tuple): f = Vector((0, -.94, .34)) if way == "sunk" else Vector(way); k = n.dot(f); n = (n + f * .6).normalized() if k > .45 else ((n - f * k) * .45 - f * .9).normalized()
             elif way == "inner": f = Vector((.6 if p.x > 0 else -.6, -.8, 0)); k = n.dot(f); n = n if k > .45 else ((n - f * k) * .6 - f * .6).normalized()          # the light hair inside lies strand on strand: their outlines stay behind the next one
             elif way == "head": n = n.lerp(d, .88).normalized() if n.dot(d) > .12 else n          # only what faces outwards: the outline of a back that looked outwards came through the front
             elif way == "petal": n = Vector((-.55, -.60, .40) if n.dot(Vector((-.55, -.60, .40))) > 0 else (.55, .60, .40)).normalized()          # front and back of a petal: with one way for both the white flower lay under its own dark outline
