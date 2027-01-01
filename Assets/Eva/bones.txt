@@ -52,3 +52,4 @@ RightRingDistal=J_Bip_R_Ring3
 RightLittleProximal=J_Bip_R_Little1
 RightLittleIntermediate=J_Bip_R_Little2
 RightLittleDistal=J_Bip_R_Little3
+build 2
