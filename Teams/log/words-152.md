@@ -21,9 +21,7 @@
 
 - Evamor's sisters now count as two heroes, both stronger, each with her own health and card in the fight.
 - The sisters have changed weapons: Mor now fights up close, and Eva shoots the bow.
-- Heroes now take their best place in the team by themselves, and places no longer give stats.
-- Tap a hero to put her in the team or take her out. There is no more dragging.
+- Tap a hero to put her in the team or take her out. She takes her best place herself, and places give no stats.
 - New battle places in the story: Lin's home, the mountain yard, the silver city, the lamp road and Vellamar's quay.
-- Reinhart has a new model.
 - The hero list now shows tall cards, with a class filter at the left.
-- Lin's fringe now looks right.
+- Reinhart has a new model, and Lin's fringe now looks right.
