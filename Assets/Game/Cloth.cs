@@ -368,16 +368,21 @@ public partial class Cloth : MonoBehaviour
         {
             int row = i % rows; if (row == 0) { s.now[i] = s.last[i] = s.aim[i]; continue; }
             var speed = Vector3.ClampMagnitude((s.now[i] - s.last[i]) * keep, 4 * h); s.last[i] = s.now[i]; float deep = row / (rows - 1f);
-            s.now[i] = Vector3.Lerp(s.now[i] + speed + (Vector3.down * 9.8f + wind * (.30f * deep)) * (h * h), s.aim[i], 1 - Mathf.Exp(-(wing ? .25f : 9f / (row * row) + 1.0f) * h));
+            s.now[i] = Vector3.Lerp(s.now[i] + speed + (Vector3.down * 9.8f + wind * (.30f * deep)) * (h * h), s.aim[i], 1 - Mathf.Exp(-(wing ? .25f : 22f / (row * row) + 1.0f) * h));
         }
         for (int turn = 0; turn < 6; turn++)
         {
-            for (int step = 1; step <= 3; step += wing ? 1 : 2) for (int i = 0; i + step * rows < n; i++)
+            for (int step = 1; step <= 3; step++) for (int i = 0; i + step * rows < n; i++)
             {
-                if (i % rows == 0) continue; int k = i + step * rows; var d = s.now[k] - s.now[i]; float far = d.magnitude, cut = step == 1 ? s.side[i] : (s.aim[k] - s.aim[i]).magnitude, want = Mathf.Clamp(far, cut * (wing ? .86f : step == 1 ? .85f : .80f), cut * 1.06f);
+                if (i % rows == 0) continue; int k = i + step * rows; var d = s.now[k] - s.now[i]; float far = d.magnitude, cut = step == 1 ? s.side[i] : (s.aim[k] - s.aim[i]).magnitude, want = Mathf.Clamp(far, cut * .88f, cut * 1.06f);
                 if (far > 1e-5f && want != far) { d *= (far - want) / far * .5f; s.now[i] += d; s.now[k] -= d; }
             }
             for (int i = 0; i < n; i++) if (i % rows > 0) foreach (var l in s.limbs) s.now[i] += Round(s.now[i], l, .008f);
+            if (!wing) for (int i = 0; i + rows < n; i++)
+            {
+                // Nor may a knee come through between four points.
+                if (i % rows == 0) continue; int k = i + rows; foreach (var l in s.limbs) { var push = Round((s.now[i] + s.now[k] + s.now[i - 1] + s.now[k - 1]) * .25f, l, .010f); if (push == Vector3.zero) continue; s.now[i] += push; s.now[k] += push; if (i % rows > 1) { s.now[i - 1] += push; s.now[k - 1] += push; } }
+            }
             for (int i = 0; i < n; i++)
             {
                 int row = i % rows; if (row == 0) continue; if (s.now[i].y < .025f) s.now[i].y = .025f;
