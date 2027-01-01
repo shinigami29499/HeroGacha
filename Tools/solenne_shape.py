@@ -118,7 +118,7 @@ def sleeve(s, u, v): return turned_back(s, hung(u, v))
 CROWN, CSIZE = np.array((0, .003, 1.420)), (.1095, .1165, .1215, .108)          # middle; half width, front, back, up
 def crown(az, el, off=0):
     a, e = deg(az), deg(el); s, c = math.sin(a), math.cos(a); k = 1 if el > 0 else .8; ce = math.cos(e) ** (1 if el > 0 else .4)
-    off += step(38, 60, el) * (-.0016 * math.cos(8 * a) * step(90, 78, el) - .0034 * math.exp(-(s * ce * CSIZE[0] / .0075) ** 2) * step(-.4, .1, c * ce))          # not a smooth ball: broad soft waves and a shallow parting in front
+    off += step(38, 60, el) * (-.0005 * math.cos(8 * a) * step(90, 78, el) - .0026 * math.exp(-(s * ce * CSIZE[0] / .0075) ** 2) * step(-.4, .1, c * ce))          # not a smooth ball: broad soft waves and a shallow parting in front
     return (float(s * ce * (CSIZE[0] + off)), float(CROWN[1] - c * ce * ((CSIZE[1] if c > 0 else CSIZE[2]) + off)), float(CROWN[2] + math.sin(e) * (CSIZE[3] + off) * k))
 def on_crown(x, y, off=0):
     """The place of the crown straight above (x, y)."""
@@ -163,21 +163,23 @@ def side_lock(s, n, m):
         for t in np.linspace(0, 1, m): q = off_head(a0 + (a1 - a0) * t, k0 + (k1 - k0) * t + .034 + .020 * math.sin(math.pi * t), z0 + (z1 - z0) * t); row.append((s * q[0], q[1], q[2]))
         out.append(row)
     return out
-# The three locks cut from it, read on the left view: where each ends (1: at the lower edge), from where on it tapers, its two edges before that, the place of its point across the surface, how far it lies over the others.
-SIDE_LOCKS = ((.90, .55, .00, .34, .02, .0), (1.0, .60, .20, .84, .10, .0024), (.965, .64, .66, 1.0, .80, .0006))
-def side_strip(s, which, n, m):
-    """One of the slim locks: rows of (place, across, down)."""
-    end, from_, a0, a1, tip, lift = SIDE_LOCKS[which]; g = np.array(side_lock(s, 41, 21)); out = []
-    for v in np.linspace(0, end, n):
-        t = max(0, (v - from_) / (end - from_)); l, r_ = a0 + (tip - a0) * t ** 2.2, a1 + (tip + .012 - a1) * t ** 1.35; row = []
-        for a in np.linspace(l, r_, m):
-            y, x = v * 40, min(1, max(0, a)) * 20; i, j = min(39, int(y)), min(19, int(x)); fy, fx = y - i, x - j; q = (g[i, j] * (1 - fx) + g[i, j + 1] * fx) * (1 - fy) + (g[i + 1, j] * (1 - fx) + g[i + 1, j + 1] * fx) * fy
-            o = np.array((q[0], q[1] - CROWN[1], 0)); q = q + o / np.linalg.norm(o) * (lift + .0016 * math.sin(math.pi * (a - l) / max(1e-6, r_ - l))) * step(.30, .58, v); row.append((tuple(float(c) for c in q), a, v))
+# Its lower edge runs in points, so that slim locks hang from it and the cheek stays free, read on the left view: (place across, how far down the edge lies, 1: a point, 0: a notch).
+SIDE_POINTS = ((0, .86, 0), (.15, 1.03, 1), (.47, .76, 0), (.70, 1.0, 1), (.86, .84, 0), (1.0, .94, 1))
+def side_edge(a):
+    for (a0, v0, p0), (a1, v1, p1) in zip(SIDE_POINTS, SIDE_POINTS[1:]):
+        if a <= a1: t = (a - a0) / (a1 - a0); t = 1 - t if p0 else t; lo, hi = min(v0, v1), max(v0, v1); return lo + (hi - lo) * t ** 1.5
+    return v1
+def side_points(s, n, m):
+    """Rows of (place, across, down), from the root to the edge in points. m: columns in each slope."""
+    g = np.array(side_lock(s, 41, 21)); out = []; A_ = [a0 + (a1 - a0) * k / m for (a0, _, _), (a1, _, _) in zip(SIDE_POINTS, SIDE_POINTS[1:]) for k in range(m)] + [1.0]
+    for t in np.linspace(0, 1, n):
+        row = []
+        for a in A_: v = t * side_edge(a); y, x = min(1, v) * 40, a * 20; i, j = min(39, int(y)), min(19, int(x)); fy, fx = y - i, x - j; q = (g[i, j] * (1 - fx) + g[i, j + 1] * fx) * (1 - fy) + (g[i + 1, j] * (1 - fx) + g[i + 1, j + 1] * fx) * fy; row.append((tuple(float(c) for c in q + (g[40, j] - g[39, j]) * max(0, v - 1) * 40), a, min(1, v)))
         out.append(row)
     return out
 # slim pointed locks over the fringe, of different length: bones, way on the forehead, half width, how far it lies out, field of the picture
-SLIM = [("Hair_lock_front0", [(-.016, 1.490), (-.0240, 1.462), (-.0268, 1.436), (-.0245, 1.410), (-.0168, 1.3870)], .0044, .0056, 1), ("Hair_lock_front1", [(.020, 1.490), (.0285, 1.462), (.0290, 1.436), (.0250, 1.414), (.0168, 1.3930)], .0044, .0046, 1), ("Hair_lock_front1", [(.008, 1.485), (.0155, 1.455), (.0170, 1.428), (.0135, 1.402), (.0045, 1.3778)], .0052, .0056, 1)]
-for s, k in ((1, "3"), (-1, "4")): SLIM += [(f"Hair_lock_front{k}", [(s * .030, 1.480), (s * .0400, 1.452), (s * .0475, 1.424), (s * .0530, 1.406), (s * .0570, 1.3900)], .0056, .0042, 2), (f"Hair_lock_front{k}", [(s * .046, 1.480), (s * .0575, 1.450), (s * .0650, 1.422), (s * .0690, 1.404), (s * .0715, 1.3850)], .0058, .0050, 2)]
+SLIM = [("Hair_lock_front0", [(-.016, 1.490), (-.0240, 1.462), (-.0268, 1.436), (-.0245, 1.410), (-.0168, 1.3850)], .0050, .0050, 1), ("Hair_lock_front1", [(.008, 1.485), (.0165, 1.455), (.0185, 1.428), (.0150, 1.402), (.0055, 1.3770)], .0060, .0050, 1)]
+for s, k in ((1, "3"), (-1, "4")): SLIM += [(f"Hair_lock_front{k}", [(s * .046, 1.480), (s * .0575, 1.450), (s * .0650, 1.422), (s * .0690, 1.404), (s * .0715, 1.3880)], .0062, .0040, 2)]
 def slim_lock(way, wide, off, n, m):
     q = flow([(x, 0, z) for x, z in way], n); out = []
     for i in range(n):

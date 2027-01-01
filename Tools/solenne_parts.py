@@ -228,16 +228,34 @@ surface([[H(*p) for p in r] for r in flat_], "hair", HEADW, lambda i, j: .5, "HA
 for i in range(len(flat_)):
     for j, az in enumerate(AZ): SPOT[k0 + i * len(AZ) + j] = on_crown_(az, E_[j][max(0, i - 1)])
 # the fringe, slim pointed locks over it, and three slim locks on each side that leave the cheek free: flat pieces that overlap (piece_grid, slim_lock, side_strip)
-def flat_piece(name, grid, turn, thick):
-    """grid: rows of (place, place in the picture)."""
-    grid = [r[::-1] for r in grid] if turn else grid; tie = there(follow(name, [H(*q) for q in CHAINS_[name]]), None); first = len(V)
-    surface([[H(*p) for p, _ in r] for r in grid], "hair", tie, lambda i, j: .5, "HAIR", thick=thick / BIG); one_light(first, "head")
-    for k, (_, at_) in enumerate(q for r in grid for q in r): SPOT[first + k] = at_
+def flat_piece(name, grid, turn, thick, point=True):
+    """A closed flat piece that grows thin towards its end. grid: rows of (place, place in the picture). point: the last row is one corner, so that the dark outline ends in a point as well."""
+    grid = [r[::-1] for r in grid] if turn else grid; n, m = len(grid), len(grid[0]); tie = there(follow(name, [H(*q) for q in CHAINS_[name]]), None); ends = n - 1 if point else n; top, under, at = [], [], []
+    for i in range(ends):
+        for p, a in grid[i]: o = np.array((p[0], p[1] - CROWN[1], .6 * (p[2] - CROWN[2]))); o = o / np.linalg.norm(o) * thick * (1 - .75 * step(.55, 1, i / (n - 1))); top.append(H(*p)); under.append(H(*(np.array(p) - o))); at.append(a)
+    N_ = len(top); F_ = []
+    quad = lambda a, b, c, d: F_.append((a, b, c, d)); ij = lambda i, j: i * m + j
+    for i in range(ends - 1):
+        for j in range(m - 1): quad(ij(i, j), ij(i + 1, j), ij(i + 1, j + 1), ij(i, j + 1)); quad(N_ + ij(i, j), N_ + ij(i, j + 1), N_ + ij(i + 1, j + 1), N_ + ij(i + 1, j))
+        quad(ij(i, 0), N_ + ij(i, 0), N_ + ij(i + 1, 0), ij(i + 1, 0)); quad(ij(i, m - 1), ij(i + 1, m - 1), N_ + ij(i + 1, m - 1), N_ + ij(i, m - 1))
+    for j in range(m - 1): quad(ij(0, j), ij(0, j + 1), N_ + ij(0, j + 1), N_ + ij(0, j))
+    corners, e = top + under, ends - 1
+    if point:
+        corners.append(H(*np.mean([p for p, _ in grid[-1]], axis=0))); t = 2 * N_
+        for j in range(m - 1): F_.append((ij(e, j), t, ij(e, j + 1))); F_.append((N_ + ij(e, j), N_ + ij(e, j + 1), t))
+        F_.append((ij(e, 0), N_ + ij(e, 0), t)); F_.append((ij(e, m - 1), t, N_ + ij(e, m - 1)))
+    else:
+        for j in range(m - 1): quad(ij(e, j), N_ + ij(e, j), N_ + ij(e, j + 1), ij(e, j + 1))
+    a, b, c = (np.array(tuple(corners[k])) for k in (ij(2, 1), ij(3, 1), ij(2, 2))); o = np.array(tuple(top[ij(2, 1)])) - np.array(tuple(under[ij(2, 1)]))
+    if np.cross(b - a, c - a) @ o < 0: F_ = [f[::-1] for f in F_]
+    first = len(V); add(corners, F_, "hair", tie, "HAIR"); one_light(first, "head")
+    for k, q in enumerate(at + at + ([grid[-1][m // 2][1]] if point else [])): SPOT[first + k] = q; TONE[first + k] = .5
+WHOLE = True
 for i in range(6): n, m = (12, 6) if LOW else (20, 9); g = piece_grid(i, n, m); flat_piece(PIECES[i][0], [[(p, spot_in(f"piece{i}", b / (m - 1), a / (n - 1))) for b, p in enumerate(r)] for a, r in enumerate(g)], g[2][0][0] > g[2][-1][0], .0024)
 WHOLE = True
 for name, way, wide, off, i in SLIM: n, m = (11, 4) if LOW else (17, 6); g = slim_lock(way, wide, off, n, m); flat_piece(name, [[(p, spot_in(f"piece{i}", .5 + .16 * h, (1.506 - p[2]) / .128)) for p, h in r] for r in g], g[2][0][0][0] > g[2][-1][0][0], .0020)
 for s, k, i in ((1, "L", 6), (-1, "R", 7)):
-    for which in range(3): n, m = (18, 5) if LOW else (28, 8); flat_piece(f"Hair_lock_long{k}", [[(p, spot_in(f"piece{i}", a, v)) for p, a, v in r] for r in side_strip(s, which, n, m)], False, .0026)
+    n, m = (16, 3) if LOW else (26, 5); flat_piece(f"Hair_lock_long{k}", [[(p, spot_in(f"piece{i}", a, v)) for p, a, v in r] for r in side_points(s, n, m)], False, .0030, point=False)
 WHOLE = False
 for s in (1, -1): lock([(x, y - .0060, z) for x, y, z in f_((s * .011, 1.5055), (s * .024, 1.5015), (s * .038, 1.4930), (s * .050, 1.4800))], .0030, "deep", .4, shape=lambda u: math.sin(math.pi * min(1, .12 + .88 * u)) ** .8 if u < 1 else .05, shine=0, dark=.35, n=9)          # the dark arc where the parting opens
 def plait(way, wide, deep_, crossings, weight, outward, begin=.6):
@@ -296,24 +314,18 @@ def rooted(path, s, back=0, top=1.255):
     for x, y, z in q:
         t = step(1.165, 1.235, z)
         y += back * t
-        if t > 0: q = min((mane(s * u, z, .0062) for u in np.linspace(.35, 1, 80)), key=lambda q: abs(q[1] - y)); x, y = x + (abs(q[0]) - x) * t, y + (q[1] - y) * t
+        if t > 0: q = min((mane(s * u, z, .0075) for u in np.linspace(.35, 1, 80)), key=lambda q: abs(q[1] - y)); x, y = x + (abs(q[0]) - x) * t, y + (q[1] - y) * t
         out.append((x, y, z))
     return out
-# seen from the side, a few tips curl forward out of the mass
-for s in (1, -1):
-    for path, wide in (([(.128, .085, 1.300), (.158, .118, 1.220), (.184, .140, 1.150), (.196, .146, 1.105), (.190, .134, 1.080), (.180, .114, 1.074), (.176, .098, 1.082)], .0150), ([(.128, .095, 1.290), (.160, .130, 1.210), (.190, .152, 1.130), (.200, .154, 1.080), (.192, .140, 1.050), (.182, .118, 1.042), (.177, .098, 1.050)], .0165)):
-        n = 20 if LOW else 26; path = [(s * x, y, z) for x, y, z in rooted(path, s, .050 if wide < .016 else .030, 1.215)]; lock(path, wide, "hair", .40, long_tie([s * .92] * n, [p[2] for p in flow(path, n)], 8, n), centre="axis", shape=soft_root, n=n, streak=.45, shine=.12, lie="side")
 # at the sides the hair swings out in open loops and ends beside the arms
 def side_strand(path, wide, colour, s, shine=.1, back=0, top=1.255):
     n = 22 if LOW else 30; path = [(s * x, y, z) for x, y, z in rooted(path, s, back, top)]; q = flow(path, n); lock(path, wide, colour, .42, long_tie([s * .92] * n, [p[2] for p in q], 8, n), centre="axis", shape=soft_root, n=n, streak=.38, shine=shine, lie="side")
 for s in (1, -1):
     side_strand([(.122, .070, 1.290), (.146, .100, 1.250), (.178, .150, 1.210), (.210, .200, 1.172), (.236, .238, 1.140), (.247, .252, 1.112), (.243, .244, 1.088), (.249, .240, 1.070), (.268, .254, 1.062), (.286, .272, 1.074), (.292, .276, 1.092)], .0170, "hair", s)
-    side_strand([(.122, .080, 1.280), (.146, .110, 1.240), (.176, .165, 1.190), (.202, .215, 1.140), (.219, .232, 1.095), (.240, .216, 1.060), (.262, .206, 1.040), (.279, .226, 1.018), (.281, .252, 1.004), (.274, .272, 1.010)], .0220, "mid", s, back=.022, top=1.225)
-    side_strand([(.128, .090, 1.280), (.154, .125, 1.230), (.184, .165, 1.180), (.204, .190, 1.135), (.204, .194, 1.100), (.208, .196, 1.072), (.224, .206, 1.054), (.242, .216, 1.056)], .0170, "hair", s, back=.010, top=1.200)
 side_strand([(.120, .120, 1.285), (.152, .140, 1.248), (.186, .152, 1.215), (.214, .156, 1.199), (.234, .154, 1.199), (.2465, .150, 1.216)], .0085, "hair", 1)
 for s in (1, -1):
-    side_strand([(.118, .060, 1.300), (.134, .070, 1.268), (.162, .084, 1.232), (.198, .100, 1.196), (.228, .112, 1.158), (.242, .118, 1.122), (.256, .124, 1.098), (.277, .130, 1.090), (.294, .134, 1.106)], .0270, "hair", s, back=.004)
-    side_strand([(.124, .080, 1.280), (.150, .092, 1.240), (.180, .106, 1.192), (.202, .118, 1.142), (.214, .126, 1.096), (.232, .132, 1.060), (.256, .138, 1.040), (.270, .142, 1.016)], .0280, "mid", s, back=.016, top=1.235)
+    side_strand([(.118, .060, 1.300), (.134, .070, 1.268), (.162, .084, 1.232), (.198, .100, 1.196), (.228, .112, 1.158), (.242, .118, 1.122), (.256, .124, 1.098), (.277, .130, 1.090), (.294, .134, 1.106)], .0330, "hair", s, back=.004)
+    side_strand([(.124, .080, 1.280), (.150, .092, 1.240), (.180, .106, 1.192), (.202, .118, 1.142), (.214, .126, 1.096), (.232, .132, 1.060), (.256, .138, 1.040), (.270, .142, 1.016)], .0350, "mid", s, back=.016, top=1.235)
 # the lighter hair inside: beside the neck and, further down, beside the belt
 for s in (1, -1):
     zp = [1.350, 1.320, 1.290, 1.260, 1.230, 1.200, 1.170, 1.140, 1.110, 1.080, 1.050, 1.020, .995]; up_ = np.linspace(.42, 1, 8 if LOW else 14); mf2 = lambda z, s=s: float(np.interp(z, (.98, 1.05, 1.12, 1.20, 1.28, 1.34), (.084, .078, .070, .058, .040, .028))) + (.016 * step(1.375, 1.340, z) * step(1.10, 1.20, z) if s < 0 else 0); inner = lambda u, z: (s * _mw(z) * (.93 - .22 * step(1.12, 1.0, z) - .09 * step(1.15, 1.23, z)) * math.sin(u * math.pi / 2), mf2(z) + (_mb(z) - .035 - mf2(z)) * (1 - math.sin(u * math.pi / 2)), z)
@@ -328,7 +340,7 @@ for s in (1, -1):
     shell = lambda a, k, d: H(*(C_ + fw_ * math.cos(a) * k * (.0125 + .0030 * math.sin(a)) + up_ * math.sin(a) * k * .0255 + o_ * d))
     WHOLE = True; surface([[shell(a, k, d) for a in np.linspace(0, math.tau, 16, False)] for k, d in ((.55, -.010), (.92, -.004), (1.0, .0010), (.94, .0042), (.80, .0036), (.62, .0006), (.30, .0002))], "skin", HEADW, lambda i, j: .62 if i < .65 else .10, "SKIN"); WHOLE = False
 # the flower at her right temple: five pointed petals round a gold heart
-FC, FO = U((-.1240, .0070, 1.4460)), U((-.78, -.62, .10)).normalized(); fa = FO.cross(U((0, 0, 1))).normalized(); fb = fa.cross(FO).normalized()
+FC, FO = U((-.1195, .0070, 1.4460)), U((-.78, -.62, .10)).normalized(); fa = FO.cross(U((0, 0, 1))).normalized(); fb = fa.cross(FO).normalized()
 @whole
 def blossom():
     wide_ = lambda t: _c(t, (0, .12, .30, .50, .70, .88, 1), (.0032, .0052, .0100, .0128, .0104, .0046, .0004))
