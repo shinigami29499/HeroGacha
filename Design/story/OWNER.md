@@ -393,6 +393,14 @@ lore update: hidden village - excellent swordman
 
 Read by the coordinator as: the hidden village, home of Suyin and Tansy, is known for its excellent swordsmen.
 
+1 January 2027, asked by the coordinator "Should Celestia get her old part in the chapters back from Tansy?". Kept as typed.
+
+```text
+Give it back
+```
+
+So Celestia has her old part again, the village that Lin saved included, and what "Tansy takes Celestia's part" says above no longer holds. Tansy stays a common healer from a hidden village. No new chapters and no redesign.
+
 1 January 2027, with the card and sheet of a new heroine. Kept as typed.
 
 ```text

@@ -1,6 +1,6 @@
-# The six kingdoms
+# The kingdoms
 
-30 December 2026, after "building more kingdom". Orisande and Argenmere are the owner's; **the other four, and every name, are ours.** The facts behind them: [WORLDBOOK.md](WORLDBOOK.md). Their creatures: [BESTIARY.md](BESTIARY.md). Orisande and Argenmere already have world pages in the game; the four below are written so that they can become pages too.
+30 December 2026, after "building more kingdom". The owner's three are the gold (Orisande), the silver (Argenmere) and, since 1 January 2027, the red (Garance); **the other four, and every name, are ours.** The facts behind them: [WORLDBOOK.md](WORLDBOOK.md). Their creatures: [BESTIARY.md](BESTIARY.md). Orisande and Argenmere already have world pages in the game; the four below are written so that they can become pages too.
 
 ## Orisande, the Golden Kingdom
 
@@ -13,6 +13,10 @@ The land of the goddess of creation, though it does not know that she is walking
 The god of the stars fell into its lake, and the court has agreed that the shine at the bottom is only silver. It puts people before gods and engineering before prayer, and it is the one land where the Betrayer has a statue. It has no magic, officially. It has a mage's stair, a silver room built by a horned engineer, and a Regent who lost a child and means that nobody else shall.
 
 **Places:** the lake, the silver streets, the palace, the stair. **Who holds it:** the Regent, Maren Aldane.
+
+## Garance, the Red Kingdom
+
+The owner's, 1 January 2027: fire, taken into oneself to make the body stronger, and excellent warriors. Solenne is its high sorcerer and counsels its king; Reinhart is a small captain who keeps its gate. It is not Cindral, the Ember Reach below, which is a land of forges and bargains and has no king.
 
 ## Skarne, the White North
 
@@ -40,4 +44,4 @@ The god of the harvest sank into the ground when he fell, and what grew out of h
 
 ## What pulls them together
 
-The Lampless comes up under all six, each god's mark is where it comes up first, and no kingdom can hold it alone. Orisande has the faith, Argenmere the engines, Skarne the sleepers, Vellamar the ships, Cindral the fire and Thornwild the oldest promise in the world. War walks between any two of them that stop talking.
+The Lampless comes up under all six, each god's mark is where it comes up first, and no kingdom can hold it alone. Orisande has the faith, Argenmere the engines, Garance the warriors, Skarne the sleepers, Vellamar the ships, Cindral the fire and Thornwild the oldest promise in the world. War walks between any two of them that stop talking.

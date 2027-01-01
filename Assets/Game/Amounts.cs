@@ -8,18 +8,18 @@ public static class Amounts
     public static readonly bool Lielle = LielleMoves.OwnBody;
     /// <summary>Evamor is in the game, by the same rule: her two bodies decide it (Hero.OwnBodies).</summary>
     public static readonly bool Evamor = Hero.OwnBodies;
-    /// <summary>Isveig and Severine have their card pictures (Assets/UI/Resources/Cards): offered to the player since 1.33. False hides a hero whose cards are gone.</summary>
-    const bool FrostCard = true, SeverineCard = true, ReinhartCard = true, SuyinCard = true;
+    /// <summary>Isveig and Amarante have their card pictures (Assets/UI/Resources/Cards): offered to the player since 1.33. False hides a hero whose cards are gone.</summary>
+    const bool FrostCard = true, AmaranteCard = true, ReinhartCard = true, SuyinCard = true;
     /// <summary>Isveig, the second warrior, is in the game, by the same rule: her own body decides it (Hero.FrostBody), and Motion switches that on together with her moves. Offered only with her card (FrostCard).</summary>
     public static readonly bool Frost = Hero.FrostBody && FrostCard;
-    /// <summary>Severine, the first knight, is in the game. The same rule (Hero.KnightBody, SeverineCard).</summary>
-    public static readonly bool Severine = Hero.KnightBody && SeverineCard;
+    /// <summary>Amarante, the first knight, is in the game. The same rule (Hero.KnightBody, AmaranteCard).</summary>
+    public static readonly bool Amarante = Hero.KnightBody && AmaranteCard;
     /// <summary>Reinhart, the second knight, is in the game. He needs only his card: until his body is there he borrows the plain one (Arena.Of).</summary>
     public static readonly bool Reinhart = ReinhartCard;
     /// <summary>Suyin, the second assassin, is in the game. She needs only her card: until her body is there she borrows the plain one (Arena.Of).</summary>
     public static readonly bool Suyin = SuyinCard;
-    /// <summary>Nashira, the first mage, is in the game. The same rule (Hero.NightBody): her body, her moves and her card are there since 1.33.</summary>
-    public static readonly bool Nashira = Hero.NightBody;
+    /// <summary>Solenne, the first mage, is in the game. The same rule (Hero.NightBody): her body, her moves and her card are there since 1.33.</summary>
+    public static readonly bool Solenne = Hero.NightBody;
     /// <summary>Recruiting and the gem shop are open. They come with Lielle (coordinator, 28 December 2026): without her every draw gives shards that have no use. False also hides gems, tickets and shards, which are only good for them, and gives something useful in the two missions that would give a ticket.</summary>
     public static readonly bool Recruiting = Lielle;
 
@@ -29,7 +29,7 @@ public static class Amounts
     public static readonly Job[] Starts = { Job.Warrior, Job.Healer };
     /// <summary>The heroes that are built: a draw can be about each of these.</summary>
     public static Job[] Built { get; private set; } = Built_();          // the simulator adds heroes who are not offered yet
-    static Job[] Built_() { var all = new System.Collections.Generic.List<Job> { Job.Warrior, Job.Healer }; if (Lielle) all.Add(Job.Assassin); if (Evamor) all.Add(Job.Supporter); if (Frost) all.Add(Job.Frost); if (Severine) all.Add(Job.Knight); if (Reinhart) all.Add(Job.Guard); if (Suyin) all.Add(Job.Wanderer); if (Nashira) all.Add(Job.Mage); return all.ToArray(); }
+    static Job[] Built_() { var all = new System.Collections.Generic.List<Job> { Job.Warrior, Job.Healer }; if (Lielle) all.Add(Job.Assassin); if (Evamor) all.Add(Job.Supporter); if (Frost) all.Add(Job.Frost); if (Amarante) all.Add(Job.Knight); if (Reinhart) all.Add(Job.Guard); if (Suyin) all.Add(Job.Wanderer); if (Solenne) all.Add(Job.Mage); return all.ToArray(); }
     /// <summary>Everybody has every built hero, new players and those who play already (owner, 29 December 2026: "Unlock all hero"). False: only those of Starts, the others come out of draws; whoever has one keeps her.</summary>
     public static readonly bool Unlocked = true;
     /// <summary>The heroes everybody has without a draw.</summary>

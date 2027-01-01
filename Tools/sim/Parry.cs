@@ -1,5 +1,5 @@
 using System;using System.Collections.Generic;using System.Linq;using UnityEngine;
-// parry [seeds] [first seed]: each rule of Severine (Design/SEVERINE.md), one after the other, in a real fight that is arranged for it.
+// parry [seeds] [first seed]: each rule of Amarante (Design/SEVERINE.md), one after the other, in a real fight that is arranged for it.
 public static partial class Sim{
  static void Parry_(string[] a){int seeds=a.Length>1?int.Parse(a[1]):3,first=a.Length>2?int.Parse(a[2]):1;wrongs_=0;
   for(int s=first;s<first+seeds;s++){Console.WriteLine($"seed {s}");Team_(Job.Knight,Job.Warrior,Job.Healer);Start(s,true);Ready();for(int i=0;i<60+(s%30+1)*17||i<3000&&(!Hero.Team[0].Alive||Fighter.All.Count(f=>f is Foe{Alive:true,Giant:false,Safe:false})<4);i++)World.Frame(1/60f);
@@ -9,7 +9,7 @@ public static partial class Sim{
    void Free(){for(int i=0;i<1200&&(!l.Alive||l.Casting||l.Stunned||l.Safe);i++){Nurse();World.Frame(1/60f);}}
    Foe Any()=>foes.FirstOrDefault(f=>f.Alive&&!f.Safe&&!f.Dashing&&!f.Downed)??foes.First(f=>f.Alive);
    foreach(var f in foes)f.maxHealth=1e6f;Nurse();var hits=new List<(Fighter f,Fighter by,string name,float damage)>();Fighter.Landed=(f,b,k)=>hits.Add((f,b,k.name,k.damage));
-   Rule_("class",l.Class==Job.Knight&&l.Kit.hero=="Severine"&&l.Kit.block>0,$"{l.Class}, {l.Kit.health} health, {l.Kit.block*100:0}% parry");
+   Rule_("class",l.Class==Job.Knight&&l.Kit.hero=="Amarante"&&l.Kit.block>0,$"{l.Class}, {l.Kit.health} health, {l.Kit.block*100:0}% parry");
    // plain attacks
    foreach(var h in Hero.Team.Skip(1))h.Stand(14);for(int i=0;i<600;i++){Nurse();World.Frame(1/60f);}var hers=hits.Where(h=>h.by==l).ToList();Rule_("plain attack",hers.Count>4,$"{hers.Count} hits in 10 s, {string.Join(" ",hers.GroupBy(h=>h.name).Select(g=>g.Key+" x"+g.Count()))}, {hers.Sum(h=>h.damage)/10:0.0} damage a second");
    // a parry by hand: no damage, a cut back, less defense for the attacker, more for her

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>What hangs on Isveig and Severine and has weight of its own: the dragon tail (Drake_*), the chains behind the axes (Chain_L_*, Chain_R_*) and the crystal at the hip of Isveig (Charm_*); the chain with the cross at the end of the katana (Charm_* too) and the strap at the right thigh of Severine (Thigh_ribbon_*). Hair and cloth have Sway.cs and Cloth.cs.
+/// <summary>What hangs on Isveig and Amarante and has weight of its own: the dragon tail (Drake_*), the chains behind the axes (Chain_L_*, Chain_R_*) and the crystal at the hip of Isveig (Charm_*); the chain with the cross at the end of the katana (Charm_* too) and the strap at the right thigh of Amarante (Thigh_ribbon_*). Hair and cloth have Sway.cs and Cloth.cs.
 /// The tail is a limb and no rope: thick and slow, it holds up its own curve, trails a little behind every turn and swings past before it settles; it stays off her legs and above the floor and lies down when she lies. A chain only falls.</summary>
 [DefaultExecutionOrder(205)]          // after the pose, the axes and the hair, before the cloth
 public class Dangle : MonoBehaviour
@@ -26,10 +26,11 @@ public class Dangle : MonoBehaviour
         if (begun) return; begun = true; axes = hands; fighter = GetComponent<Fighter>(); hips = body.GetBoneTransform(HumanBodyBones.Hips); neck = body.GetBoneTransform(HumanBodyBones.Neck);
         for (int i = 0; i < 2; i++) { leg[i, 0] = body.GetBoneTransform(i == 0 ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg); leg[i, 1] = body.GetBoneTransform(i == 0 ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg); leg[i, 2] = body.GetBoneTransform(i == 0 ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot); }
         var by = new Dictionary<string, Transform>(); foreach (var t in bones) by[t.name] = t;
-        bool sword = by.ContainsKey("Katana"); Grow("Drake", 9); Grow("Chain_L", 6); Grow("Chain_R", 6); Grow("Charm", sword ? 4 : 2); Grow("Thigh_ribbon", 3); before = Stands(transform); trunk = Stands(hips); faced = Facing;
+        bool sword = by.ContainsKey("Katana"); Grow("Drake", 9); Grow("Chain_L", 6); Grow("Chain_R", 6); Grow("Charm", sword ? 4 : 2); if (sword) { Grow("Charm_left", 5); Grow("Charm_right", 6); } Grow("Thigh_ribbon", 3); Grow("Thigh_band", 3);          // left, right, band: the two silk ribbons on the blade of Amarante and the knot on her other thigh
+        before = Stands(transform); trunk = Stands(hips); faced = Facing;
         void Grow(string name, int n)
         {
-            if (!by.ContainsKey(name + "_0")) return; var s = new Strand { tail = name == "Drake", axe = name == "Chain_L" ? 0 : name == "Chain_R" ? 1 : -1, free = sword && name == "Charm", near = name == "Thigh_ribbon", bone = new Transform[n], rest = new Quaternion[n], axis = new Vector3[n], length = new float[n], hold = new float[n], thick = new float[n], now = new Vector3[n], last = new Vector3[n] };
+            if (!by.ContainsKey(name + "_0")) return; var s = new Strand { tail = name == "Drake", axe = name == "Chain_L" ? 0 : name == "Chain_R" ? 1 : -1, free = sword && name.StartsWith("Charm"), near = name.StartsWith("Thigh_"), bone = new Transform[n], rest = new Quaternion[n], axis = new Vector3[n], length = new float[n], hold = new float[n], thick = new float[n], now = new Vector3[n], last = new Vector3[n] };
             for (int i = 0; i < n; i++)
             {
                 var b = s.bone[i] = by[$"{name}_{i}"]; var tip = by.TryGetValue(i + 1 < n ? $"{name}_{i + 1}" : name + "_end", out var end) ? end.localPosition : b.localPosition; s.rest[i] = b.localRotation; s.axis[i] = tip.normalized; s.length[i] = tip.magnitude;

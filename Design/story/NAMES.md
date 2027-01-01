@@ -98,23 +98,25 @@ Chosen by the story lead, 30 December 2026; the owner reviews it in the game. Sa
 
 30 December 2026. Argenmere's squad: **the Bright Guard**, after the kingdom's saying "what shines is good". Its three kinds: **Mirror Shield** (sword and shield), **Lake Spear** (spear) and **Silver Captain** (plume). Plain words; not searched for trademarks. The names Gate Guard, Night Spear and Watch Captain are retired. Added later the same day, when the owner asked for mages and ranged soldiers: **Moon Crossbow** and **Proof Flask** for Argenmere (the second after its love of what can be proved), **Bell Bow** and **Prayer Lantern** for Orisande (the bow answers the captain as one answers a bell). Ours, not searched for trademarks.
 
-## The first mage: Nashira
+## The mage: Solenne
 
-Final, 29 December 2026. The owner left the choice to the coordinator ("she is a dark element, but then u decide"), who took our pick.
+1 January 2027. **Solenne** (so-LEN), made to sound like the sun (Latin *sol*, and *sollemnis*, solemn). The owner gave no name. No web or trademark search was done. Nashira, the first mage, is retired.
 
-| Name | Meaning | Checked on 29 December 2026 |
-| --- | --- | --- |
-| **Nashira** (na-SHEE-ra) | A real star. The old Arabic name is mostly given as "bearer of good news", though not all scholars agree | No game hero found. A spirit in the *Dark-Hunter* novels has the name and, from memory, a queen in the novel *The Bone Season* |
-| **Hesper** (HES-per) | The evening star, the first light of every night | No hero of a known video game found. It is close to Vesper, which many games use |
-| **Syrma** (SEER-ma) | A real star; the name means the train of a robe, like her long coat | No game hero found |
+## The general's daughter: Amarante
 
-We keep Nashira. She is a lie, and her name promises good news; nothing could suit her better. (She was first picked for another story, in which people feared her without reason.) It was a quick web search, not a trademark search.
+1 January 2027. **Amarante** (am-a-RAHNT), French for amaranth, the red flower that does not fade. **Title:** The Red Ribbon. The owner gave no name. One web search each for "Amarante" and, before it, "Cerise" the same day: no game heroine called Amarante turned up; Cerise was dropped because Epic Seven has a hero of that name. No trademark search was done.
 
-**Title:** Nashira, **The Brightest Night**. A night that is bright is a lie, too, and she chose it herself.
+## The red kingdom: Garance
+
+1 January 2027, after the owner gave three kingdoms: gold, silver and red. **Garance** (ga-RONCE) is the old name of the red dye made from the madder root, the red of soldiers' coats. It stands beside *or* in Orisande and *argent* in Argenmere. In a text it may always be called "the Red Kingdom". No web or trademark search was done.
+
+## The captain of the high priestess's company: Anselm
+
+1 January 2027. **Anselm** (AN-selm), from the old German for "god" and "helmet": the helmet between the high priestess and harm. **Title:** The White Rampart. The owner gave no name. One quick web search the same day found no hero of a gacha game with this name; no trademark search was done.
 
 ## The silver kingdom: Argenmere
 
-Owner, 29 December 2026: "Add story for silver kingdom name ur choice". Our choice is **Argenmere** (AR-jen-meer): from the Latin *argentum*, silver, and the old English word *mere*, a lake. The lake suits Lielle, whose chapter is called "Still Water", and the night sky in it suits Nashira, who taught her there.
+Owner, 29 December 2026: "Add story for silver kingdom name ur choice". Our choice is **Argenmere** (AR-jen-meer): from the Latin *argentum*, silver, and the old English word *mere*, a lake. The lake suits Lielle, whose chapter is called "Still Water".
 
 Three quick web searches on 29 December 2026 found nothing called Argenmere or Argentmere. No trademark search was done. A game called *Silver Palace* has been announced, with a city that one source calls Silvernia, so no text of ours says "Silver Palace". The kingdom may be called "the Silver Kingdom".
 

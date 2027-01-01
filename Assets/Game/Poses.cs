@@ -16,13 +16,13 @@ public class Pose
     public Vector3 staff = new(.05f, 1, .02f); public float both, above, lying, hold;
     // Lielle only (LielleMoves.cs, RapierHand.cs): how much her blade points where "staff" says; 0: it follows her forearm.
     public float aim;
-    // Severine only (SeverineMoves.cs, RapierHand.cs), who also uses staff and aim, "both" for the left fist on the grip and "hold" for the left hand on the scabbard: how far the blade is in the scabbard; up to .3 it only finds the mouth, 1: to the guard.
+    // Amarante only (AmaranteMoves.cs, RapierHand.cs), who also uses staff and aim, "both" for the left fist on the grip and "hold" for the left hand on the scabbard: how far the blade is in the scabbard; up to .3 it only finds the mouth, 1: to the guard.
     public float sheath;
     // Evamor only (EvamorMoves.cs, SpiritHand.cs), who also uses staff and aim for her blade and the upper limb of her bow, and both and above for the hand at the string: where the open leading hand looks with its palm, and how much that counts.
     public Vector3 palm = new(1, 0, 0); public float ward;
     // Isveig only (IsveigMoves.cs, AxeHands.cs): where the heads of her two axes point, that of the leading hand and that of the other; the length says how much that counts, 0: the axe is only carried.
     public Vector3 leadAxe, rearAxe;
-    // Nashira only (NashiraMoves.cs, NightHands.cs): where the fingers of each hand point, the length says how much that counts; where the palm looks, zero: by itself, down when she points ahead; 1 = only the first finger is stretched. brow, yawn: how far the leading hand is at her brow or before her mouth.
+    // Solenne only (SolenneMoves.cs, NightHands.cs): where the fingers of each hand point, the length says how much that counts; where the palm looks, zero: by itself, down when she points ahead; 1 = only the first finger is stretched. brow, yawn: how far the leading hand is at her brow or before her mouth.
     public Vector3 leadFingers, rearFingers, leadPalm, rearPalm; public float leadOne, rearOne, brow, yawn;
 
     /// <summary>The same pose told from the other side: the other foot leads, the viewer stands on the other hand.</summary>
@@ -59,7 +59,7 @@ public class Pose
 
 /// <summary>A blow as key poses: drawn back, on the way (may be missing), thrown. part: which body part hits. swing: the blow is swung and comes from 0 below, 90 our side, 180 above, -90 the far side; none: a straight one. back: the pose it comes home through (may be missing): a kick bends its knee again before the foot goes down, a flying knee lands on bent legs; with it the leg is also drawn up calmly before the blow and not torn up.</summary>
 public class Blow { public Pose coil, way, hit, back, wide; public Pose[] run; public int at;          // run: a captured blow played in place of the poses above, at: the one that counts (LinCapture.cs)
-    public Part part; public float? swing; public bool through; public enum Part { LeadHand, RearHand, LeadKnee, RearKnee, LeadFoot, RearFoot } }
+    public Part part; public float? swing; public bool through, own; public enum Part { LeadHand, RearHand, LeadKnee, RearKnee, LeadFoot, RearFoot } }
 
 /// <summary>All key poses. Drawn after what fighters do in Guilty Gear: hips very low, feet far apart, the chest wrung from one side to the other, one long line from the standing foot into the blow.</summary>
 public static partial class Poses
@@ -75,6 +75,7 @@ public static partial class Poses
         var coil = blade ? Turned(b.coil, 0, -8) : Turned(b.coil, -30, -20); coil.hip += blade ? new Vector2(-.13f, -.08f) : new Vector2(-.08f, -.06f); if (lead) { coil.lead.x -= draw; coil.lead.y -= .06f; } if (rear) { coil.rear.x -= draw; coil.rear.y -= .06f; }
         var hit = blade ? Turned(b.hit, 4, 3) : Turned(b.hit, 14, 10); hit.hip.x += .04f; var wide = blade ? Turned(hit, 12, 8) : Turned(hit, 34, 22); wide.hip += new Vector2(.05f, -.03f);          // a thrust stays in its line; only then the blade is torn out to the side
         if (b.through) return hard[b] = new Blow { coil = coil, way = b.way, hit = hit, back = b.back, wide = Turned(hit, 5, 4), part = b.part, swing = b.swing, through = true, run = b.run, at = b.at };          // a long shaft goes on straight: torn aside, its other half would go through her
+        if (b.own) return hard[b] = new Blow { coil = coil, way = b.way, hit = hit, back = b.back, wide = b.wide, part = b.part, swing = b.swing, own = true };          // the long sword has a follow through of its own, and a critical one ends there too
         Vector3 On(Vector3 v) => Quaternion.AngleAxis((blade ? -20 : -48) * side, Vector3.up) * v; if (blade && b.swing == null) wide.staff = Quaternion.AngleAxis(-32 * side, Vector3.up) * wide.staff;
         if (lead) { wide.lead = On(wide.lead).normalized * .97f; wide.leadElbow = On(wide.leadElbow); } if (rear) { wide.rear = On(wide.rear).normalized * .97f; wide.rearElbow = On(wide.rearElbow); }
         if (rear && !blade) { wide.twist -= side * 18; wide.rear = (Quaternion.AngleAxis(-20 * side, Vector3.up) * hit.rear + Vector3.down * .42f).normalized * .97f; }          // the back hand sweeps down across her, not away from us, where it looked like a raised arm
@@ -341,7 +342,7 @@ public class Poser
     public readonly SpiritHand Spirit;
     /// <summary>The two axes of Isveig; null: none.</summary>
     public readonly AxeHands Axes;
-    /// <summary>The empty hands of Nashira; null: this is not her body.</summary>
+    /// <summary>The empty hands of Solenne; null: this is not her body.</summary>
     public readonly NightHands Night;
     /// <summary>She fights with something in her hands that is long enough by itself.</summary>
     public bool Holds => Blade != null || Spirit != null || Axes != null;
