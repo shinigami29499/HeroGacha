@@ -103,7 +103,7 @@ def dress_end(z): a1 = angle_y(side_y(z), z); return a1 if z < 1.150 else min(a1
 def skin_at(z, a): return around(z, a, -.0060 * step(.010, .05, dress_end(z) - abs(turned(a))) * step(1.222, 1.212, z))
 surface([[skin_at(z, a) for a in ANGLES] for z in ZV], "skin", trunk, lambda i, j: (lambda z, a: .55 - .30 * step(1.244, 1.256, z) - step(.3, 0, math.cos(a)) * (.26 * g_(abs(a), math.pi, .10) * step(1.22, 1.17, z) + .12 * g_(abs(a), 2.35, .22) * g_(z, 1.165, .03)))(float(np.interp(i, np.linspace(0, 1, len(ZV)), ZV)), turned(j * math.tau)), "SKIN")
 hips_ = there(pelvis, "trunk"); ZH = np.r_[np.arange(.965, .765, -.014 if LOW else -.009), .780, .772]
-surface([[around(z, a) for a in ANGLES] for z in ZH], "skin", hips_, lambda i, j: .58 - .25 * g_(abs(math.sin(j * math.tau)), 0, .16) * step(.5, .9, i), "SKIN")
+surface([[around(z, a, -.004 * step(.960, .935, z)) for a in ANGLES] for z in ZH], "white", hips_, lambda i, j: .46)          # white too: when she sits down in the air her belly came through the shorts for a moment
 # plain closed white shorts under the skirt, just so short that they never show while she stands
 def brief_low(a): d = math.degrees(turned(a)) % 360; d = d if d >= 38 else d + 360; return max(.752, min(.812, _hem(d) + .006)) if d < 60 or d > 380 else .752
 LOW_A = [max(brief_low(a + k) for k in (-.05, 0, .05)) for a in ANGLES]
