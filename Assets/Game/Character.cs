@@ -16,7 +16,7 @@ public partial class Hero
     {
         bool free = stands && !casting && Still == null;
         standing = free ? standing + dt : 0;
-        showing = Mathf.MoveTowards(showing, free ? 1 : 0, dt * (free ? 3 : job == Job.Healer ? 4 : blow ? 14 : 7));          // hers moves the staff: it goes home gently, or the head of it whips
+        showing = Mathf.MoveTowards(showing, free ? 1 : 0, dt * (free ? 3 : job is Job.Healer or Job.Priest ? 4 : blow ? 14 : 7));          // hers moves the staff: it goes home gently, or the head of it whips
         if (showing <= 0) return;
         float w = showing, t = Time.time + home * 3.7f;
         float Round_(float every) => Mathf.Repeat(standing + every - 1.2f + home * 1.3f, every);          // the first one soon after she comes to rest
@@ -26,7 +26,7 @@ public partial class Hero
         else if (Hews) Shoulders_(p, Round_(6.4f), t, w);
         else if (Conjures) Stretches(p, Round_(6.6f), t, w);
         else if (Armed) { if (!Angelic) if (Cutter) Twirls(p, Round_(4.8f), side, w); else Draws_(p, Round_(5.4f), w); }
-        else if (job == Job.Healer) Gathers(p, Round_(6.4f), side, w);
+        else if (job is Job.Healer or Job.Priest) Gathers(p, Round_(6.4f), side, w);
         else if (job == Job.Warrior) Settles(p, Round_(5.6f), w);
     }
 
@@ -112,7 +112,7 @@ public partial class Hero
         : Armed ? Angelic ? (1, 1, 1) : Cutter ? (.82f, .75f, 1) : (1.08f, .70f, 1.4f) : job == Job.Warrior ? (.84f, 1.05f, 2f) : (1, 1, 1);
 
     /// <summary>Tansy walks under a long dress that hides her knees: longer steps, a clear rise and fall and the boots lifted higher, so that the fight camera reads a walk and no glide (owner, 31 December 2026).</summary>
-    protected override (float stride, float bob, float lift) Gown => job == Job.Healer ? (1.16f, 2.4f, 1.6f) : (1, 1, 1);
+    protected override (float stride, float bob, float lift) Gown => job is Job.Healer or Job.Priest ? (1.16f, 2.4f, 1.6f) : (1, 1, 1);
 
     /// <summary>Her run, over the common one and whatever her arms carry: posture, height, arms and how the weapon goes along, so that one can tell from the fight camera who it is. Walking, half of it.</summary>
     protected override Pose RunStyle(Pose run)

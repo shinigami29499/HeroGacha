@@ -6,7 +6,7 @@ public partial class Hero
     int blow_, shelter_; float shelterHad; bool fan;          // the markers of the strike that is wound up and of Sanctuary, 0: none; shelterHad: what was left of the shelter in the last picture; fan: the marker turns with her
 
     /// <summary>Whose colours and shapes the markers of this hero take. The sisters have the colour they have at this moment: Mor white and Eva black, but Eva's angel is light and Mor's wolf dark.</summary>
-    Areas.Theme Theme_ => half != Half.None ? Darkly ? Areas.Theme.Dark : Areas.Theme.Light : job switch { Job.Healer => Areas.Theme.Herb, Job.Assassin => Areas.Theme.Water, Job.Frost => Areas.Theme.Ice, Job.Knight => Areas.Theme.Ink, Job.Guard => Areas.Theme.Steel, Job.Wanderer => Areas.Theme.Gourd, Job.Mage => Areas.Theme.Night, Job.Supporter => Areas.Theme.Light, _ => Areas.Theme.Fire };
+    Areas.Theme Theme_ => half != Half.None ? Darkly ? Areas.Theme.Dark : Areas.Theme.Light : job switch { Job.Healer => Areas.Theme.Herb, Job.Assassin => Areas.Theme.Water, Job.Frost => Areas.Theme.Ice, Job.Knight => Areas.Theme.Ink, Job.Guard => Areas.Theme.Steel, Job.Captain => Areas.Theme.Steel, Job.Priest => Areas.Theme.Light, Job.Wanderer => Areas.Theme.Gourd, Job.Supporter => Areas.Theme.Light, _ => Areas.Theme.Fire };
     /// <summary>Every marker of a skill goes through this.</summary>
     int Own_(int mark) => Areas.Dress(mark, Theme_);
 

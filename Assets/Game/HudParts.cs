@@ -69,7 +69,7 @@ public partial class Hud
     static (Color tone, Color strip) Theme(Kit k) => k.second == Kit.Second.Spirit ? (new(.86f, .82f, 1), new(.56f, .50f, .74f)) : k.job switch
     {
         Job.Knight => (new(1, .90f, .66f), new(.96f, .76f, .34f)),
-        Job.Healer => (new(.86f, .95f, .66f), new(.46f, .66f, .22f)),
+        Job.Healer or Job.Priest => (new(.86f, .95f, .66f), new(.46f, .66f, .22f)),
         Job.Assassin => (new(.62f, .84f, 1), new(.20f, .52f, .86f)),
         Job.Mage => (new(.95f, .66f, .84f), new(.50f, .20f, .42f)),
         Job.Wanderer => (new(.86f, .94f, .82f), new(.30f, .50f, .36f)),

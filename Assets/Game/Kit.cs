@@ -3,7 +3,7 @@ using UnityEngine;
 /// <summary>The three main classes and their seven sub classes (owner, 26 December 2026).</summary>
 public enum Role { Melee, Range, Support }
 /// <summary>Who a hero is: the key the saved file, the team and the pages know her by. The first seven stand for the first hero of the class of that name (Warrior is Lin) and for the class itself; whoever comes later into a class that has a hero gets a key of her own here, and her kit says which class it is (Kit.Class, Hero.Class). So: job asks "is it Lin?", Class asks "is it a warrior?". The names are written into the saved file: never rename one, never change the order, new ones at the end.</summary>
-public enum Job { Warrior, Knight, Assassin, Mage, Ranger, Healer, Supporter, Frost, Guard, Wanderer }
+public enum Job { Warrior, Knight, Assassin, Mage, Ranger, Healer, Supporter, Frost, Guard, Wanderer, Priest, Captain }
 /// <summary>How far a class fights: hand to hand, med range or long range. An assassin takes long range before med range.</summary>
 public enum Band { Close, Med, Long }
 
@@ -56,7 +56,7 @@ public class Kit
     /// <summary>Critical blows of heroes and usual enemies: how often, and how many times the damage. A class may have its own: often, times.</summary>
     public const float Often = .15f, Times = 2;          // owner, 28 December 2026: "Critchance base set to 15% critdame base set to +100% currnet damage"
     public float often = Often, times = Times, flame = 2;          // flame: health a second that one level of her burn takes, before anything makes her stronger
-    public enum Second { Dome, Pierce, Leap, Sanctuary, Song, Spirit, Chains, Stance, Star, Rampart, Gourd, Herbs }
+    public enum Second { Dome, Pierce, Leap, Sanctuary, Song, Spirit, Chains, Stance, Star, Rampart, Gourd, Herbs, Banner }
     public Job job; public Role role; public string about;
     /// <summary>The class. It is the key itself, except for a hero who came into a class that had one already: she names it in into.</summary>
     public Job Class => into ?? job; public Job? into;
@@ -95,6 +95,7 @@ public class Kit
 
     static Skill S(string name, string tag, string icon, string text) => new() { name = name, tag = tag, icon = icon, text = text, art = icon switch { "dome" => 0, "dragon" => 1, "fist" => 2, _ => 3 }, auto = icon is "dome" };
     static Skill Hers(int i, string icon) { var t = Celeste.Texts[i]; return S(t.name, t.tag, icon, t.text); }
+    static Skill Priest(int i, string icon) { var t = Celeste.PriestTexts[i]; return S(t.name, t.tag, icon, t.text); }
 
     // Evamor (HeroTwins.cs, HeroForms.cs): one kit for each body and form. The names and texts are the UI writer's (Design/EVAMOR2_WORDS.md). As sisters everything she can be told to do is an ultimate; each true form has one ultimate and one skill with a waiting time (owner, 29 December 2026).
     static readonly Skill breath = S("Shared Breath", "Passive", "heart", "[on:When one sister is hit:] the other takes [n:@bondpart%] of it too.\n[dim:This cannot bring her down.]\nBoth have [n:@bondleech%] [leech:life steal].\n[on:On heal or life steal:] the other gets [n:@bondshare%] of it too.\n[on:When one sister falls:] the other takes her true form, with full health.\n[on:On revive:] both are sisters again."), descent = S("Descent", "Passive", "light", "[on:On taking this shape:] rise high and slam down: [n:@descentdamage damage] to enemies [area m=@descentwide:around her]. [push:Push back] and [stun:stun] for [n:@descentstun s].\n[on:After @spearfor s:] change to the bow. Dash behind your team, [hidden:invisible] and [safe:invulnerable], and rain [n:@rainvolleys] volleys of [n:@raindamage damage] on the largest group.\n[on:After @bowfor s:] back to the spear."), wings = S("Under Her Wings", "Ultimate", "wall", "[on:All heroes:] [safe:invulnerable] for [n:@wingstime s]."), rally = S("At Your Side", "Skill", "guard", "Dash to the hero in combat with the [weak:lowest health].\n[on:All heroes within @rallywide m:] [n:+@rallystacks] [defup:defense stacks] and a [barrier:barrier] of [n:@rallybarrier%] of their health for [n:@rallytime s].\n[on:Then:] enemies [area m=@rallytauntwide:around her] fight only her for [n:@rallytaunt s]."), star = S("Falling Star", "Skill", "storm", "A spear of light falls on a place up to [range:@starfar m] away.\n[on:Within @starcore m:] [n:@starcoredamage damage].\n[on:Up to @starwide m:] [n:@stardamage damage].\n[on:Both:] [push:Push back] and [stun:stun] for [n:@starstun s].");
@@ -163,6 +164,15 @@ public class Kit
             S("Unwatched Blade", "Passive", "eye", "[n:+@unseenmore%] damage against an enemy that is fighting another hero."),
             S("Three Crossings", "Ultimate", "vanish", "Appear in the thickest group and cross it [n:@crosscuts] times.\n[on:Each time:] [n:@crossdamage damage] to enemies [area m=@crosswide:around its middle].\n[on:On the last cut:] [stun:stun] for [n:@crossstagger s].\n[safe:Invulnerable] until the end.") },
             Own = S("Gathering Tide", "Assassin passive", "power", "[n:@often%] chance of a [crit:critical hit].\n[on:On a hit that is not critical:] [n:+@edgegain%] critical damage for the next hits.\n[on:On a critical hit:] lose this bonus.") },
+        // Celestia (owner, 1 January 2027, Teams/confirmed/celestia-anselm-kits.md): the healer of the old kit, made better. Not offered before her body is accepted: Amounts.Celestia. Until then the fight borrows Tansy's body.
+        new() { job = Job.Priest, into = Job.Healer, role = Role.Support, about = "Keeps the whole team standing with holy light, and calls the fallen back.", hero = "Celestia", might = .55f, pace = 5, interval = 1.2f, impact = 9, mend = .01f, rest = Celeste.SanctuaryRest, charge = 50, second = Second.Sanctuary, art = Amounts.Celestia ? "celestia" : null, skills = new[] { Priest(0, "light"), Priest(1, "aura"), Priest(2, "guard"), Priest(3, "rebirth") }, Own = Priest(4, "heart") },
+        // Anselm, "The White Rampart" (owner, 1 January 2027, Teams/confirmed/celestia-anselm-kits.md): the third knight. Not offered before his body is accepted: Amounts.Anselm. Names and texts are Fight's drafts until the UI writer has written them.
+        new() { job = Job.Captain, strike = 1f, into = Job.Knight, life = Hero.CaptainLife, more = Hero.CaptainBlock, role = Role.Melee, about = "Stands before the team and takes the blows meant for others.", hero = "Anselm", art = Amounts.Anselm ? "anselm" : null, pace = 5, interval = 1.05f, rest = Hero.FireRest, charge = 55, second = Second.Banner, skills = new[] {
+            S("Rampart Thrust", "Attack", "power", "[on:On the last blow of his attack:] [n:+1] [defup:defense stack] on himself for [n:@rampartime s], up to [n:@rampartmost]."),
+            S("Draw the Fire", "Skill", "taunt", "Enemies [area m=@firewide:around him] fight only him for [n:@firetaunt s].\n[on:Himself:] a [barrier:barrier] of [n:@fireshell%] of his full health and [n:+@firestacks] [defup:defense stacks] for [n:@firetime s]."),
+            S("Company's Shield", "Passive", "guard", "[on:While he stands:] he takes [n:@captainshare%] of the damage every other hero would take, and all of what would hit Celestia.\n[on:When one ally is left beside him:] that ally takes no damage and he takes all of it, until he falls.\n[dim:He takes it after his own defense. It is no blow he can block.]"),
+            S("Spear in the Ground", "Ultimate", "wall", "He plants his spear. [on:All heroes:] [n:+@plantguard] [defup:defense stacks] and [n:+@plantmight] [atkup:attack stack] for [n:@planttime s], and a [barrier:barrier] of [n:@plantshell%] of his full health.\n[on:Golden soldiers answer:] 3 the first time, 5 the second, 10 with a captain the third.\n[on:Every use after:] the buff is stronger (up to [n:@plantguardmost] defense stacks, [n:@plantshellmost%] barrier) and up to [n:@plantrevive] fallen soldiers rise, the highest rank first.") },
+            Own = S("Unbowed", "Knight passive", "guard", "[on:As his health drops:] up to [n:-@knightmost%] damage taken.\n[dim:Full strength at @knightlow% health.]\n[on:On falling to @knightlow% health:] [cleanse:cleanse] himself.\n[dim:Once every @knightrest s.]") },
     };
 
     /// <summary>Evamor in the fight: one kit for each of the two sisters, and one for each true form.</summary>

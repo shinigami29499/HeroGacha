@@ -1,0 +1,46 @@
+using System;using System.Collections.Generic;using System.Linq;using UnityEngine;
+// captain [seeds] [first seed]: each rule of Anselm (HeroCaptain.cs), one after the other, in a real fight that is arranged for it.
+public static partial class Sim{
+ static void Captain_(string[] a){int seeds=a.Length>1?int.Parse(a[1]):3,first=a.Length>2?int.Parse(a[2]):1;wrongs_=0;Offer_(Job.Captain);Offer_(Job.Priest);
+  var k=Kit.Of(Job.Captain);
+  Rule_("class",k.Class==Job.Knight&&k.hero=="Anselm"&&k.health>300&&k.block>.4f&&k.Own!=null,$"{k.Class}, {k.health} health, {k.block*100:0}% block");
+  for(int s=first;s<first+seeds;s++){Console.WriteLine($"seed {s}");Team_(Job.Captain,Job.Warrior,Job.Priest,Job.Healer);Start(s,true);Ready();for(int i=0;i<60+(s%30+1)*17||i<3000&&(!Hero.Team[0].Alive||Fighter.All.Count(f=>f is Foe{Alive:true,Giant:false,Safe:false})<4);i++)World.Frame(1/60f);
+   var cap=Hero.Team.Find(h=>h.job==Job.Captain);var war=Hero.Team.Find(h=>h.job==Job.Warrior);var pri=Hero.Team.Find(h=>h.job==Job.Priest);var tan=Hero.Team.Find(h=>h.job==Job.Healer);
+   var foes=Fighter.All.OfType<Foe>().Where(f=>f.Alive&&!f.Giant).ToList();Hero.Auto=false;Foe.Tame=true;foreach(var f in foes)f.maxHealth=1e6f;
+   if(cap==null||war==null||pri==null||tan==null){Console.WriteLine("  a hero is missing, not judged");continue;}
+   void Nurse(){foreach(var h in Hero.Team)if(h.Alive){h.Leave(1);h.Unshell();}foreach(var f in foes)if(f.Alive)f.Leave(1);}
+   void Go(float t){for(int i=0;i<t*60;i++){Nurse();World.Frame(1/60f);}}
+   void Quiet(){foreach(var h in Hero.Team){h.Stand(30);}Go(.5f);}
+   var by=foes[0];var blow=new Fighter.Strike{damage=40,weight=1,great=true};
+   // loss of the one who is struck and of the captain, over six blows through the real path (no blocking: the shield is used up by Fend only)
+   (float own,float cap_) Lose(Hero who,int n){float w0=who.Health,c0=cap.Health;for(int i=0;i<n;i++){Nurse();who.Leave(1);cap.Leave(1);w0=who.Health;c0=cap.Health;Hero.Plain=true;who.Hurt(by,blow,who.Drawn);Hero.Plain=false;World.Frame(1/60f);}return(w0-who.Health,c0-cap.Health);}
+   Quiet();
+   float ow=0,oc=0;for(int i=0;i<12;i++){var (x,y)=Lose(war,1);ow+=x;oc+=y;}
+   float part=oc/Mathf.Max(.001f,ow+oc);
+   Rule_("he takes a part for another hero",oc>0&&part>.15f&&part<.5f,$"the warrior lost {ow:0}, he {oc:0}: {part*100:0}% of it");
+   float pw=0,pc=0;for(int i=0;i<12;i++){var (x,y)=Lose(pri,1);pw+=x;pc+=y;}
+   Rule_("he takes all that would hit Celestia",pc>0&&pw<.5f,$"Celestia lost {pw:0}, he {pc:0}");
+   Fighter.Landed=null;Foe.Tame=false;Hero.Held=null;}
+  // the last ally: a fight of three, the healer is brought down
+  Team_(Job.Captain,Job.Warrior,Job.Healer);Start(first,true);Ready();for(int i=0;i<400;i++)World.Frame(1/60f);{var cap=Hero.Team.Find(h=>h.job==Job.Captain);var war=Hero.Team.Find(h=>h.job==Job.Warrior);var tan=Hero.Team.Find(h=>h.job==Job.Healer);Hero.Auto=false;Foe.Tame=true;var foes=Fighter.All.OfType<Foe>().Where(f=>f.Alive&&!f.Giant).ToList();foreach(var f in foes)f.maxHealth=1e6f;var by=foes[0];
+   void Nurse(){foreach(var h in Hero.Team)if(h.Alive){h.Leave(1);}foreach(var f in foes)if(f.Alive)f.Leave(1);}
+   Fighter.Strike big=new Fighter.Strike{damage=1e6f,weight=1,great=true};for(int i=0;i<10&&tan.Alive;i++){Hero.Plain=true;tan.Hurt(by,big,tan.Drawn);Hero.Plain=false;for(int j=0;j<100;j++){foreach(var f in foes)if(f.Alive)f.Leave(1);World.Frame(1/60f);}}
+   if(tan.Alive||!war.Alive||!cap.Alive)Console.WriteLine("  the healer could not be brought down, last ally not judged");
+   else{cap.Leave(1);war.Leave(1);float w0=war.Health,c0=cap.Health;for(int i=0;i<12;i++){cap.Leave(1);war.Leave(1);w0=war.Health;c0=cap.Health;Hero.Plain=true;war.Hurt(by,new Fighter.Strike{damage=40,weight=1,great=true},war.Drawn);Hero.Plain=false;World.Frame(1/60f);if(war.Health<w0-.01f)break;}
+    float lw=w0-war.Health,lc=c0-cap.Health;Rule_("the last ally takes nothing, he takes it all",lw<.01f&&lc>0,$"the warrior lost {lw:0}, he {lc:0}");
+    for(int i=0;i<8&&cap.Alive;i++){Hero.Plain=true;cap.Hurt(by,big,cap.Drawn);Hero.Plain=false;for(int j=0;j<100;j++){foreach(var f in foes)if(f.Alive)f.Leave(1);World.Frame(1/60f);}}for(int j=0;j<10;j++){foreach(var f in foes)if(f.Alive)f.Leave(1);World.Frame(1/60f);}
+    if(cap.Alive)Console.WriteLine("  he could not be brought down, not judged");else{float got=0;for(int i=0;i<8&&got<=0;i++){war.Leave(1);for(int j=0;j<30;j++)World.Frame(1/60f);war.Leave(1);w0=war.Health;Hero.Plain=true;war.Hurt(by,new Fighter.Strike{damage=40,weight=1,great=true},war.Drawn);Hero.Plain=false;got=w0-war.Health;}Rule_("when he has fallen the ally is hurt again",got>0,$"the warrior lost {got:0}");}}
+  }
+  // the ultimate and the company: a fresh fight, the numbers alone
+  Team_(Job.Captain,Job.Warrior,Job.Healer);Start(first,true);Ready();var c2=Hero.Team.Find(h=>h.job==Job.Captain);Hero.Auto=false;Foe.Tame=true;
+  for(int u=1;u<=5;u++){if(u==4)Console.WriteLine($"  company before the fourth use: {c2.Company.Count} soldiers, {c2.Company.Count(x=>!x.alive)} down");int p0=Hero.CapPlanted;c2.Fill();c2.Ask();int after=0;for(int i=0;i<900&&after<100;i++){if(Hero.CapPlanted>p0)after++;foreach(var h in Hero.Team)if(h.Alive)h.Leave(1);foreach(var f in Fighter.All)if(f is Foe{Alive:true})f.Leave(1);World.Frame(1/60f);}
+   if(u==3)Rule_("company after the third use",c2.Company.Count==10&&c2.Company.Count(x=>x.rank==Hero.Rank_.Captain)==1&&c2.Company.Count(x=>x.rank==Hero.Rank_.Mage)>0,$"{c2.Company.Count} soldiers, {c2.Company.Count(x=>x.rank==Hero.Rank_.Captain)} captain");
+   if(u==1)Rule_("company after the first use",c2.Company.Count==3&&c2.Company.All(x=>x.rank is Hero.Rank_.Sword or Hero.Rank_.Spear),$"{c2.Company.Count} soldiers, spears planted {Hero.CapPlanted}, power {c2.Power:0.0}");
+   if(u==2)Rule_("company after the second use",c2.Company.Count==5&&c2.Company.Any(x=>x.rank==Hero.Rank_.Mage),$"{c2.Company.Count} soldiers, spears planted {Hero.CapPlanted}, power {c2.Power:0.0}");
+   if(u==3){c2.Fall_(0);c2.Fall_(8);c2.Fall_(9);c2.Fall_(4);}
+   if(u==4){bool rose=c2.Company.Count(x=>!x.alive)==1&&c2.Company[4].alive&&!c2.Company[0].alive;Rule_("the fourth use raises three, highest rank first",rose||false,$"{c2.Company.Count(x=>!x.alive)} still down; captain up {c2.Company[9].alive}, mage up {c2.Company[8].alive}, sword 0 up {c2.Company[0].alive}");}}
+  var b3=Hero.Plant_(3);var b6=Hero.Plant_(6);Rule_("the buff grows after the third use",b6.guard>b3.guard&&b6.shell>b3.shell&&Hero.Plant_(99).guard==Hero.PlantGuardMost&&Hero.Plant_(99).shell<=Hero.PlantShellMost+.001f,$"use 3: {b3.guard} stacks, {b3.shell*100:0}%; use 6: {b6.guard} stacks, {b6.shell*100:0}%");
+  // no counter after a block
+  Team_(Job.Captain,Job.Warrior,Job.Healer);Start(first,true);Ready();for(int i=0;i<400;i++)World.Frame(1/60f);var c3=Hero.Team.Find(h=>h.job==Job.Captain);Hero.Auto=false;Foe.Tame=true;var foe3=Fighter.All.OfType<Foe>().First(f=>f.Alive&&!f.Giant);int q0=Hero.Answered;for(int i=0;i<6;i++){c3.Fend(foe3,true,false);for(int j=0;j<90;j++)World.Frame(1/60f);}
+  Rule_("no counter after a block",Hero.Answered==q0,$"{Hero.Answered-q0} counters in six blocks");
+  Console.WriteLine(wrongs_==0?"captain: everything ok":$"captain: {wrongs_} WRONG");}}

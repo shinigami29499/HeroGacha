@@ -125,7 +125,7 @@ public static class Cues
         return hero.job switch
         {
             Job.Warrior => s.pose is "linkick" or "linlow" or "linside" or "linknee" ? Cue.LinKick : Cue.LinPunch,
-            Job.Healer => Cue.CelestiaHit,
+            Job.Healer or Job.Priest => Cue.CelestiaHit,
             Job.Assassin => s.great ? Cue.LielleFall : s.single ? Cue.LiellePierce : Cue.LielleBlade,
             Job.Knight => s.name == "sever" ? null : s.basic && s.far == Hero.DrawnFar ? Cue.SevCut : Cue.SevBlade,
             Job.Frost => s.name is "ice shards" or "frost ring" ? null : Cue.IsvAxe,
@@ -188,7 +188,7 @@ public static class Cues
     /// <summary>What a change of form sounds like. The angel's own begins with a leap, which has its sound.</summary>
     public static Cue? Forms(Form old, Form now) => now == Form.Wolf ? Cue.WolfForm : now == Form.Sister && old > Form.Sister ? old == Form.Wolf ? Cue.WolfSmoke : Cue.AngelSwap : null;
     /// <summary>What a hero's ultimate begins with. Amarante's and Isveig's begin with a move of their own (Moves).</summary>
-    public static Cue? Ultimate(Job job) => job switch { Job.Warrior => Cue.LinLeap, Job.Healer => Cue.CelestiaCall, Job.Assassin => Cue.LielleGone, Job.Mage => Cue.NashNight, _ => null };
+    public static Cue? Ultimate(Job job) => job switch { Job.Warrior => Cue.LinLeap, Job.Healer or Job.Priest => Cue.CelestiaCall, Job.Assassin => Cue.LielleGone, Job.Mage => Cue.NashNight, _ => null };
 
     /// <summary>The loudest point that may leave the game, 0..1: 1 dB below the top.</summary>
     public const float Limit = .89f;
