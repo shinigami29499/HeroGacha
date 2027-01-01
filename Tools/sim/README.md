@@ -45,4 +45,6 @@ The real code of `Assets/Game` with a small stand-in for Unity (`Unity.cs`, `Gam
 
 `bash Tools/compile.sh` compiles the game code against Unity's own dlls without opening Unity.
 - `Tools/comments.py` finds code that a comment in the middle of a line has switched off. Run it before every commit of game code.
-- `SWORD=long` before `katana` or `draw`: the long sword of Amarante (1.154 m from fist to point, no scabbard). Without it the simulator always uses the short katana of Amarante with her scabbard, whatever model file is given.
+- `SWORD=long` before `katana`, `keys` or `draw`: the long sword of Amarante (1.154 m from fist to point, a grip that goes on 46 cm behind the fist, no scabbard). This is the sword she has in the game. Without it the simulator uses the short katana with a scabbard that she no longer has, whatever model file is given; her poses are made for the long one.
+- `SWORD=long bash Tools/sim/run.sh katana <full path of amarante.bin> ["button,button"] [loud]`: her sword in everything she does, both ways: in her body, in the floor, the long grip in her body, a leap from one picture to the next, a blade that rests elsewhere than the pose asks. `CRIT=1` before it makes every blow a critical one.
+- `SWORD=long bash Tools/sim/run.sh keys <full path of amarante.bin> <folder> ["Right_,Drawn"] [numbers]`: every key pose of `AmaranteMoves.cs` by itself, both ways, from the game camera, the side and the front, with the same measurements. `python Tools/sim/sheet.py <folder>/keys-right.raw <picture.png> 6` makes the sheet.
