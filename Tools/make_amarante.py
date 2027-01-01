@@ -100,6 +100,7 @@ HANDFROM = _ax(.455); GLOVE = _ax(.590)          # black gloves without finger e
 def fingertip(c): return abs(c.y) > 9
 cut(kept); fight_build(); both(); smaller_head(); round_chin(); soft_profile(.0034, .0018)
 
+LEVEL = .30
 def hair_light():
     """The hair takes the light of the head as a whole (one_light() in amarante_parts.py): one band runs round it, not two stripes on every strand. The normals go into the FBX and the game takes them from there."""
     for low, one in ((False, body), (True, simple)):
@@ -108,23 +109,26 @@ def hair_light():
             way = ways.get(l.vertex_index - first)
             if not way: continue
             p, n = me.vertices[l.vertex_index].co, out[l.index]; d = Vector((p.x - mid.x, p.y - mid.y, (p.z - mid.z) * .68)).normalized()
-            if way == "head": n = n.lerp(d, .88).normalized() if n.dot(d) > -.2 else n
-            elif way == "petal": n = Vector((-.55, -.60, .40)).normalized()
-            elif n.z > .42: flat = Vector((n.x, n.y, 0)); flat = flat.normalized() if flat.length > .08 else Vector((d.x, d.y, 0)).normalized(); n = flat * .9075 + Vector((0, 0, .42))
+            if isinstance(way, tuple): out[l.index] = Vector(way); continue          # the stockings
+            if way == "head": d = Vector((d.x * (1.1 + 3.4 * step(.55, .95, d.z / .68)), d.y - .12, d.z)).normalized(); n = d if n.dot(d) > -.3 else n
+            # Nothing of the hair looks up by more than LEVEL: where a normal rises to about .4 the game draws its own straight band, and what looks up takes the light of the sun from behind, which lay on the crown as a light brown cap. So the whole crown looks to the side it lies on, and its light is painted.
+            if n.z > LEVEL: flat = Vector((n.x, n.y, 0)); flat = flat.normalized() if flat.length > .08 else Vector((d.x, d.y, 0)).normalized(); n = flat * math.sqrt(1 - LEVEL ** 2) + Vector((0, 0, LEVEL))
             out[l.index] = n
-        for p in me.polygons:                            # the game draws its own straight band where a normal rises to .55; ours is painted, broken as on the sheet, so no face of the head crosses that height
-            if ways.get(p.vertices[0] - first) != "head": continue
-            high = sum(out[l].z for l in p.loop_indices) / p.loop_total > .55
-            for l in p.loop_indices:
-                n = out[l]; z = max(n.z, .630) if high else min(n.z, .470)
-                if z != n.z: k = math.sqrt((1 - z * z) / max(1e-6, n.x * n.x + n.y * n.y)); out[l] = Vector((n.x * k, n.y * k, z))
         me.normals_split_custom_set(out)
 def last_size():
     """The head in the size of the sheet, after every change of the face, which all count on HEADSIZE."""
     global chin_back
     old, chin_back = chin_back, lambda: None; smaller_head(SMALLER, ahead=(0, AHEAD, 0)); chin_back = old
+def calm_mouth(much=.20):
+    """The angry mouth, which she shows all through a fight, keeps only a little of its bend: the corners hung down, and on the sheet she is calm."""
+    keys = face.data.shape_keys.key_blocks; base = keys[0].data
+    for k in keys:
+        if k.name.endswith(("MTH_Angry", "MTH_I")):          # the clenched one only a little less
+            share = much if k.name.endswith("Angry") else .65
+            for q, p in zip(k.data, base): q.co = p.co + (q.co - p.co) * share
+            print("MOUTH calmer in", k.name)
 JAW_LINE = (JAW_LINE[0], (.0105, .0172, .0256, .0436, .0590, .0685, .0758, .0838, .0890, .0950, .0970))
-LAST = lambda: (card_face(open_=.64, wide=.93, iris_=.92, brow=.0010, thick=.80, tilt=.16, stern=.16, near=.0030), ears_back(), close_needles(), last_size(), hair_light())          # calm, stern eyes under straight thin brows, a small straight mouth, as on the sheet
+LAST = lambda: (card_face(open_=.61, wide=.92, iris_=.89, brow=.0010, thick=.80, tilt=.16, stern=.16, near=.0030), calm_mouth(), ears_back(), close_needles(), last_size(), hair_light())          # calm, stern eyes under straight thin brows, a small straight mouth, as on the sheet
 save(lambda g: np.clip(np.where(g < .5, np.array([.62, .07, .11]) * (.35 + .65 * g / .5), np.array([.62, .07, .11]) + (g - .5) / .5 * np.array([.36, .42, .40])), 0, 1))          # red; Tools/paint_eyes.py Assets/Amarante amarante paints her own
 own_face()
 show()

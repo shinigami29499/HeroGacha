@@ -4,7 +4,7 @@ Everything is read in pixels of the sheet (1344 x 756). One pixel is PX metres; 
 SHADED = dict(skin=("fbe3d6", "e0ab9f", "ffefe6"), hair=("56403f", "2f2126", "7d625d"), mid=("4c3838", "291d22", "6e5551"), deep=("3b2b2e", "20161b", "55413f"),
               white=("e6e2e8", "a9a2b8", "f6f3f5"), fur=("e9e5ea", "b0a7bd", "faf8f9"), red=("b5292d", "6c1524", "d5504a"), cord=("a01e27", "55101c", "cc4643"),
               lining=("7c3340", "4a1c2c", "99505a"), gold=("c29a62", "73532f", "f3dcae"), bronze=("85613c", "4b3423", "b8925f"), leather=("49322f", "281b1c", "745650"),
-              lace=("483a37", "1f1617", "7a655e"), stocking=("5a4b47", "352a29", "7d6a62"), black=("2e2a31", "17151b", "5d5864"), blade=("30323c", "181920", "757b8c"))
+              lace=("483a37", "1f1617", "7a655e"), stocking=("6c5b55", "4e403b", "86746a"), black=("2e2a31", "17151b", "5d5864"), blade=("30323c", "181920", "757b8c"))
 TIPS, LENGTH, deg = {}, {}, math.radians
 COLOURS = {n: c[0] for n, c in SHADED.items()}; NAMES = list(COLOURS); SPOT = {}
 rgb = lambda c: np.array([int(c[k:k + 2], 16) / 255 for k in (0, 2, 4)])
@@ -106,7 +106,7 @@ def cuff(a, v, off=0):
     """The turned-up cuff; v = 0: its upper edge with a notch on the outside, 1: at the hand."""
     notch = .017 * max(0, 1 - abs(turned(a - .12)) / .34) ** 1.2; l = .292 + notch + (.376 - .292 - notch) * v; return round_arm(CUFF, l, a, off)
 # the shoulder plate: a dome from a raised point beside the neck down to the arm. u: front edge (-1) to rear edge (1), v: from the point to the lower edge
-PTOP = [(.106, 1.268), (.122, 1.265), (.143, 1.252), (.167, 1.228), (.189, 1.196), (.207, 1.161), (.227, 1.134)]; PW = (.046, .050, .055, .0575, .0570, .0525, .0470); PD = (.066, .068, .070, .070, .066, .058, .046)          # its upper edge is an arch over the shoulder, highest beside the neck
+PTOP = [(.1205, 1.2980), (.1275, 1.2740), (.1430, 1.2580), (.1690, 1.2400), (.1930, 1.2050), (.2090, 1.1640), (.2270, 1.1340)]; PW = (.0020, .0340, .0510, .0580, .0580, .0535, .0470); PD = (.0020, .0400, .0640, .0700, .0670, .0580, .0460)          # it begins in a raised point beside the neck, as on the front view, and widens in an arch over the shoulder
 def plate(u, v, off=0):
     t = np.linspace(0, 1, 7); q = lambda w, vals: curve(w, list(t), list(vals)); v0 = v + .06 * (1 - abs(u)) * step(.55, 1, v) - .15 * abs(u) ** 1.5 * step(.45, 1, v); at = lambda w: np.array((q(w, [p[0] for p in PTOP]), q(w, [p[1] for p in PTOP])))
     off = off + .0050 + .0070 * step(.80, 1, v)          # it stands off the sleeve, the lower edge flares
@@ -118,7 +118,7 @@ SHAFT = [(588, 28.0, 19.0, -10.5, 31.5), (600, 27.8, 17.9, -9.5, 30), (615, 27.4
 SHAFT = SHAFT[::-1]; _shaft = [even([Zy(r[0]) for r in SHAFT], [r[k] * PX for r in SHAFT]) for k in (1, 2, 3, 4)]
 def boot_top(a): a = turned(a); return Zy(590) - .040 * max(0, 1 - abs(a) / .36) ** 1.1          # the notch in front
 def shaft(s, z, a, off=0): x, r, f, b = (q(z) for q in _shaft); n, c = math.sin(a), math.cos(a); return L(s * (x + n * (r + off)), (f + b) / 2 - c * ((b - f) / 2 + off), z)
-FOOT = [(.0720, .0170, .0620, .0900), (.0660, .0245, .0580, .1080), (.0500, .0290, .0540, .1260), (.0300, .0300, .0500, .1330), (.0100, .0300, .0420, .1290), (-.0100, .0305, .0310, .1130), (-.0300, .0330, .0190, .0910), (-.0480, .0362, .0110, .0720), (-.0660, .0375, .0085, .0580), (-.0840, .0305, .0085, .0440), (-.1000, .0190, .0090, .0345), (-.1130, .0088, .0100, .0250), (-.1215, .0045, .0120, .0200)]
+FOOT = [(.0720, .0170, .0620, .0900), (.0660, .0245, .0580, .1080), (.0500, .0290, .0540, .1260), (.0300, .0300, .0500, .1330), (.0100, .0300, .0420, .1290), (-.0100, .0305, .0310, .1130), (-.0300, .0330, .0190, .0910), (-.0480, .0362, .0110, .0720), (-.0660, .0375, .0085, .0580), (-.0840, .0325, .0080, .0465), (-.1000, .0225, .0078, .0385), (-.1130, .0125, .0080, .0295), (-.1215, .0050, .0088, .0200)]
 YF = [-q[0] for q in FOOT]
 def foot(s, d, a, off=0):
     r, z0, z1 = (float(np.interp(-d, YF, [q[k] for q in FOOT])) for k in (1, 2, 3)); c, h = (z0 + z1) / 2, (z1 - z0) / 2; m_ = lambda v: math.copysign(abs(v) ** .84, v)
@@ -129,16 +129,16 @@ h_ = lambda cx, cy: ((cx - 388) * .000398, 1.5275 - (cy - 183) * .000398)
 # the fringe in locks of their own: one edge, the other edge, how far it lies out. Read on the front view five times enlarged: the middle lock to the bridge of the nose, two beside it at her right, one at her left, the swept lock over her left temple to the outer corner of the eye, and the smooth side lock before her right ear with its second point
 c_ = lambda cx, cy: ((cx / 12 - 44.5) * PX, (653 - cy / 12) * PX)
 def lock_(name, e0, e1, off): return (name, [c_(*q) for q in e0], [c_(*q) for q in e1], off)
-PIECES = [lock_("Hair_lock_front0", [(455, 205), (396, 360), (384, 490), (400, 610), (446, 698), (502, 758)], [(590, 205), (655, 360), (662, 490), (640, 600), (582, 698), (512, 758)], .0036),
-          lock_("Hair_lock_front1", [(420, 225), (262, 370), (236, 490), (246, 590), (270, 650), (303, 708)], [(480, 210), (404, 360), (388, 480), (362, 580), (334, 645), (309, 708)], .0022),
-          lock_("Hair_lock_front2", [(390, 240), (200, 400), (168, 520), (170, 610), (188, 675), (217, 728)], [(440, 225), (284, 390), (256, 510), (246, 600), (238, 665), (223, 728)], .0014),
-          lock_("Hair_lock_front3", [(560, 205), (590, 360), (600, 490), (604, 590), (598, 660), (584, 728)], [(625, 200), (694, 360), (700, 480), (686, 585), (650, 660), (590, 728)], .0024),
-          lock_("Hair_lock_front4", [(590, 190), (676, 345), (720, 460), (782, 556), (842, 628), (902, 716)], [(680, 170), (850, 330), (950, 470), (985, 590), (974, 665), (910, 716)], .0014),
-          lock_("Hair_lock_front5", [(400, 245), (120, 440), (60, 620), (66, 790), (130, 910), (290, 985)], [(460, 225), (230, 420), (214, 600), (206, 770), (222, 890), (298, 985)], .0008),
+PIECES = [lock_("Hair_lock_front0", [(455, 205), (396, 360), (384, 490), (400, 600), (446, 680), (502, 730)], [(590, 205), (655, 360), (662, 490), (640, 590), (582, 680), (512, 730)], .0036),
+          lock_("Hair_lock_front1", [(420, 225), (262, 370), (236, 490), (246, 584), (270, 640), (303, 690)], [(480, 210), (404, 360), (388, 480), (362, 575), (334, 635), (309, 690)], .0022),
+          lock_("Hair_lock_front2", [(390, 240), (200, 400), (168, 520), (170, 602), (188, 660), (217, 706)], [(440, 225), (284, 390), (256, 510), (246, 592), (238, 650), (223, 706)], .0014),
+          lock_("Hair_lock_front3", [(560, 205), (590, 360), (600, 490), (604, 582), (598, 645), (584, 704)], [(625, 200), (694, 360), (700, 480), (686, 578), (650, 645), (590, 704)], .0024),
+          lock_("Hair_lock_front4", [(590, 190), (690, 318), (752, 420), (820, 515), (874, 598), (908, 706)], [(680, 170), (850, 330), (950, 470), (985, 590), (974, 665), (910, 716)], .0014),
+          lock_("Hair_lock_front5", [(400, 245), (120, 440), (60, 620), (66, 790), (130, 910), (290, 985)], [(460, 225), (230, 420), (214, 600), (188, 770), (206, 890), (290, 985)], .0008),
           lock_("Hair_lock_front6", [(380, 255), (70, 460), (20, 660), (24, 820), (76, 920), (206, 1010)], [(440, 235), (190, 440), (160, 620), (150, 790), (160, 890), (214, 1010)], .0000)]
 def smooth_way(q, n): return flow([(x, 0, z) for x, z in q], n)
 def piece_grid(i, n, m):
-    k_ = i; _, e0, e1, off = PIECES[i]; q0, q1 = smooth_way(e0, n), smooth_way(e1, n); out_ = lambda i, t: (.0016 + off + .0020 * math.sin(math.pi * t) + .0360) * step(0, .22, i / (n - 1)) - .0360 - (.0060 if k_ < 4 else .0025 if k_ == 4 else -.0010) * step(.62, 1, i / (n - 1))
+    k_ = i; _, e0, e1, off = PIECES[i]; q0, q1 = smooth_way(e0, n), smooth_way(e1, n); out_ = lambda i, t: (.0016 + off + .0020 * math.sin(math.pi * t) + .0360) * step(0, .22, i / (n - 1)) - .0360 - (.0060 if k_ < 4 else .0038 if k_ == 4 else -.0010) * step(.62, 1, i / (n - 1))
     return [[fringe(float(a[0] + (b[0] - a[0]) * t), float(a[2] + (b[2] - a[2]) * t), out_(i, t)) for t in np.linspace(0, 1, m)] for i, (a, b) in enumerate(zip(q0, q1))]
 def on_crown(x, y, off=0): q = (x / CSIZE[0]) ** 2 + ((y - CROWN[1]) / (CSIZE[1] if y < CROWN[1] else CSIZE[2])) ** 2; return (x, y, float(CROWN[2] + CSIZE[3] * math.sqrt(max(0, 1 - q)) + off))
 CHAINS_ = {f"Hair_mane{i}": [mane(u, z) for z in MPZ] for i, u in enumerate(MU)}
