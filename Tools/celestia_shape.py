@@ -141,12 +141,12 @@ SWEEP_HIGH = [(.0018, -.0680, 1.5080), (.0150, -.0740, 1.5010), (.0340, -.0730, 
 # the second lock lies over its upper edge: from under the wreath over the upper ear, its soft end further back
 OVER_LOW = [(.0300, -.0780, 1.4890), (.0470, -.0720, 1.4670), (.0640, -.0580, 1.4400), (.0785, -.0410, 1.4150), (.0885, -.0210, 1.3960), (.0965, .0000, 1.3810), (.1020, .0220, 1.3700), (.1060, .0430, 1.3660), (.1085, .0640, 1.3690)]
 OVER_HIGH = [(.0330, -.0560, 1.5050), (.0530, -.0490, 1.4880), (.0710, -.0350, 1.4620), (.0840, -.0190, 1.4360), (.0925, -.0020, 1.4130), (.0985, .0140, 1.3970), (.1030, .0310, 1.3850), (.1065, .0480, 1.3760), (.1085, .0660, 1.3710)]
-def swoop(s, n, m, low=SWEEP_LOW, high=SWEEP_HIGH, lift=.045):
+def swoop(s, n, m, low=SWEEP_LOW, high=SWEEP_HIGH, lift=.045, tuck=0, bump=()):
     """Rows from the parting to the end, each from its lower to its upper edge."""
     f, b = flow(low, n), flow(high, n); out = []
     for i in range(n):
         (a0, k0, z0), (a1, k1, z1) = round_head(f[i]), round_head(b[i]); row = []; u = i / (n - 1)
-        for t in np.linspace(0, 1, m): k = k0 + (k1 - k0) * t + (lift + .050 * math.sin(math.pi * t) * (1 - .5 * u)) * step(0, .12, u) - .050 * step(.08, 0, u) - .035 * step(.80, 1, u); q = off_head(a0 + (a1 - a0) * t, k, z0 + (z1 - z0) * t); row.append((s * q[0], q[1], q[2]))
+        for t in np.linspace(0, 1, m): k = k0 + (k1 - k0) * t + (lift * (1 - tuck * t * t) + .050 * math.sin(math.pi * t) * (1 - .5 * u)) * step(0, .12, u) + sum(h * math.exp(-((u - u0) / su) ** 2 - ((t - t0) / st) ** 2) for h, u0, t0, su, st in bump) - .050 * step(.08, 0, u) - .035 * step(.80, 1, u); q = off_head(a0 + (a1 - a0) * t, k, z0 + (z1 - z0) * t); row.append((s * q[0], q[1], q[2]))
         out.append(row)
     return out
 # Longer locks. name, pieces, way (places at her left), half width, colour, how round it is. Read on the sheet: the curl before her right shoulder is the longest, the one at her left is shorter.

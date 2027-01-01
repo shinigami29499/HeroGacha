@@ -411,7 +411,7 @@ for s, k in ((1, "L"), (-1, "R")):
     n, m_ = (15, 6) if LOW else (26, 9); name = f"Hair_lock_temple{k}"; f_ = follow(name, [H(*q) for q in CHAINS_[name]])
     def tie_lock(p, f_=f_): q = SH_ + (Vector(p) - JH) * BIG; own = step(-.066, .006, q.y - NEARER); return best4({b: x * own for b, x in f_(p).items()} | {"J_Bip_C_Head": 1 - own})
     tie_lock.region = None
-    for way in ({}, dict(low=OVER_LOW, high=OVER_HIGH, lift=.082)): g = swoop(s, n, m_, **way); WHOLE = True; flat_piece(name, [[(p, spot_in("swoop", b / (m_ - 1), 1 - a / (n - 1))) for b, p in enumerate(r)] for a, r in enumerate(g)], s < 0, .0034, tie=tie_lock); WHOLE = False
+    for way in (dict(bump=((.07, .33, .85, .12, .25),)), dict(low=OVER_LOW, high=OVER_HIGH, lift=.082, tuck=.65, bump=((.07, .24, 0, .12, .25),))): g = swoop(s, n, m_, **way); WHOLE = True; flat_piece(name, [[(p, spot_in("swoop", b / (m_ - 1), 1 - a / (n - 1))) for b, p in enumerate(r)] for a, r in enumerate(g)], s < 0, .0034, tie=tie_lock); WHOLE = False
 # loose locks before and beside her shoulders, each on its own bones
 for name, _, points, wide, colour, flat_ in LOOSE:
     thin = wide < .008; pts = [H(*q) for q in CHAINS_[name]]; tie = there(follow(name, pts), None); lock(points, wide, colour, flat_, tie, n=(20 if thin else 22) if LOW else 32, streak=.36, shine=.30, lie="side", centre="axis", shape=(lambda u: min(1, .4 + 2 * u) * (1 - max(0, (u - .55) / .45) ** 1.6)) if thin else (lambda u: min(1, .55 + 1.6 * u) * (1 - max(0, (u - .58) / .42) ** 1.35)))
@@ -459,12 +459,12 @@ def leaf(s, d, side_, long_, wide, lift):
         h = wide * (math.sin(math.pi * min(1, .10 + .62 * t ** .8)) ** .9 if t < .45 else max(0, 1 - ((t - .45) / .55) ** 1.6)) + .0003; c = root + way * long_ * t + out * (.0030 * math.sin(math.pi * t) - .0026 * t); g.append([H(*q) for q in (c - a * h - out * h * .22, c - a * h * .5 + out * h * .05, c + out * .0012, c + a * h * .5 + out * h * .05, c + a * h - out * h * .22)])
     first = len(V); up_ = (a.z > 0) == (side_ > 0); surface(g, "gold", CROWNW, lambda i, j: .66 + .32 * ((j > .5) == up_) * (j != .5) - .34 * g_(j, .5, .10) - .44 * step(.25, 0, i) - .08 * ((j < .5) == up_), thick=.0036 / BIG); sunk(first, tuple(out))
 FINE = "GOLD_CLOTH"
-LEAVES = 13
+LEAVES = 15
 for s in (1, -1):
-    ds = np.linspace(36, 176, 34 if LOW else 60); first = len(V); WHOLE = True; tube([H(*wreath(s * d, .0080)) for d in ds], lambda t: .0042 / BIG, "gold", CROWNW, sides=6); WHOLE = False
+    ds = np.linspace(28, 176, 36 if LOW else 63); first = len(V); WHOLE = True; tube([H(*wreath(s * d, .0080)) for d in ds], lambda t: .0042 / BIG, "gold", CROWNW, sides=6); WHOLE = False
     for i in range(first, len(V)): SMOOTHED[i] = tuple(out_head(0, SH_ + (Vector(V[i]) - JH) * BIG - Vector((0, NEARER, 0))))
     for i in range(LEAVES):
-        d = 46 + (173 - 46) * (i / (LEAVES - 1)); leaf(s, d, 1, .0375, .0076, .0006); leaf(s, d + 4.0, -1, .0400, .0086, .0022)
+        d = 32 + (173 - 32) * (i / (LEAVES - 1)); leaf(s, d, 1, .0375, .0076, .0006); leaf(s, d + 4.0, -1, .0400, .0086, .0022)
 # the pointed tiara in front of it with its stone, and the clasp behind
 TTOP = ((0, 76), (1.7, 81.5), (3.0, 83.2), (6.6, 82.6), (5.6, 87.5), (9.0, 90.2), (12, 86), (14.2, 91.5), (16.5, 93.5), (18.5, 97)); TLOW = ((0, 103.5), (8, 102), (14, 101.5), (18.5, 102.5))
 def tiara_xyz(x, z, off=0): return (x, -.0745 + (z - 1.500) * .24 + 4.2 * x * x - off, z)
