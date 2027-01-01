@@ -175,3 +175,9 @@
 - **Known:** the three small faces at the foot of each card are the same picture; Solenne's skill pictures, her skill names and the accent of her page are still Nashira's violet night.
 - **Not checked:** the shape of a phone.
 - **For the Story lead, when the new Suyin ships:** her story page says "A straight sword"; on the owner's new sheet and card the sword is slightly curved, like a katana. The writer decides.
+
+## Suyin, builds h and i in Unity (1 January 2027, evening)
+
+- **Build h** (`28c22976`, film `suyin-h/`): the hat tipped forward over her face in Unity, backward in the simulator. Cause: `Dangle.cs` turned it about the head bone's own axes, which are body axes only in the simulator. Now about the line through her eye bones. **Trap for every new piece of code: never use a bone's local axes as body axes without going through the rest pose.**
+- **With the fix and the pose worker's first state** (`117a7dc0`, film `suyin-i/`, sheets `t3.jpg` to `t5.jpg`): hat back, face turned to the camera at rest, own low run, blows clear, 0 WRONG in the film check. White stays white in the shade.
+- **Still refused:** from the game camera the fringe covers her eyes; mouth and jaw too hard; the two braided cords sink into the front panel; the crown looks cut flat under the hat; the hand at the brim is a closed fist. Third round is with her builder (`claude/model-152-suyin`), hand, hits and falls with the pose worker (`claude/model-152-suyin-poses`, `e8fd10ce` already holds finished blows and is not joined yet).
