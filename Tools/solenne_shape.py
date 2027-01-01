@@ -195,7 +195,7 @@ def back_way(u0, way, lift, deep):
     """The points of one strand: hidden under the smooth sheet of the long hair, coming out of it where the waves begin, then the way read on the sheet. deep: how far behind her it is before the curl and at its tip. And where each point lies across the hair (u), for its bones."""
     w = [((645 - x) * .000375, 1.2668 - z * .000375) for x, z in way]; across = lambda x, z: math.asin(max(-.97, min(.97, x / _mw(z)))) * 2 / math.pi; u1 = across(*w[0]); pts, us = [], []; under = lambda z: lift - (.017 + lift) * step(1.120, 1.190, z)
     for z in (1.275, 1.225):
-        if z < w[0][1] + .030: break
+        if z < w[0][1] + .030 or abs(u0) > .75: break
         u = u0 + (u1 - u0) * step(1.36, w[0][1], z); pts.append(mane(u, z, under(z))); us.append(u)
     for i, (x, z) in enumerate(w):
         u = across(x, z); t = i / (len(w) - 1); y = mane(u, z, under(z))[1]; a, b = step(.30, .68, t), step(.66, 1, t); pts.append((x, (y * (1 - a) + deep[0] * a) * (1 - b) + deep[1] * b, z)); us.append(u)
