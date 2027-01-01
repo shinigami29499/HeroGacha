@@ -51,7 +51,7 @@ public partial class Hero : Ranked
     static readonly Strike[]
         Axes1 = Axe(("hit9", .90f), ("hit2", .90f), ("hit8", .90f)),          // right axe, left axe, both down
         Axes2 = Axe(("hit2", .90f), ("hit9", .90f), ("hit6", 2.2f));          // left axe, right axe, one axe round on its chain
-    // Severine (HeroBlade.cs), with the same beats; the class makes them slower and weaker (Kit.blow). In the last blow of attack 2 she thrusts.
+    // Amarante (HeroBlade.cs), with the same beats; the class makes them slower and weaker (Kit.blow). In the last blow of attack 2 she thrusts.
     static readonly Strike[]
         Cuts1 = Axe(("hit9", 1.1f), ("hit2", 1.1f), ("hit8", 1.1f)),
         Cuts2 = Axe(("hit2", 1.1f), ("hit9", 1.1f), ("hit1", 1.6f));

@@ -42,7 +42,7 @@ public partial class Hero
     void Falls() { guard = -1; if (job != Job.Warrior) return; bool broke = Barrier <= 0; if (broke) due = Safe = true; DomeEnded?.Invoke(this, BarrierSpent, broke); }
 
     /// <summary>Under her dome Lin goes down from standing into a crouch block and holds it, breathing slowly (owner, 28 December 2026). The others stand in the common pose.</summary>
-    protected override Pose Shelter => Armed ? Guards_ : Hews && !Guarding ? IsveigMoves.Shields : Slices && !Guarding ? SeverineMoves.Parries.At(Right) : Conjures && !Guarding ? SolenneMoves.Wards : !Guarding ? job == Job.Warrior ? Arms : base.Shelter : job != Job.Warrior ? Poses.Dome : Pose.Mix(Poses.DomeCrouch, Poses.DomeBreath, .5f - .5f * Mathf.Cos(guard * 2.6f));
+    protected override Pose Shelter => Armed ? Guards_ : Hews && !Guarding ? IsveigMoves.Shields : Slices && !Guarding ? AmaranteMoves.Parries.At(Right) : Conjures && !Guarding ? SolenneMoves.Wards : !Guarding ? job == Job.Warrior ? Arms : base.Shelter : job != Job.Warrior ? Poses.Dome : Pose.Mix(Poses.DomeCrouch, Poses.DomeBreath, .5f - .5f * Mathf.Cos(guard * 2.6f));
     protected override float ShelterSpeed => job != Job.Warrior ? base.ShelterSpeed : Guarding ? 12 : ward >= 0 ? Snaps : base.ShelterSpeed;
     // Her block by chance, seconds: the arms are up; the blow jolts her until here. The counter comes at Braced, as before.
     const float Up_ = .05f, Snaps = 60; bool sparks;

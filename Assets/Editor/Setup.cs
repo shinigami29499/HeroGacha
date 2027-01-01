@@ -65,7 +65,7 @@ public static class Setup
         foreach (var m in set.moves) Debug.Log($"{m.name}: {m.length:0.00}s, hit at {m.impact:0.00}s with {m.limb}, reach {m.reach:0.00}m, pace {m.pace:0.00}m/s, raised at {m.raise:0.00}s, turn {m.turn:0}, swapped {m.swap}");
 
         PlayerSettings.runInBackground = true;
-        Scene(hero, controller, set); Common(); Unquiet(); if (Directory.Exists("Assets/Tansy")) Healer(); if (File.Exists("Assets/Suyin/Hero.fbx")) Wanderer(); else AssetDatabase.DeleteAsset(Out + "/Resources/Suyin.prefab"); if (Directory.Exists("Assets/Reinhart")) Reinhart(); AssetDatabase.DeleteAsset(Out + "/Resources/Celestia.prefab"); if (LielleMoves.OwnBody) Assassin(); else AssetDatabase.DeleteAsset(Out + "/Resources/Lielle.prefab"); if (Hero.FrostBody) Frost(); else AssetDatabase.DeleteAsset(Out + "/Resources/Isveig.prefab"); if (Hero.NightBody) Night(); else AssetDatabase.DeleteAsset(Out + "/Resources/Solenne.prefab"); if (Hero.KnightBody) Knight(); else AssetDatabase.DeleteAsset(Out + "/Resources/Severine.prefab"); if (Hero.OwnBodies) { Sisters(); TrueForms(); } else { AssetDatabase.DeleteAsset(Out + "/Resources/Eva.prefab"); AssetDatabase.DeleteAsset(Out + "/Resources/Mor.prefab"); }          // what lies in Resources goes into the game, used or not
+        Scene(hero, controller, set); Common(); Unquiet(); if (Directory.Exists("Assets/Tansy")) Healer(); if (File.Exists("Assets/Suyin/Hero.fbx")) Wanderer(); else AssetDatabase.DeleteAsset(Out + "/Resources/Suyin.prefab"); if (Directory.Exists("Assets/Reinhart")) Reinhart(); AssetDatabase.DeleteAsset(Out + "/Resources/Celestia.prefab"); if (LielleMoves.OwnBody) Assassin(); else AssetDatabase.DeleteAsset(Out + "/Resources/Lielle.prefab"); if (Hero.FrostBody) Frost(); else AssetDatabase.DeleteAsset(Out + "/Resources/Isveig.prefab"); if (Hero.NightBody) Night(); else AssetDatabase.DeleteAsset(Out + "/Resources/Solenne.prefab"); if (Hero.KnightBody) Knight(); else AssetDatabase.DeleteAsset(Out + "/Resources/Amarante.prefab"); if (Hero.OwnBodies) { Sisters(); TrueForms(); } else { AssetDatabase.DeleteAsset(Out + "/Resources/Eva.prefab"); AssetDatabase.DeleteAsset(Out + "/Resources/Mor.prefab"); }          // what lies in Resources goes into the game, used or not
         Debug.Log("Test fight is ready. Press Play.");
     }
 
@@ -93,9 +93,9 @@ public static class Setup
     [MenuItem("Game/Build Reinhart")]
     public static void Reinhart() => Heroine("Assets/Reinhart", "Reinhart");
 
-    /// <summary>The body of Severine from Assets/Severine (Tools/make_severine.py), with the katana in her hand; the rest as for Tansy.</summary>
-    [MenuItem("Game/Build Severine")]
-    public static void Knight() => Heroine("Assets/Severine", "Severine");
+    /// <summary>The body of Amarante from Assets/Amarante (Tools/make_amarante.py), with the katana in her hand; the rest as for Tansy.</summary>
+    [MenuItem("Game/Build Amarante")]
+    public static void Knight() => Heroine("Assets/Amarante", "Amarante");
 
     /// <summary>The two bodies of Evamor from Assets/Eva and Assets/Mor (Tools/make_evamor.py), with the plain shapes of their weapons on the bones that are made for them; the rest as for Tansy.</summary>
     [MenuItem("Game/Build Evamor")]
@@ -137,7 +137,7 @@ public static class Setup
         }
     }
 
-    /// <summary>What hangs on Isveig and Severine (Dangle) and the long chains of Isveig's throws (ChainLinks). The link lies beside the body as a file of its own.</summary>
+    /// <summary>What hangs on Isveig and Amarante (Dangle) and the long chains of Isveig's throws (ChainLinks). The link lies beside the body as a file of its own.</summary>
     static void Fetter(GameObject go, string from, string name)
     {
         if (!go.GetComponentsInChildren<Transform>(true).Any(t => t.name is "Drake_0" or "Thigh_ribbon_0")) return; go.AddComponent<Dangle>(); string file = from + "/Link.fbx"; if (!File.Exists(file)) return;

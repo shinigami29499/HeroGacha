@@ -62,7 +62,7 @@ public partial class Cloth : MonoBehaviour
         foreach (var g in groups)
         {
             var all = g.Select(t => (t, n: t.name.Split('_'))).OrderBy(x => int.Parse(x.n[2])).ThenBy(x => int.Parse(x.n[3])).Select(x => x.t).ToArray();
-            bool skirt = g.Key == "Skirt", cloak = g.Key == "Cloak", left = g.Key.EndsWith("L");
+            bool apron = g.Key == "Apron", skirt = g.Key == "Skirt" || apron, cloak = g.Key == "Cloak", left = g.Key.EndsWith("L");          // apron: the narrow panel before the legs of Amarante, a piece of a skirt
             var s = new Sheet { bone = all, rows = all.Max(t => int.Parse(t.name.Split('_')[3])) + 1, anchor = all[0].parent, hold = skirt ? 8 : cloak ? 7 : 12, weight = skirt || cloak ? 13 : 10, along = skirt ? .84f : cloak ? .86f : .9f };
             s.chains = all.Length / s.rows;
             s.rest = all.Select(t => s.anchor.InverseTransformPoint(t.position)).ToArray();
@@ -72,12 +72,12 @@ public partial class Cloth : MonoBehaviour
             s.side = all.Select((t, i) => Vector3.Distance(s.now[i], s.now[(i + s.rows) % all.Length])).ToArray();
             s.limbs = skirt ? legs : new[] { left ? L(HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, .036f, .08f) : L(HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, .036f, .08f), trunk };
             float others = 0; for (int c = 1; c < s.chains; c++) others += s.side[c * s.rows - 1] / (s.chains - 1);
-            s.open = cloak || skirt && s.side[^1] > others * 1.4f;          // a closed skirt has the same gap everywhere
+            s.open = cloak || apron || skirt && s.side[^1] > others * 1.4f;          // a closed skirt has the same gap everywhere
             // Reinhart's coat, eighteen chains from one front edge to the other: open over his right leg, but it swings and lies on the legs like a closed skirt. As a coat of loose strips its hem never came to rest.
-            bool parted = skirt && s.open && (s.chains == 18 || s.chains == 22); if (parted) for (int k = 0; k < legs.Length; k++) legs[k].radius += s.chains == 22 && k == 0 ? .002f : .015f;          // over Solenne's bent left thigh the front panel stood out like a bump
+            bool parted = apron || skirt && s.open && (s.chains == 18 || s.chains == 22); if (parted && !apron) for (int k = 0; k < legs.Length; k++) legs[k].radius += s.chains == 22 && k == 0 ? .002f : .015f;          // over Solenne's bent left thigh the front panel stood out like a bump
             if (skirt && !s.open || parted)
             {
-                var back = Quaternion.Inverse(s.anchor.rotation); var mid = Vector3.zero; for (int c = 0; c < s.chains; c++) mid += s.now[c * s.rows] / s.chains;
+                var back = Quaternion.Inverse(s.anchor.rotation); var mid = Vector3.zero; for (int c = 0; c < s.chains; c++) mid += s.now[c * s.rows] / s.chains; if (apron) mid = s.anchor.position;
                 s.upward = back * Vector3.up; s.outward = new Vector3[s.chains]; s.outside = new Vector3[s.chains];
                 for (int k = 0; k < legs.Length; k++) legs[k].reach = k % 2 == 0 ? .35f : .12f;          // a shin folded under its raised thigh must not pull down the cloth that lies on the thigh
                 // A dress down to the shins (Tansy): the boots swing under the hem, so the shin counts to the sole, as thick as a boot, and pushes from further inside. Measured with Tools/sim skirt.
@@ -110,6 +110,7 @@ public partial class Cloth : MonoBehaviour
 
     const float FootThick = .045f;                    // Solenne's foot in its sandal
     const float Leaps = 40;                           // degrees her hips turn in one picture when her pose is mirrored in the middle of a turn
+    const float Stretches = 2.1f;                       // most a piece of an open coat may stretch in one picture
     const float Gives = 1.25f;                          // most a piece of a fine strip may stretch
     const float RobeFallUp = .86f;                     // about 30 degrees from upright
     const float RobeFitIn = .08f, RobeFitOut = .25f, RobeSinks = .35f;   // seconds
@@ -445,6 +446,15 @@ public partial class Cloth : MonoBehaviour
             }
         }
         for (int i = 0; i < n; i++) if (i % s.rows > 0) s.now[i] = s.last[i] + Vector3.ClampMagnitude(s.now[i] - s.last[i], 12 * h);          // cloth that comes free glides back, it does not jump
+        // That brake holds the hem behind in a knock-down while the hips are gone already, and the hip end of a raised thigh pushes the short first piece at her back far out: the coat was pulled to four times its length (Amarante).
+        // So a piece follows before that. The leg still has the last word.
+        if (s.open) for (int i = 0; i < n; i++)
+        {
+            int row = i % s.rows; if (row == 0) continue;
+            var piece = s.now[i] - s.now[i - 1]; float most = s.down[i] * Stretches; if (piece.sqrMagnitude <= most * most) continue;
+            s.now[i] = s.now[i - 1] + piece.normalized * most;
+            foreach (var l in s.limbs) if (row == 1) s.now[i] = Outside(s.now[i], l, s.now[i]); else if (Over(s.now[i], l, l.side[i / s.rows * 2], out var push)) s.now[i] += push;          // the first one leaves the hip by the shortest way
+        }
     }
 
     /// <summary>The front of Solenne's skirt, open over her left leg only. The panel hung where it is cut while her right leg stepped out from under it, and the leg pushed its front edge aside instead of ahead, because the hem is cut aslant: it slid off like a curtain and both legs were bare. So the place where the panel wants to hang goes along with the right leg, its edge to the left of that leg, and the leg pushes it ahead. Each half alone does not hold it (Tools/sim, coat panel).</summary>

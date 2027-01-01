@@ -146,7 +146,7 @@ public static class Cues
     public static bool Moves(Job? hero, string move, float lands, Action<Cue, float> play)
     {
         void At(Cue cue, float when = 0) => play(cue, Mathf.Max(0, when));
-        if (hero == Job.Knight)          // Severine (HeroBlade.cs)
+        if (hero == Job.Knight)          // Amarante (HeroBlade.cs)
         {
             switch (move) { case "parry": At(Cue.SevParry); break; case "stance": At(Cue.SevStance); break; case "sheathe": At(Cue.SevSheathe); break; case "sever": At(Cue.SevSever); break; default: return false; }
             return true;
@@ -187,7 +187,7 @@ public static class Cues
     }
     /// <summary>What a change of form sounds like. The angel's own begins with a leap, which has its sound.</summary>
     public static Cue? Forms(Form old, Form now) => now == Form.Wolf ? Cue.WolfForm : now == Form.Sister && old > Form.Sister ? old == Form.Wolf ? Cue.WolfSmoke : Cue.AngelSwap : null;
-    /// <summary>What a hero's ultimate begins with. Severine's and Isveig's begin with a move of their own (Moves).</summary>
+    /// <summary>What a hero's ultimate begins with. Amarante's and Isveig's begin with a move of their own (Moves).</summary>
     public static Cue? Ultimate(Job job) => job switch { Job.Warrior => Cue.LinLeap, Job.Healer => Cue.CelestiaCall, Job.Assassin => Cue.LielleGone, Job.Mage => Cue.NashNight, _ => null };
 
     /// <summary>The loudest point that may leave the game, 0..1: 1 dB below the top.</summary>

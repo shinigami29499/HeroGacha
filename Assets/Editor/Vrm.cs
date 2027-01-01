@@ -84,7 +84,7 @@ public static class Vrm
     }
 
     /// <summary>Heroes built by us: their pictures are palettes of plain colours.</summary>
-    const string Hers = "_Red_|_Healer_|_Celeste_|_Lielle_|_Eva_|_Mor_|_Assassin_|_Solenne_|_Reinhart_";
+    const string Hers = "_Red_|_Healer_|_Celeste_|_Lielle_|_Eva_|_Mor_|_Assassin_|_Solenne_|_Reinhart_|_Amarante_";
 
     /// <summary>Very flat look: hair and skin are one colour each, light and folds do not show in them.</summary>
     static void Flat(Material m, string name)
@@ -114,6 +114,8 @@ public static class Vrm
         // Solenne's thin sleeves and the pale hair inside her orange hair: both lie in the shade of something nearly always. With the shade of the dress the sleeves turned grey like metal, with that of the orange hair the peach turned brown. Thin things, so their line is thin as well.
         if (Is("_Solenne_VEIL_")) { m.SetColor("_Shade", new Color(.95f, .92f, 1)); m.SetFloat("_Line", .5f); }
         if (Is("_Solenne_INNER_")) { m.SetColor("_Shade", new Color(.97f, .84f, .84f)); m.SetColor("_Tint", new Color(1.10f, 1, 1.14f)); m.SetFloat("_Line", .35f); m.SetFloat("_Shine", 0); }
+        // Amarante: her dark hair takes only a fifth of the edge lights from behind, or the whole crown turns blonde when her head is turned to the camera; its shade stays close to its brown. Her white, red and gold are painted bright already, so the cloth is not lifted.
+        if (Is("_Amarante_")) { if (hair) { if (m.HasProperty("_Backlight")) m.SetFloat("_Backlight", .2f); m.SetFloat("_Shine", .3f); m.SetColor("_Shade", new Color(.80f, .70f, .72f)); } else if (Is("CLOTH")) { m.SetColor("_Tint", new Color(.95f, .97f, 1.06f)); m.SetColor("_Shade", new Color(.64f, .59f, .76f)); } }
         // The Unquiet wear painted colours, not the dark look with cracks. Their one light is the brightest spot: _Lamp makes it glow (Toon.shader, VFX lead), the rim stays below it.
         if (Is("_Unquiet_")) { m.SetFloat("_Void", 0); m.SetFloat("_Eye", 0); m.SetFloat("_Painted", 1); m.SetColor("_Tint", Color.white); m.SetColor("_Shade", new Color(.55f, .52f, .7f)); m.SetColor("_Rim", new Color(.12f, .8f, .72f, .25f)); m.SetFloat("_Face", 0); m.SetFloat("_Line", 1); if (m.HasProperty("_Lamp")) m.SetFloat("_Lamp", 1); if (Of != null && Of.EndsWith("/eater") && m.HasProperty("_Lamps")) m.SetFloat("_Lamps", 1); }
         if (Is("_Unquiet_") && Of != null && Of.EndsWith("/kilnbrute")) { m.SetColor("_Shade", new Color(.56f, .50f, .66f)); m.SetColor("_Rim", new Color(1, .50f, .16f, .28f)); if (m.HasProperty("_Lamps")) m.SetFloat("_Lamps", 7); }          // the Kiln Brute, a demon: black clay, the seams of field 9 burn warm

@@ -146,3 +146,16 @@
   - The light inner hair beside her arms is a broad, dirty brown slab in the game (`n3.jpg`, pictures 1, 3, 5, 6); on the sheet it is pale peach.
   - Flying sleeves turn grey and metallic on their undersides (`n3.jpg`, 1, 2, 5, 7).
   - Parts under 90: sandals 88, choker and straps, top, face, hair from the front 89.
+
+## READY: Solenne, and the branch with both new heroines (1 January 2027)
+
+**Take `claude/model-152-two` for a release:** Solenne and Amarante joined, 1.54 inside. Solenne alone is `claude/model-152-solenne-in`, Amarante alone `claude/model-152-amarante-in`.
+
+- **Solenne, build `hc`** (`2d9fa707`): 90.1 on average by her builder's eye over sixteen parts; the lead compared her with the sheet and gave no second score. At 89: face, choker and straps, top, sandals.
+- **Differences from the sheet:** sleeves are opaque white, not sheer; the upper crossing of the sandal straps is rounder from the side; the gathers of the top are broader; she is darker than the sheet in the evening light, as every hero is.
+- **Seen in Unity** (`solenne-hc/` evening court, `solenne-hc-1/` night in `lin-village`; pictures `o1.jpg` to `o4.jpg`): stand, run, both attacks, heavy hit, both ways, both cameras. The hair beside her arms is loose peach curls, the raised sleeves stay white.
+- **Known and left:** in both knock-downs a sleeve goes up to 5.9 cm into her trunk for a few pictures; in the falls the skirt cuts into a thigh in five pictures and stretches for a moment; in Attack 2 a small dark patch can show under a sleeve.
+- **Joined state, checks:** compiles; Solenne's `coat`, `panel` and `falls` and Lin's `coat` give the same numbers as on the single branch; Amarante `coat` ok, `katana` with `SWORD=long` 50 runs 0 WRONG; `attacks 4` 0 WRONG; Reinhart only his old fault (thrown up, left).
+- **How the two were joined:** each branch had renamed one old hero in the same lines. All three sides were given both new names, then merged. `Tools/paint_eyes.py` and `Tools/paint_face.py` keep the old heroes' entries on purpose.
+- **Not checked:** hero pages, phone, other graphics levels, Solenne's skills and ultimate in pictures.
+- **For others:** Fight and VFX: her fire skills, she still throws violet stars. Design: her skill squares. UI writer: `role.Nashira` in `screens.txt`, Nashira in `playground.txt` (11 lines) and `notes.txt` (4). Reinhart is painted without the five-step squeeze from now on, which makes him slightly clearer; only his stand and Attack 1 were looked at.

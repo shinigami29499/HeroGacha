@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-/// <summary>Says when the effects of Isveig, Severine and Solenne appear (the moments of their skills, their sweeps, the hits that land, the freeze) and draws all of them as one mesh, one draw (Crafts.cs says what they are, Resources/Crafts.shader paints them).</summary>
+/// <summary>Says when the effects of Isveig, Amarante and Solenne appear (the moments of their skills, their sweeps, the hits that land, the freeze) and draws all of them as one mesh, one draw (Crafts.cs says what they are, Resources/Crafts.shader paints them).</summary>
 [DefaultExecutionOrder(412)]
 public class CraftsDraw : MonoBehaviour
 {

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>The effects of Isveig (ice), Severine (steel and ink) and Solenne (night and stars): none of them hits with Lin's fire. Only the pieces and their shapes are here, without anything of Unity that draws, so that Tools/look can show them; CraftsDraw.cs says when they appear and draws them as one mesh, Resources/Crafts.shader paints them.
+/// <summary>The effects of Isveig (ice), Amarante (steel and ink) and Solenne (night and stars): none of them hits with Lin's fire. Only the pieces and their shapes are here, without anything of Unity that draws, so that Tools/look can show them; CraftsDraw.cs says when they appear and draws them as one mesh, Resources/Crafts.shader paints them.
 /// Solid things (ice, stones, blades) are real bodies of flat faces, lit face by face, with crisp edges. Light, frost, ink and night are soft and have no drawn outline. No shape anywhere is a chevron or an arrow.</summary>
 public static class Crafts
 {

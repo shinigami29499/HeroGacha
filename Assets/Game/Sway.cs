@@ -52,7 +52,7 @@ public partial class Sway : MonoBehaviour
         var body = GetComponent<Animator>(); fighter = GetComponent<Fighter>();
         hips = body.GetBoneTransform(HumanBodyBones.Hips); head = body.GetBoneTransform(HumanBodyBones.Head);
         chest = body.GetBoneTransform(HumanBodyBones.Neck); if (!chest) chest = head;
-        foreach (var t in GetComponentsInChildren<Transform>()) { if (t.name == "Hair_tail_12") fine = true; if (t.name == "Rapier") silk = true; if (t.name == "Hair_knot0_0") loosened = true; if (t.name == "Greatsword") cropped = true; }
+        foreach (var t in GetComponentsInChildren<Transform>()) { if (t.name == "Hair_tail_12") fine = true; if (t.name is "Rapier" or "Charm_left_0") silk = true; if (t.name == "Hair_knot0_0") loosened = true; if (t.name == "Greatsword") cropped = true; }
         Collect(hips);
         Gather();
         var cloth = GetComponent<Cloth>(); foreach (var t in GetComponentsInChildren<Transform>()) if (t.name.StartsWith("Cloth_Cape_")) { robe = cloth; break; } else if (t.name.StartsWith("Cloth_Cloak_")) { cloak = cloth; break; }
