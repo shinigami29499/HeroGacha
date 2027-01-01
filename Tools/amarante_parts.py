@@ -43,13 +43,13 @@ ROUND = 44 if LOW else 76; ANGLES = np.linspace(-math.pi, math.pi, ROUND, False)
 ZV = [1.283, 1.276, 1.268, 1.260, 1.250, 1.240, 1.228, 1.216, 1.204, 1.190, 1.176, 1.162, 1.148, 1.134, 1.120, 1.105, 1.090, 1.075, 1.060, 1.045]
 rings_on([[around(z, a) for a in ANGLES] for z in ZV], [[on_blouse(a, z) for a in ANGLES] for z in ZV], "white", trunk)
 hips_ = there(pelvis, "trunk"); SB = lambda a, v: spot_in("shorts", (turned(a) + math.pi) / math.tau, v)
-ZH = [1.060, 1.030, 1.00, .975, .950, .925, .900, .880, .860, .840, .820, .800, .785, .770, .760, .754, .750]
-surface([[(lambda p: p if z > .78 else around(z, a, -.006 * (.78 - z) / .03))(around(z, a, .0012)) for a in ANGLES] for z in ZH], "lace", hips_, lambda i, j: .42); k0 = len(V) - len(ZH) * ROUND - 2
+ZH = [1.060, 1.030, 1.00, .975, .950, .925, .900, .880, .860, .840, .820, .800, .788, .778, .769, .763, .760]
+surface([[(lambda p: p if z > .78 else around(z, a, -.014 * (.78 - z) / .02))(around(z, a, .0012)) for a in ANGLES] for z in ZH], "lace", hips_, lambda i, j: .42); k0 = len(V) - len(ZH) * ROUND - 2
 for i, z in enumerate(ZH):
     for j, a in enumerate(ANGLES): SPOT[k0 + i * ROUND + j] = SB(a, .30 + .65 * (z - .75) / .31)
 # collar: open in front in a small notch, a little higher behind
 def neck(t, a, off=0):
-    b = (1 - math.cos(a)) / 2; top = .0430 - .0350 * max(0, 1 - abs(turned(a)) / .42) ** .8 - .004 * b; rx, f, k = .0440 - .0060 * t + off, -.0325 + .0080 * t - off, .0490 - .0040 * t + off; return T(math.sin(a) * rx, (f + k) / 2 - math.cos(a) * (k - f) / 2, 1.2480 + .0160 * b + top * t)
+    b = (1 - math.cos(a)) / 2; top = .0430 - .0300 * max(0, 1 - abs(turned(a)) / .26) ** .9 - .004 * b; rx, f, k = .0440 - .0060 * t + off, -.0375 + .0105 * t - off, .0490 - .0040 * t + off; return T(math.sin(a) * rx, (f + k) / 2 - math.cos(a) * (k - f) / 2, 1.2480 + .0160 * b + top * t)
 AN = np.linspace(-math.pi, math.pi, 28 if LOW else 44, False); CT = ((0, -.006), (0, .001), (.33, .0015), (.66, .0012), (1, .0008), (1, -.0030), (.6, -.0040))
 rings_on([[neck(t, a, o) for a in AN] for t, o in CT], [[spot_in("collar", (a + math.pi) / math.tau, t) for a in AN] for t, _ in CT], "red", trunk)
 
@@ -75,8 +75,9 @@ def cord(pts, r, tie, to=None, colour="cord"): global WHOLE; old, WHOLE = WHOLE,
 def to_(name): return bound(name)
 on_front = lambda px, py, off=0: front((px - 229.5) * PX, Zy(py), off)
 ornament("clasp", petals(229.5, 193.5, (13.2, 6.8), 4, 24, .22, math.pi / 2), lambda x, y, o: on_front(x, y, o + .0035), trunk, .0060)
-KN = petals(199, 455.5, (12.5, 11.5), 3, 21, .40)          # the knot of red cord: three loops
-def red_knot(at, tie, k=1.0): ornament("rknot", [(199 + (x - 199), y) for x, y in KN], lambda x, y, o: at((x - 199) * k * PX, -(y - 456) * k * PX, o * k), tie, .0070, "cord", rise=.55)
+KN = petals(199, 455.5, (12.5, 11.0), 4, 24, .42)          # the knot of red cord: three loops
+KN2 = petals(199, 455.5, (14.5, 9.5), 2, 24, .50, math.pi / 2)          # on the boots: two loops
+def red_knot(at, tie, k=1.0, form=KN): ornament("rknot", form, lambda x, y, o: at((x - 199) * k * PX, -(y - 456) * k * PX, o * k), tie, .0070, "cord", rise=.55)
 
 # ---------------------------------------------------------------- sash and belts
 SR = [(262, -.006), (262, .0045), (265, .0062), (272, .0066), (280, .0064), (290, .0064), (298, .0066), (304, .0074), (307, .0068), (307, -.004)]
@@ -84,7 +85,7 @@ rings_on([[around(Zy(r + (1.5 * math.cos(a) if r > 300 else 0)), a, o) for a in 
 def belt(row_, off, high, colour="leather", thick=.0045, tie=hips_):
     """A band of leather round her; row_(a): the row of the sheet on which its middle lies."""
     first = len(V); R_ = ((-.5, -.004), (-.5, thick * .6), (-.36, thick), (.36, thick), (.5, thick * .6), (.5, -.004)); surface([[around(Zy(row_(a) + h * high), a, off + o) for a in ANGLES] for h, o in R_], colour, tie, lambda i, j: .46 + .24 * (abs(i - .5) < .2) + .10 * math.cos(j * math.tau * 3))
-belt(lambda a: 285, .0080, 8.5); LOWBELT = lambda a: 310.5 - 9.5 * math.sin(a) + 2 * math.cos(a); HIGHBELT = lambda a: 309 + 8.0 * math.sin(a) + 1.0 * math.cos(a)
+belt(lambda a: 285, .0080, 8.5); LOWBELT = lambda a: 310.5 - 9.5 * math.sin(a) + 2 * math.cos(a); HIGHBELT = lambda a: (lambda k: LOWBELT(a) * k + (309 + 8.0 * math.sin(a) + math.cos(a)) * (1 - k))(step(-.35, .45, math.cos(a)))          # in front both lie one upon the other, behind they cross
 belt(HIGHBELT, .0110, 6.5); belt(LOWBELT, .0160, 7.5)
 on_sash_front = lambda px, py, o=0: front((px - 229.5) * PX, Zy(py), .0125 + o)
 ornament("chain", petals(229.5, 285, (11.5, 9.0), 4, 24, .30), on_sash_front, hips_, .0060); ornament("chain", petals(258.5, 285, (9.0, 10.0), 4, 24, .25), on_sash_front, hips_, .0070)
@@ -96,7 +97,7 @@ def frame_at(a, row_, off):
 @whole
 def buckle(a, row_, off, w, h, colour="gold", r=.0024):
     c, s_, u_, o_ = frame_at(a, row_, off); line([c + s_ * w * math.copysign(abs(math.cos(t)) ** .6, math.cos(t)) + u_ * h * math.copysign(abs(math.sin(t)) ** .6, math.sin(t)) for t in np.linspace(0, math.tau, 14, False)], r, colour, hips_, closed=True)
-buckle(-.62, LOWBELT(-.62), .0230, .0060, .0125, r=.0030); buckle(math.pi - .42, LOWBELT(math.pi - .42), .0230, .0095, .0135, r=.0030)
+buckle(-.62, LOWBELT(-.62), .0230, .0060, .0125, r=.0030); buckle(math.pi - .78, HIGHBELT(math.pi - .78), .0200, .0095, .0125, r=.0030)
 # the small case at her left: dark leather with a gold rim
 WHOLE = True; c_, s_, u_, o_ = frame_at(1.16, 310, .030); tilt = Matrix.Rotation(.30, 3, o_); s2, u2 = tilt @ s_, tilt @ u_
 case = lambda x, y, d: c_ + s2 * x + u2 * y + o_ * d; sq = lambda t, w, h: (w * math.copysign(abs(math.cos(t)) ** .75, math.cos(t)), h * math.copysign(abs(math.sin(t)) ** .75, math.sin(t)))
@@ -115,7 +116,10 @@ def tie_coat(s, w, v, p):
     return best4(got)
 VS = np.r_[0, .03, .07, .12, np.linspace(.18, 1, 11 if LOW else 18)]
 for s in (1, -1):
-    cloth(lambda u, v, s=s: G(*coat(s, u, coat_row(u, v))), VS, 34 if LOW else 60, .0042, lambda u, v, p, s=s: tie_coat(s, u, v, p), "red", "lining", small_skirt, .0085, "gold", tuple(G(0, .02, .60)), light=lambda u, v: .5, uv_out=lambda u, v, s=s: on_coat(s, u, v), under=lambda u, v: .46 + .16 * math.cos(math.tau * 2.6 * u + .9) - .22 * step(.35, .05, v) - .10 * step(.9, 1, v))
+    k_first = len(F); cloth(lambda u, v, s=s: (lambda q, u=u, v=v: G(q[0] - s * (.0035 * step(.90, 1, u) if coat_row(u, v) < 364 else 0), q[1], q[2]))(coat(s, u, coat_row(u, v))), VS, 34 if LOW else 60, .0042, lambda u, v, p, s=s: tie_coat(s, u, v, p), "red", "lining", small_skirt, .0085, "gold", tuple(G(0, .02, .60)), light=lambda u, v: .5, uv_out=lambda u, v, s=s: on_coat(s, u, v), under=lambda u, v: .46 + .16 * math.cos(math.tau * 2.6 * u + .9) - .22 * step(.35, .05, v) - .10 * step(.9, 1, v))
+    for i in range(k_first, len(F)):          # above the slit both halves meet in one seam: no gold border there
+        p = [V[j] for j in F[i]]
+        if C[i] == "gold" and np.mean([q[1] for q in p]) > 0 and max(abs(q[0]) for q in p) < .016 and np.mean([q[2] for q in p]) > Zy(366): C[i] = "red"
     # fur along the hem: one body with a torn outline, points to below and outwards
     random.seed(5); K_ = 41 if LOW else 65; M_ = 10; rings, tints, ties_ = [], [], []
     def hem_frame(w_):
@@ -124,13 +128,13 @@ for s in (1, -1):
     for i, w in enumerate(np.linspace(-.012, 1.012, K_)):
         w_ = min(1, max(0, w)); c, o, along_, big = hem_frame(w_); end = math.sqrt(max(.18, 1 - max(0, abs(2 * w_ - 1) - .93) / .075)); big *= end; c = c + along_ * (w - w_) * .8; r = []; tt = []
         for k in range(M_):
-            g_a = math.tau * k / M_; out_, down = math.cos(g_a), math.sin(g_a); tip_ = (i + (k // 2) % 2) % 2; tooth = (random.uniform(.35, 1) * .0165 * tip_ - .0020) * step(-.75, .35, .55 * out_ + .8 * down) * end; r.append(G(*(c + o * out_ * (big * .66 + tooth) + np.array((0, 0, -1)) * down * (big + tooth) + along_ * tooth * .5))); tt.append(min(.98, .66 + .16 * out_ - .26 * max(0, down) * (1 - .6 * out_) + .08 * tip_ + random.uniform(-.10, .08)))
+            g_a = math.tau * k / M_; out_, down = math.cos(g_a), math.sin(g_a); tip_ = (i % 3) / 2; tooth = (random.uniform(.4, 1) * .0110 * tip_ - .0020) * step(-.75, .35, .55 * out_ + .8 * down) * end; r.append(G(*(c + o * out_ * (big * .66 + tooth) + np.array((0, 0, -1)) * down * (big + tooth) + along_ * tooth * .5))); tt.append(min(.98, .74 + .14 * out_ - .28 * max(0, down) * (1 - .6 * out_) + .08 * tip_ + random.uniform(-.10, .08)))
         rings.append(r); tints.append(tt); ties_ += [tie_coat(s, w_, 1, None)] * M_
     it = iter(ties_ + [ties_[0], ties_[-1]]); tie = lambda p: next(it); tie.region = small_skirt; first = len(V); loft(rings, "fur", tie); tone(first, [M_] * K_, lambda i, u: tints[i][int(u * M_ + .5) % M_])
     WHOLE = True                                         # single tufts that stand out of it, so that its outline is torn as on the sheet
-    for i in range(34 if LOW else 60):
-        w_ = (i + random.uniform(.2, .8)) / (34 if LOW else 60); c, o, along_, big = hem_frame(w_); g_a = (-.35, .35, 1.0, 1.5)[i % 4] + random.uniform(-.2, .2); d = o * math.cos(g_a) * .75 - np.array((0, 0, 1)) * math.sin(g_a); d = d / np.linalg.norm(d); root = c + o * math.cos(g_a) * big * .55 - np.array((0, 0, 1)) * math.sin(g_a) * big * .85; side_ = along_; flat_d = np.cross(d, side_); tip_ = root + d * random.uniform(.016, .027) + along_ * random.uniform(-.010, .010) - np.array((0, 0, .005)); far = .0105
-        tie = fixed(tie_coat(s, w_, 1, None)); tie.region = small_skirt; first = len(V); add([G(*(root + side_ * x * far + flat_d * y * far * .45)) for x, y in ((-1, 0), (0, 1), (1, 0), (0, -1))] + [G(*tip_)], [(0, 1, 2, 3), (0, 4, 1), (1, 4, 2), (2, 4, 3), (3, 4, 0)], "fur", tie); k_ = random.uniform(.56, .80); TONE.update({first + q: k_ for q in range(4)}); TONE[first + 4] = k_ - .12
+    for i in range(22 if LOW else 34):
+        w_ = (i + random.uniform(.25, .75)) / (22 if LOW else 34); c, o, along_, big = hem_frame(w_); g_a = (1.0, 1.55, .75, 1.3)[i % 4] + random.uniform(-.15, .15); d = o * math.cos(g_a) * .75 - np.array((0, 0, 1)) * math.sin(g_a); d = d / np.linalg.norm(d); root = c + o * math.cos(g_a) * big * .55 - np.array((0, 0, 1)) * math.sin(g_a) * big * .85; side_ = along_; flat_d = np.cross(d, side_); tip_ = root + d * random.uniform(.015, .025) + along_ * random.uniform(-.014, .014) - np.array((0, 0, .003)); far = .0170
+        tie = fixed(tie_coat(s, w_, 1, None)); tie.region = small_skirt; first = len(V); add([G(*(root + side_ * x * far + flat_d * y * far * .55)) for x, y in ((-1, 0), (0, 1), (1, 0), (0, -1))] + [G(*tip_)], [(0, 1, 2, 3), (0, 4, 1), (1, 4, 2), (2, 4, 3), (3, 4, 0)], "fur", tie); k_ = random.uniform(.56, .80); TONE.update({first + q: k_ for q in range(4)}); TONE[first + 4] = k_ - .12
     WHOLE = False
 def tie_apron(u, v, p):
     own = step(.02, .16, v); got = {b: x * (1 - own) for b, x in pelvis(p).items()} if own < 1 else {}; c = min(ACHAINS - 1, max(0, (2 * u - 1 + .88) / 1.76 * (ACHAINS - 1))); i = min(ACHAINS - 2, int(c)); x = c - i; t = max(0, v) * AROWS - .5; r = max(0, min(AROWS - 1, math.floor(t))); y = min(1, max(0, t - r)); n = min(r + 1, AROWS - 1)
@@ -139,7 +143,7 @@ def tie_apron(u, v, p):
     return best4(got)
 cloth(lambda u, v: G(*apron(2 * u - 1, v)), np.r_[0, .04, .09, np.linspace(.16, 1, 9 if LOW else 15)], 12 if LOW else 22, .0038, tie_apron, "red", "lining", small_skirt, .0080, "gold", tuple(G(0, .02, .85)), light=lambda u, v: .5, uv_out=lambda u, v: spot_in("apron", u, 1 - v), under=lambda u, v: .40)
 WHOLE = True                                            # the strap, its gold end and the loop of red cord beside it
-st_ = [on_back((968 - 926.5) * PX, r, .0060) for r in np.linspace(320, 358, 6)]; way_ = [(s, w, (r - CTOP) / (coat_hem(w) - CTOP)) for (s, w, _), r in zip(st_, np.linspace(320, 358, 6))]
+st_ = [on_back((968 - 926.5) * PX, r, .0060) for r in np.linspace(315, 358, 6)]; way_ = [(s, w, (r - CTOP) / (coat_hem(w) - CTOP)) for (s, w, _), r in zip(st_, np.linspace(315, 358, 6))]
 side_ = (np.array(on_back((968 - 922) * PX, 340, .006)[2]) - np.array(on_back((968 - 931) * PX, 340, .006)[2])); side_ /= np.linalg.norm(side_); it = iter([tie_coat(*w, U(G(*q[2]))) for q, w in zip(st_, way_) for _ in range(3)] * 2); tie = lambda p: next(it); tie.region = small_skirt
 surface([[G(*(np.array(q[2]) + side_ * h * .0088)) for h in (-1, 0, 1)] for q in st_], "leather", tie, lambda i, j: .44 + .16 * (j == .5), thick=.0035)
 e_ = np.array(st_[-1][2]); tie = fixed(tie_coat(*way_[-1], None)); tie.region = small_skirt; add([G(*(e_ + side_ * x * .0098 + np.array((0, .0016 * o + .001, 0)) + np.array((0, 0, z)))) for o in (1.8, -2.2) for x, z in ((-1, .008), (1, .008), (1, -.010), (0, -.021), (-1, -.010))], [(0, 1, 2, 3, 4), (9, 8, 7, 6, 5), (0, 5, 6, 1), (1, 6, 7, 2), (2, 7, 8, 3), (3, 8, 9, 4), (4, 9, 5, 0)], "gold", tie, smooth=False)
@@ -149,28 +153,28 @@ WHOLE = False
 N_ = 22 if LOW else 34; AL = np.linspace(-math.pi, math.pi, N_, False)
 ZL = np.r_[np.linspace(.812, .54, 13 if LOW else 20), np.linspace(.522, .40, 8 if LOW else 12), np.linspace(.380, .285, 5 if LOW else 8)]
 FA = np.linspace(-math.pi, math.pi, 20 if LOW else 30, False)
-def sole_edge(d): return float(np.interp(-d, YF, [q[1] for q in FOOT])) + .0030
+def sole_edge(d): return float(np.interp(-d, YF, [q[1] for q in FOOT])) * .95
 for s, k in ((1, "L"), (-1, "R")):
     w = leg(s); rings_on([[limb(s, z, a, -.010 * step(.780, .812, z)) for a in AL] for z in ZL], [[on_leg(a, z) for a in AL] for z in ZL], "skin", w, "SKIN")
-    hem_ = lambda a: Zy(385) - .046 * step(.1, -.9, math.sin(a)) + .0060 * abs(math.sin(5.5 * a)); SV_ = ((0, -.006), (0, .0040), (.07, .0042), (.35, .0040), (.60, .0010), (.80, -.0050), (1, -.0140)); up_ = there(pelvis, "pelvis"); upper = there(lambda p, f=leg(s): (lambda t: best4({**{b: x * t for b, x in pelvis(p).items()}, **{b: x * (1 - t) + t * pelvis(p).get(b, 0) for b, x in f(p).items()}}))(step(.84, .90, p[2])), "leg")
+    hem_ = lambda a: Zy(385) - .029 * step(.1, -.9, math.sin(a)) + .0085 * abs(math.sin(5.5 * a)); SV_ = ((0, -.006), (0, .0040), (.07, .0042), (.35, .0040), (.60, .0010), (.80, -.0050), (1, -.0140)); up_ = there(pelvis, "pelvis"); upper = there(lambda p, f=leg(s): (lambda t: best4({**{b: x * t for b, x in pelvis(p).items()}, **{b: x * (1 - t) + t * pelvis(p).get(b, 0) for b, x in f(p).items()}}))(step(.84, .90, p[2])), "leg")
     rings_on([[limb(s, hem_(a) + (.840 - hem_(a)) * t, a, o) for a in AL] for t, o in SV_], [[SB(a, .30 * t) for a in AL] for t, _ in SV_], "lace", upper)
     # boots: shaft with a notch, foot with a black toe and heel, gold sole and block heel, gold band with a wing over the ankle
     shin = there(lambda p, k=k: (lambda t: {f"J_Bip_{k}_LowerLeg": 1 - t, f"J_Bip_{k}_Foot": t})(step(.150, .095, p[2])), "leg"); fw = there(lambda p, k=k: (lambda t: {f"J_Bip_{k}_Foot": 1 - t, f"J_Bip_{k}_ToeBase": t})(step(-.045, -.085, p[1])), "leg")
-    SZ_ = [(0, -.0060), (0, .0005), (.05, .0014), (.15, .0008), (.30, 0), (.44, 0), (.56, 0), (.66, .0006), (.74, -.0012), (.82, .0016), (.90, -.0006), (1, .0004)]; low_ = Zy(676); sz = lambda a, t: boot_top(a) + (low_ - boot_top(a)) * t
+    SZ_ = [(0, -.0060), (0, .0005), (.05, .0014), (.15, .0008), (.30, 0), (.44, 0), (.56, 0), (.64, .0022), (.71, -.0010), (.78, .0026), (.85, -.0008), (.91, .0016), (1, .0004)]; low_ = Zy(676); sz = lambda a, t: boot_top(a) + (low_ - boot_top(a)) * t
     rings_on([[shaft(s, sz(a, t), a, o) for a in FA] for t, o in SZ_], [[on_boot(a, .5 + .5 * min(1, max(0, (sz(a, t) - Zy(673)) / (Zy(588) - Zy(673))))) for a in FA] for t, _ in SZ_], "red", shin)
     DS = list(np.interp(np.linspace(0, 1, 13 if LOW else 22), np.linspace(0, 1, len(FOOT)), [q[0] for q in FOOT])); rings_on([[foot(s, d, a) for a in FA] for d in DS], [[on_boot(a, (d + .121) / .193 / 2.04) for a in FA] for d in DS], "red", fw)
     WHOLE = True; z0 = lambda d: float(np.interp(-d, YF, [q[2] for q in FOOT]))
-    ds = [.066, .050, .030, .010, -.010, -.030, -.048, -.066, -.084, -.100, -.113, -.121]; edge_ = [(e * sole_edge(d), d) for e, q in ((1, ds), (-1, ds[::-1])) for d in q]; surface([[L(s * (.0565 + x * k_), d, max(.0006 if d < -.03 else 0, z0(d) + h)) for x, d in edge_] for h, k_ in ((-.0085, .96), (-.0060, 1), (.0022, 1), (.0040, .97))], "gold", fw, lambda i, j: .38 + .30 * (i > .3))
-    hl = lambda t: [(x * (.0235 - .0070 * t), .0480 - .0100 * t + y * (.0260 - .0075 * t)) for x, y in ((-1, -.75), (-.6, -1), (.6, -1), (1, -.75), (1, .5), (.65, 1), (-.65, 1), (-1, .5))]; surface([[L(s * (.0565 + x), y, z) for x, y in hl(t)] for z, t in ((.0555, 0), (.040, .5), (.018, .85), (.004, .95), (.0005, .92))], "gold", there(rigid(f"J_Bip_{k}_Foot"), "leg"), lambda i, j: .52 + .36 * math.cos(math.tau * j + .8))
+    ds = [.066, .050, .030, .010, -.010, -.030, -.048, -.066, -.084, -.100, -.113, -.121]; edge_ = [(e * sole_edge(d), d) for e, q in ((1, ds), (-1, ds[::-1])) for d in q]; surface([[L(s * (.0565 + x * k_), d, max(.0006 if d < -.03 else 0, z0(d) + h)) for x, d in edge_] for h, k_ in ((-.0080, .93), (-.0060, .97), (.0000, 1), (.0016, .97))], "gold", fw, lambda i, j: .02 + .62 * (i > .5))
+    hl = lambda t: [(x * (.0230 - .0095 * t), .0480 - .0060 * t + y * (.0250 - .0110 * t)) for x, y in ((-1, -.75), (-.6, -1), (.6, -1), (1, -.75), (1, .5), (.65, 1), (-.65, 1), (-1, .5))]; surface([[L(s * (.0565 + x), y, z) for x, y in hl(t)] for z, t in ((.0555, 0), (.040, .5), (.018, .85), (.004, .95), (.0005, .92))], "gold", there(rigid(f"J_Bip_{k}_Foot"), "leg"), lambda i, j: .52 + .36 * math.cos(math.tau * j + .8))
     WHOLE = False; foot_ = there(rigid(f"J_Bip_{k}_Foot"), "leg")
     def band(a, h, off=0):
         """The gold band over the instep: it points up in front and runs back to the disc at the outer ankle."""
-        d = -.0060 + .030 * (1 - math.cos(a)) / 2; c = foot(s, d + .010 * h, a, .0042 + off); return c
-    AB = np.linspace(-math.radians(150), math.radians(150), 15 if LOW else 25)
-    surface([[band(a, h - .9 * max(0, 1 - abs(a) / .5) * (1 if h < 0 else -.5), .0016 * (abs(h) < .9)) for a in AB] for h in (-1, -.6, 0, .6, 1)], "gold", foot_, lambda i, j: .46 + .40 * g_(abs(2 * j - 1), .0, .10) + .20 * g_(abs(2 * j - 1), .45, .10) - .25 * (abs(2 * i - 1) > .9), thick=.0042)
-    ank = lambda px, py, o=0: L(s * (.0565 + .0345 + o), (px - 490) * PX + .004, Zy(py)); ornament("wing", oval(500.5, 686, 7.2, 7.2, 14), ank, foot_, .0070)
-    ornament("wing", [(503, 689), (510, 690), (517, 687), (522, 680), (523, 671), (525.5, 661), (525.5, 650), (522, 655), (518, 663), (512, 668), (506, 672), (501, 679)], lambda x, y, o: ank(x, y, o - .002 + .10 * PX * max(0, 680 - y)), foot_, .0050, rise=.5)
-    red_knot(lambda x, y, o: (lambda z: shaft(s, z, 0, .004 + o))(Zy(619) + y) + U((x * 1.0 / .97, 0, 0)), shin, .78)
+        q = min(1, abs(a) / 1.75); d = -.0330 + .046 * q ** 1.25 + h * .0270 * (1 - .74 * q) + .0120 * max(0, h) * max(0, 1 - abs(a) / .6); return foot(s, d, a, .0042 + off)
+    AB = np.linspace(-1.75, 1.75, 15 if LOW else 25)
+    surface([[band(a, h, .0016 * (abs(h) < .9)) for a in AB] for h in (-1, -.6, 0, .6, 1)], "gold", foot_, lambda i, j: .46 + .40 * g_(abs(2 * j - 1), .0, .10) + .20 * g_(abs(2 * j - 1), .45, .10) - .25 * (abs(2 * i - 1) > .9), thick=.0042)
+    ank = lambda px, py, o=0: L(s * (.0565 + .0345 + o), (px - 490) * PX + .004, Zy(py)); ornament("wing", oval(500.5, 686, 7.2, 7.2, 14), ank, foot_, .0080)
+    ornament("wing", [(503, 689), (510, 690), (517, 687), (522, 680), (523, 671), (525.5, 661), (525.5, 650), (522, 655), (518, 663), (512, 668), (506, 672), (501, 679)], lambda x, y, o: ank(x, y, o - .002 + (.10 * max(0, 680 - y) + .010 * max(0, 680 - y) ** 1.9 * .55) * PX), foot_, .0050, rise=.5)
+    red_knot(lambda x, y, o: (lambda z: shaft(s, z, 0, .004 + o))(Zy(617) + y) + U((x * 1.0 / .97, 0, 0)), shin, .80, KN2)
     for q in (1, -1): WHOLE = True; surface([[shaft(s, Zy(r), 0, .0045 + .002 * (o > 0)) + U(((q * (1.0 + .11 * (r - 620)) + o * (1.1 + .05 * (r - 620))) * PX, 0, 0)) for o in (-1, 0, 1)] for r in (622, 628, 634, 640)], "cord", shin, lambda i, j: .62 - .3 * abs(2 * j - 1), thick=.0035); WHOLE = False
     # the knot of red cord on the thigh with two short tails
     nm = "Thigh_ribbon" if s < 0 else "Thigh_band"; pts = DROP[nm][1]; to = bound(f"J_Bip_{k}_UpperLeg"); th = fixed({f"{nm}_0": 1}); red_knot(lambda x, y, o: to((s * 30.5 * PX + x, pts[0][1] - .0010 - o, Zy(456) + y)), th)
@@ -191,10 +195,11 @@ for s, k in ((1, "L"), (-1, "R")):
     # a second, lower leaf comes out from under the plate
     low2 = lambda u, v: plate(u * .86, 1.0, -.0060) if v == 0 else tuple(np.array(plate(u * .86, 1.0, -.0050)) + np.array((.010, 0, -.033)) * v * (1 - .22 * abs(u) + .25 * (1 - abs(u)) ** 2))
     grid = [[sp(low2(u, v)) for u in (PU if s > 0 else PU[::-1])] for v in (0, .5, 1)]; surface(grid, "gold", pw, lambda i, j: .44 + .34 * g_(j, .5, .06) + .16 * i, thick=.0050)
+    WHOLE = True; surface([[sp(tuple(np.array(low2(u, t)) + np.array((.0045, -.0035, 0)))) for u in ((-.66, -.52) if s > 0 else (-.52, -.66))] for t in (.05, .6, 1.25)], "gold", pw, lambda i, j: .74 - .3 * i, thick=.0050); WHOLE = False          # the small gold tab at its front
     grid = [[sp(plate(u, v)) for u in (PU if s > 0 else PU[::-1])] for v in PV]; rings_on(grid, [[spot_in("plate", (u + 1) / 2, 1 - v) for u in (PU if s > 0 else PU[::-1])] for v in PV], "gold", pw, thick=.0060)
     rim = [(u, 1.0) for u in np.linspace(-1, 1, 15)] + [(1, v) for v in np.linspace(.9, .1, 6)] + [(u, 0) for u in (1, 0, -1)] + [(-1, v) for v in np.linspace(.1, .9, 6)]
     first = len(V); line([sp(plate(u, v, .0010)) for u, v in rim], .0034, "gold", pw, 5, True); TONE.update({i: .74 if (i - first) % 5 in (0, 1) else .46 for i in range(first, len(V))})
-    for u in (-1, 1): WHOLE = True; c = U(sp(plate(u * .96, .52, .003))); ball(c, (.0098, .0070, .0098), "gold", pw, n=10, m=7); WHOLE = False
+    for u in (-1, 1): WHOLE = True; c = U(sp(plate(u * .96, .52, .003))); ball(c, (.0120, .0085, .0120), "gold", pw, n=10, m=7); WHOLE = False
     guard_ = lambda px, py, o=0: back_arm(s, hanging_arm((1.195 - Zy(py)) / math.sin(LOWERED) + .012, .0235 + o + .004 * (1 - abs(px - 498) / 11), (px - 490) * PX)); ornament("guard", [(498, 349), (503, 353), (508.5, 359), (507, 368), (508.5, 374), (502, 382), (498, 387), (494, 381), (488, 373), (489.5, 366), (487.5, 358), (493, 353)], guard_, hand, .0060, rise=.5)
     # the small tassel at the hem of the cape sleeve, on the outside of the arm, and the knot with a tassel before the armhole
     nm = f"Ribbon_cape{k}"; pts = DROP[nm][1]; to = bound(f"J_Bip_{k}_UpperArm"); tie = there(follow(nm, [to(turned_back(s, (abs(p[0]), p[1], p[2]))) for p in pts]), None); tassel([(abs(p[0]), p[1], p[2]) for p in pts[1:]], .0085, tie, to=lambda p, s=s, to=to: to(turned_back(s, tuple(p))), cap="cord"); cord([(abs(p[0]), p[1], p[2]) for p in pts[:2]], .0022, tie, to=lambda p, s=s, to=to: to(turned_back(s, tuple(p))))
@@ -202,7 +207,8 @@ for s, k in ((1, "L"), (-1, "R")):
 
 # ---------------------------------------------------------------- what hangs from belt and coat
 pts = DROP["Ribbon_hip"][1]; to = bound("J_Bip_C_Hips"); tie = there(follow("Ribbon_hip", [to(p) for p in pts]), None); kx = .0115; flat_ = lambda px, py, o=0: to((.094 + (px - 269) * PX, float(np.interp(py, (322, 366), (-.1180, -.1130))) - o, Zy(py)))
-ornament("knot", petals(269, 335.5, (18.5, 14.0), 4, 32, .36, 0), flat_, tie, .0075)
+for cx_, cy_, rx_, ry_ in ((260.0, 335.5, 8.6, 5.4), (278.0, 335.5, 8.6, 5.4), (269, 328.6, 5.2, 6.2), (269, 343.0, 5.2, 6.2)): WHOLE = True; line([flat_(cx_ + rx_ * math.cos(g), cy_ + ry_ * math.sin(g), .0035) for g in np.linspace(0, math.tau, 14, False)], .0036, "gold", tie, 5, True); WHOLE = False          # four open loops
+ornament("knot", petals(269, 335.5, (7.0, 6.4), 4, 16, .25, math.pi / 4), flat_, tie, .0095)
 for y, r in ((322, 4.2), (350.5, 3.4), (357, 2.8), (363, 3.2)): ornament("knot", oval(269.5, y, r, r, 9), lambda px, py, o=0: flat_(px, py, o + .001), tie, .0070)
 tassel([(.0945, -.1130, Zy(r)) for r in (367, 380, 396, 417)], .0155, tie, to=to)
 for k in "LR": nm = f"Ribbon_hem{k}"; pts = DROP[nm][1]; x_, y_, _ = pts[0]; tie = there(follow(nm, [to(p) for p in pts]), None); cord(pts[:2], .0036, tie, to); ornament("knot", [(269 + (a - 269) * 1.0, b) for a, b in petals(269, 335.5, (17.5, 13.0), 4, 28, .48)], lambda px, py, o, x_=x_, y_=y_: to((x_ + (px - 269) * PX * .60, y_ + o, Zy(531) - (py - 335.5) * PX * .60)), tie, .0060); tassel([(x_, y_, Zy(r)) for r in (540, 551, 564, 579)], .0135, tie, to=to)
@@ -266,7 +272,7 @@ def flat_piece(name, grid, turn, thick, point=True):
     for k, q in enumerate(at + at + ([grid[-1][m // 2][1]] if point else [])): SPOT[first + k] = q; TONE[first + k] = .5
 
 WHOLE = True
-for i in range(3): n, m = (12, 6) if LOW else (20, 9); g = piece_grid(i, n, m); flat_piece(PIECES[i][0], [[(p, spot_in(f"piece{i}", b / (m - 1), a / (n - 1))) for b, p in enumerate(r)] for a, r in enumerate(g)], g[2][0][0] > g[2][-1][0], .0024)
+for i in range(4): n, m = (12, 6) if LOW else (20, 9); g = piece_grid(i, n, m); flat_piece(PIECES[i][0], [[(p, spot_in(f"piece{i}", b / (m - 1), a / (n - 1))) for b, p in enumerate(r)] for a, r in enumerate(g)], g[2][0][0] > g[2][-1][0], .0024)
 def blade_lock(name, pts, wide, field="sidelock", tie=None, thick=.34, out=None, shape=None, n=None, lie="head", root=.5):
     """A single strand: broad and flat towards the head, pointed at its end, with painted lines along it."""
     n = n or (11 if LOW else 16); q = flow(pts, n); m = 8; rings = []; at = []; shape = shape or (lambda u: min(1, root + 1.8 * u) * (1 - max(0, (u - .50) / .50) ** 1.5))
@@ -275,7 +281,7 @@ def blade_lock(name, pts, wide, field="sidelock", tie=None, thick=.34, out=None,
         rings.append([H(*(p + a * math.cos(g) * r + o * math.sin(g) * r * thick)) for g in np.linspace(0, math.tau, m, False)]); at += [spot_in(field, .5 + .5 * math.cos(g), u) for g in np.linspace(0, math.tau, m, False)]
     global WHOLE
     old, WHOLE = WHOLE, True; first = len(V); loft(rings, "hair", tie or there(follow(name, [H(*c) for c in CHAINS_[name]]), None), "HAIR"); spotted(first, at + [spot_in(field, .5, 0), spot_in(field, .5, 1)]); one_light(first, lie); WHOLE = old
-for name, wide in dict(Hair_lock_longR=.0290, Hair_lock_longR2=.0240, Hair_lock_flick0=.0105, Hair_lock_flick1=.0105, Hair_lock_thinR=.0060, Hair_lock_thinL=.0060).items(): blade_lock(name, SIDE[name], wide, lie="side" if "thin" in name or "R2" in name else "head", thick=.30 if wide > .01 else .5)
+for name, wide in dict(Hair_lock_longR=.0230, Hair_lock_longR2=.0240, Hair_lock_flick0=.0105, Hair_lock_flick1=.0105, Hair_lock_thinR=.0060, Hair_lock_thinL=.0060).items(): blade_lock(name, SIDE[name], wide, lie="side" if "thin" in name or "R2" in name else "head", thick=.30 if wide > .01 else .5)
 def plait(way, wide, deep_, crossings, weight, outward, begin=.6):
     """A braid as one body with a wavy outline; its lobes are painted on it (paint_braid), because single strands turned into a tangle under the dark outline of the game. crossings: how many lobes lie on each side."""
     m = int(crossings * (6 if LOW else 9)) + 1; sides = 10 if LOW else 14; rings = []; at = []
@@ -298,19 +304,21 @@ def on_mane(u, z):
         for b, q in ((j, 1 - y), (n, y)): m = f"Hair_mane{a}_{b}"; got[m] = got.get(m, 0) + p * q * (1 - h)
     return best4(got)
 def wall():
-    us = np.linspace(-1, 1, 45 if LOW else 75); N = len(us); low = lambda j: Zy(248 - 9 * abs(us[j]) ** 2 + (8 if j % 4 == 2 else -7 if j % 4 == 0 else 0) * (1 if j % 8 < 4 else .6)); R = 15 if LOW else 22; g = [[mane(u, 1.4250 + (low(j) - 1.4250) * v, 0) for j, u in enumerate(us)] for v in np.linspace(0, 1, R)]; ins = [[mane(us[j], p[2], -.010 * (1 - .7 * i / (R - 1))) for j, p in enumerate(r)] for i, r in enumerate(g)]; o = R * N; f = []
+    us = np.linspace(-1, 1, 45 if LOW else 75); N = len(us); low = lambda j: Zy(236 - 8 * abs(us[j]) ** 2 + 5 * math.sin(us[j] * 21)); R = 15 if LOW else 22; g = [[mane(u, 1.4250 + (low(j) - 1.4250) * v, 0) for j, u in enumerate(us)] for v in np.linspace(0, 1, R)]; ins = [[mane(us[j], p[2], -.010 * (1 - .7 * i / (R - 1))) for j, p in enumerate(r)] for i, r in enumerate(g)]; o = R * N; f = []
     for a in range(R - 1):
         for b in range(N - 1): q = (a * N + b, a * N + b + 1, (a + 1) * N + b + 1, (a + 1) * N + b); f += [q, tuple(o + i for i in reversed(q))]
     rim = [b for b in range(N)] + [a * N + N - 1 for a in range(1, R)] + [(R - 1) * N + b for b in range(N - 2, -1, -1)] + [a * N for a in range(R - 2, 0, -1)]; f += [(rim[i], rim[(i + 1) % len(rim)], o + rim[(i + 1) % len(rim)], o + rim[i]) for i in range(len(rim))]
     flat_ = [(u, p[2]) for r in g for u, p in zip(us, r)]; ties_ = [on_mane(u, z) for u, z in flat_]; it = iter(ties_ * 2); w = lambda p: next(it); w.region = None; first = len(V); add([H(*p) for r in g + ins for p in r], f, "deep", w, "HAIR"); one_light(first, "side"); spotted(first, [on_mane_(u, z) for u, z in flat_]); TONE.update({first + o + i: .35 for i in range(o)})
 wall()
 # strands: place at the root, row where it parts, its end (place aside in pixels, row, depth in pixels), a turn on the way, half width in metres. Read on the back and side views.
-LONG = [(-.96, 150, (-56, 262, 52), (-52, 222, 50), .0170), (-.88, 168, (-66, 226, 78), (-52, 205, 62), .0120), (-.72, 160, (-50, 270, 66), (-45, 228, 66), .0185), (-.50, 165, (-33, 274, 74), (-35, 232, 73), .0190), (-.28, 170, (-20, 279, 76), (-20, 236, 76), .0185), (-.06, 165, (6, 281, 75), (-6, 236, 77), .0180), (.14, 170, (15, 276, 77), (11, 234, 77), .0175), (.34, 165, (27, 279, 74), (25, 236, 76), .0185), (.54, 160, (44, 270, 72), (38, 232, 72), .0185), (.74, 168, (60, 266, 62), (48, 230, 64), .0170), (.90, 160, (66, 242, 82), (52, 210, 66), .0120), (.97, 150, (52, 258, 50), (52, 222, 50), .0165)]
-for u, r0, (ex, er, ey), (mx, mr, my), wide in LONG:
-    a0 = mane(u, Zy(r0), -.002); b0 = mane(u, Zy(r0 + 22), .0030); pts = [a0, b0, (mx * PX, my * PX + .004, Zy(mr)), (np.array((mx, my)) * .35 + np.array((ex, ey)) * .65).tolist()]; pts[3] = (pts[3][0] * PX - .006 * (1 if ex > mx else -1), pts[3][1] * PX + .002, Zy(mr + (er - mr) * .66)); pts.append((ex * PX, ey * PX, Zy(er))); n = 15 if LOW else 22; q = flow(pts, n); w_ = [on_mane(u, p[2]) for p in q]; it = iter([x for x in w_ for _ in range(8)] + [w_[0], w_[-1]]); tie = lambda p: next(it); tie.region = None
-    blade_lock("", pts, wide, "longlock", tie, .30, lambda p: U((p.x, p.y - .02, 0)), lambda t: min(1, .25 + 2.2 * t) * (1 - max(0, (t - .58) / .42) ** 1.5), n, "side")
+LONG = [(-.95, 150, (-57, 258, 56), 5, .0190), (-.84, 168, (-70, 232, 80), -4, .0150), (-.70, 158, (-45, 268, 68), 6, .0220), (-.48, 168, (-36, 262, 80), -7, .0225), (-.30, 160, (-14, 277, 76), 7, .0235), (-.08, 170, (-8, 270, 82), -7, .0225), (.10, 160, (14, 281, 76), 7, .0240), (.30, 170, (20, 268, 82), -7, .0225), (.48, 158, (40, 275, 72), 7, .0230), (.68, 168, (52, 262, 74), -6, .0210), (.84, 160, (71, 244, 80), 4, .0150), (.96, 150, (54, 256, 54), -5, .0190)]          # place at the root, row where it parts, its end (aside, row, depth), how far it swings to the side on its way, half width
+for u, r0, (ex, er, ey), sway_, wide in LONG:
+    a0 = np.array(mane(u, Zy(r0), -.002)); pts = []
+    for t in np.linspace(0, 1, 7): q = r0 + (er - r0) * t; m_ = np.array(mane(u, Zy(min(q, 262)), -.0110 + .0145 * step(0, .28, t))); end_ = np.array((ex * PX, ey * PX, 0)); k_ = step(.45, 1, t); pts.append((m_[0] * (1 - k_) + end_[0] * k_ + sway_ * 1.7 * PX * math.sin(math.tau * t) * (.4 + .9 * t) * (1 if t < 1 else 0) + (.020 * np.sign(sway_) if t == 1 else 0), m_[1] * (1 - k_) + end_[1] * k_ + (.012 if t == 1 else 0), Zy(q)))
+    n = 16 if LOW else 24; q = flow(pts, n); w_ = [on_mane(u, p[2]) for p in q]; it = iter([x for x in w_ for _ in range(8)] + [w_[0], w_[-1]]); tie = lambda p: next(it); tie.region = None
+    blade_lock("", pts, wide * 1.12, "longlock", tie, .24, lambda p: U((p.x, p.y - .02, 0)), lambda t: min(1, .10 + 2.4 * t) * (1 - max(0, (t - .62) / .38) ** 1.7), n, "side")
 # curls that swing out of the long hair, as the side view shows them
-for u, pts, wide in ((-.42, [(-.050, .100, 1.345), (-.056, .120, 1.300), (-.066, .150, 1.262), (-.080, .182, 1.240), (-.094, .208, 1.2385), (-.100, .224, 1.250)], .0135), (.46, [(.056, .100, 1.345), (.062, .120, 1.300), (.072, .148, 1.258), (.086, .180, 1.233), (.099, .206, 1.230), (.104, .220, 1.240)], .0135), (-.80, [(-.100, .060, 1.300), (-.108, .078, 1.250), (-.118, .110, 1.200), (-.124, .140, 1.160), (-.128, .166, 1.132), (-.140, .186, 1.128)], .0150), (.80, [(.100, .060, 1.300), (.108, .078, 1.250), (.118, .108, 1.196), (.125, .136, 1.152), (.130, .160, 1.122), (.142, .180, 1.117)], .0150), (.05, [(.006, .104, 1.330), (.008, .128, 1.270), (.004, .158, 1.215), (-.002, .180, 1.165), (-.010, .190, 1.120), (-.026, .204, 1.092)], .0170)):
+for u, pts, wide in ((-.42, [(-.078, .086, 1.345), (-.084, .108, 1.300), (-.094, .140, 1.262), (-.108, .174, 1.240), (-.122, .202, 1.2385), (-.134, .218, 1.250)], .0135), (.46, [(.078, .086, 1.345), (.084, .108, 1.300), (.094, .138, 1.258), (.108, .172, 1.233), (.122, .198, 1.230), (.134, .213, 1.240)], .0135), (-.80, [(-.100, .060, 1.300), (-.108, .078, 1.250), (-.118, .110, 1.200), (-.124, .140, 1.160), (-.128, .166, 1.132), (-.140, .186, 1.128)], .0150), (.80, [(.100, .060, 1.300), (.108, .078, 1.250), (.118, .108, 1.196), (.125, .136, 1.152), (.130, .160, 1.122), (.142, .180, 1.117)], .0150), (.05, [(.006, .104, 1.330), (.008, .128, 1.270), (.004, .158, 1.215), (-.002, .180, 1.165), (-.010, .190, 1.120), (-.026, .204, 1.092)], .0170)):
     n = 15 if LOW else 22; q = flow(pts, n); w_ = [on_mane(u, p[2]) for p in q]; it = iter([x for x in w_ for _ in range(8)] + [w_[0], w_[-1]]); tie = lambda p: next(it); tie.region = None; blade_lock("", pts, wide, "longlock", tie, .34, lambda p: U((p.x * .6, p.y - .02, .02)), lambda t: min(1, .12 + 2.0 * t) * (1 - max(0, (t - .50) / .50) ** 1.4), n, "side")
 # the bun with its band and two loose loops
 WHOLE = True; first = len(V); n, m = (16, 9) if LOW else (26, 14); axis = U((.28, .55, .79)).normalized(); ea = axis.cross(U((0, 0, 1))).normalized(); eb = axis.cross(ea); at = []; rings = []
@@ -318,8 +326,8 @@ for i in range(m):
     t = .10 + (math.pi * .80 - .10) * i / (m - 1); rings.append([H(*(U(BUN) + (ea * math.cos(a) + eb * math.sin(a)) * BUNR * math.sin(t) * (1 + .035 * math.sin(2 * a + 15 * t / math.pi)) + axis * BUNR * .95 * math.cos(t))) for a in np.linspace(0, math.tau, n, False)]); at += [spot_in("bun", a / math.tau, 1 - t / math.pi) for a in np.linspace(0, math.tau, n, False)]
 loft(rings, "hair", HEADW, "HAIR"); spotted(first, at + [spot_in("bun", .5, 1), spot_in("bun", .5, 0)]); one_light(first, "side")
 foot_b = U(BUN) - axis * BUNR * .80; line([H(*(foot_b + (ea * math.cos(a) + eb * math.sin(a)) * .0265)) for a in np.linspace(0, math.tau, 16, False)], .0048 / BIG, "red", HEADW, 6, True)
-for tilt_, a0, a1, far in ((.9, 2.6, 5.4, 1.34), (-.5, -.6, 1.6, 1.28)):
-    w1 = (axis * math.cos(tilt_) + ea * math.sin(tilt_)).normalized(); first = len(V); tube([H(*(U(BUN) + (w1 * math.sin(a) + eb * math.cos(a)) * BUNR * (1.0 + (far - 1) * math.sin(math.pi * (a - a0) / (a1 - a0))))) for a in np.linspace(a0, a1, 9 if LOW else 14)], lambda t: (.0016 + .0016 * math.sin(math.pi * t)) / BIG, "hair", HEADW, "HAIR", 5); one_light(first, "side")
+for tilt_, a0, a1, far in ((.9, 2.9, 5.0, 1.20), (-.5, -.4, 1.5, 1.17)):
+    w1 = (axis * math.cos(tilt_) + ea * math.sin(tilt_)).normalized(); first = len(V); tube([H(*(U(BUN) + (w1 * math.sin(a) + eb * math.cos(a)) * BUNR * (1.0 + (far - 1) * math.sin(math.pi * (a - a0) / (a1 - a0))))) for a in np.linspace(a0, a1, 9 if LOW else 14)], lambda t: (.0009 + .0014 * math.sin(math.pi * t)) / BIG, "hair", HEADW, "HAIR", 5); one_light(first, "side")
 # the bow: two loops, the knot, two ends with gold at the tips
 def silk(outline_rows, tie, thick=.0045, belly=0):
     """A piece of the bow. outline_rows: rows of (column, row, off) on the back view."""
