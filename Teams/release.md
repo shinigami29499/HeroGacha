@@ -1,5 +1,19 @@
 # Release lead
 
+## 1.53 is out (1 January 2027, build 59)
+
+- **Out:** built from `1027f9fc`, version commit `599111ce` on `origin/main`, APK 385 MB, Windows 463 MB, small updates from 1.52 (78.5 MB), 1.51 (94.5 MB) and 1.50 (135.3 MB); the download address answers 1.53 from outside. On the Drive (`Latest` and `App versions/1.53 (2027-01-01)`). Released by Environment lead 152.
+- **In:** Environment `93bdc87c` (six more battle places, thirteen in all), Lin's model `m` and the new cards of the twins and Isveig from Model `af06900c`, Interface's notes `159df706`, playground lines of Nashira, Isveig and Severine and the patch lines by a UI writer worker (`Teams/log/words-153.md`), three sentences of the story with the sisters' new weapons by a story writer worker. Model lead did not answer whether the cards are finished; they went in as they are in `af06900c`.
+- **Not in the build:** the pictures of Solenne, Anselm and Celestia (72 MB that no code uses). They lie in `Assets/UI/Waiting/<hero>`, same files and ids.
+- **Trap for whoever adds one of these heroes:** move her folder and its `.meta` back to `Assets/UI/Resources/Cards/` with `git mv`; a later merge of the Model branch does not do it by itself.
+- **Trap, pictures on the phone:** on Android Unity leaves every picture with mipmaps whose sides are no powers of two uncompressed, whatever format is asked for, and says nothing. The battle floors are mended in `SceneryImport.cs`. Commit `ee5b9aa3` claims to have done it and did the opposite; `287671be` is the real one. Look at `Build/contents.txt` after a build, not at the setting.
+- **Packing a build** ran out of its 1 GB of memory; `Patching.java` now writes the blocks through a file (same bytes as before on the data of 1.52 and 1.53).
+- **Checked:** compile, old saves (on `ed5a3de6`; after it only texts, the floors' import, the packing and the folder of the unused pictures changed), one demo fight in silent batch Unity on `1027f9fc`, update download; 25 s of fight with seven heroes in the ice valley and the Kiln (on `ee5b9aa3`), the compressed floors beside the originals (`D:/AnimeArt/HeroGacha/work/release-153/astc.png`).
+- **Not checked:** phone, Windows self-update, the new playground lines on the board, the other new places with seven heroes.
+- **Known and shipped:** the sisters' 20 % faster mana never applies (`Teams/bugs.md`, for Fight: 1.52 was balanced without it); Mor's model still carries two blades until her new body; `Design/story/WORLD.md` lines 325, 329 and 333 still have the old weapons (Story lead); Eva's line "Nobody gets past me!" now comes from the back row (Story lead); Nashira's Attack 1 and 2 buttons in the playground do not each pick one attack; it can rain in the vault and in the Kiln.
+- **Space:** E: is below the 25 GB a release needs. For this one the `Library` and the test pictures of the worktree `environment-152-491b25` were removed.
+- **How it ran:** `D:/AnimeArt/HeroGacha/work/release-153/turn.sh` and `ship.py`, from `.claude/worktrees/environment-152-491b25` (branch `claude/release-153-491b25`). The main folder was not pulled: its uncommitted Unity files were left alone.
+
 ## 1.52 is out (1 January 2027, build 58)
 
 - **Out:** built from `38d02af7`, version commit `8aa2036e` on `origin/main`, APK 307 MB, Windows 326 MB, small updates from 1.51 (26.8 MB), 1.50 and 1.49; the download address answers 1.52 from outside. On the Drive (`Latest` and `App versions/1.52 (2027-01-01)`). Released by Fight lead 154.
